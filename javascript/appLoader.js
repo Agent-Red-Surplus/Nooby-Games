@@ -1,12 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const appId = urlParams.get('id');
+    const appTitleElement = document.getElementById('appTitle'); // Get the appTitle element
 
     if (appId && apps[appId]) {
         const app = apps[appId];
         document.title = app.title;
-        document.getElementById('appTitle').textContent = app.title;
-        document.getElementById('appLink').href = app.url; // Use app.url for the link
+        if (appTitleElement) { // Check if appTitleElement exists
+            appTitleElement.textContent = app.title;
+        }
+        document.getElementById('appLink').href = app.url;
 
         const iframe = document.getElementById('appFrame');
         const loadingScreen = document.getElementById('loadingScreen');
@@ -16,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const minLoadTime = 3500; // 3.5 seconds
         const loadStartTime = Date.now();
 
-        iframe.src = app.originalUrl; // Use app.originalUrl for the iframe
+        iframe.src = app.originalUrl;
 
         iframe.onload = function() {
             const loadEndTime = Date.now();
@@ -90,7 +93,9 @@ document.addEventListener('DOMContentLoaded', () => {
         iframe.addEventListener('error', function() {
             console.error('Failed to load app');
             this.style.display = 'none';
-            document.getElementById('appTitle').textContent = 'Failed to load app';
+            if (appTitleElement) { // Check if appTitleElement exists
+                appTitleElement.textContent = 'Failed to load app';
+            }
             loadingScreen.style.display = 'none';
         });
 
@@ -104,7 +109,10 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', adjustIframeHeight);
     } else {
         console.error('App not found');
-        document.getElementById('appTitle').textContent = 'App Not Found';
+        const appTitleElement = document.getElementById('appTitle'); // Get appTitle here as well
+        if (appTitleElement) { // Check if appTitleElement exists
+            appTitleElement.textContent = 'App Not Found';
+        }
         document.getElementById('appFrame').style.display = 'none';
         document.getElementById('appLink').style.display = 'none';
     }
