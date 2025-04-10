@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const appTitleDisplay = document.getElementById('appTitle');
     const fullscreenButton = document.getElementById('fullscreenButton');
     const appInfoArea = document.getElementById('appInfo');
+    const appLinkButton = document.getElementById('appLink'); // Get the link button
 
     if (appContainer) {
         // This is the apps list page
@@ -75,6 +76,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             appFrame.src = app.originalUrl;
             appFrame.style.display = 'block';
+
+            // Set the link for the "Link to the app" button
+            if (appLinkButton) {
+                appLinkButton.href = app.originalUrl; // Use the actual app URL
+            }
 
             // Adjust frame size (you can tweak these values)
             appFrame.style.width = '100%';
