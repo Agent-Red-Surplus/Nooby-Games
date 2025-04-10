@@ -8,17 +8,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('appTitle').textContent = app.title;
         document.getElementById('appLink').href = app.originalUrl;
 
-        const iframeElement = document.getElementById('appFrame');
-        const loadingScreenElement = document.getElementById('loadingScreen');
+        const iframe = document.getElementById('appFrame');
+        const loadingScreen = document.getElementById('loadingScreen');
 
-        loadingScreenElement.style.display = 'block';
+        loadingScreen.style.display = 'block';
 
         const minLoadTime = 3500; // 3.5 seconds in milliseconds
         const loadStartTime = Date.now();
 
-        iframeElement.src = app.originalUrl;
+        iframe.src = app.originalUrl;
 
-        iframeElement.onload = function() {
+        iframe.onload = function() {
             const loadEndTime = Date.now();
             const loadDuration = loadEndTime - loadStartTime;
 
@@ -31,11 +31,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                const linkElement = document.createElement('link');
-                linkElement.href = '../styles.css';
-                linkElement.rel = 'stylesheet';
-                linkElement.type = 'text/css';
-                iframeElement.contentDocument.head.appendChild(linkElement);
+                const link = document.createElement('link');
+                link.href = 'styles.css';
+                link.rel = 'stylesheet';
+                link.type = 'text/css';
+                iframe.contentDocument.head.appendChild(link);
             } catch (e) {
                 console.error('Error loading CSS into iframe:', e);
             }
@@ -47,31 +47,31 @@ document.addEventListener('DOMContentLoaded', () => {
             const fadeEffect = setInterval(() => {
                 if (opacity > 0) {
                     opacity -= 0.1;
-                    loadingScreenElement.style.opacity = opacity;
+                    loadingScreen.style.opacity = opacity;
                 } else {
                     clearInterval(fadeEffect);
-                    loadingScreenElement.style.display = 'none';
+                    loadingScreen.style.display = 'none';
                 }
             }, 50);
         }
 
-        const fullscreenButtonElement = document.getElementById('fullscreenButton');
-        if (fullscreenButtonElement) {
-            fullscreenButtonElement.addEventListener('click', function() {
-                if (iframeElement.requestFullscreen) {
-                    iframeElement.requestFullscreen();
-                } else if (iframeElement.mozRequestFullScreen) {
-                    iframeElement.mozRequestFullScreen();
-                } else if (iframeElement.webkitRequestFullscreen) {
-                    iframeElement.webkitRequestFullscreen();
-                } else if (iframeElement.msRequestFullscreen) {
-                    iframeElement.msRequestFullscreen();
+        const fullscreenButton = document.getElementById('fullscreenButton');
+        if (fullscreenButton) {
+            fullscreenButton.addEventListener('click', function() {
+                if (iframe.requestFullscreen) {
+                    iframe.requestFullscreen();
+                } else if (iframe.mozRequestFullScreen) {
+                    iframe.mozRequestFullScreen();
+                } else if (iframe.webkitRequestFullscreen) {
+                    iframe.webkitRequestFullscreen();
+                } else if (iframe.msRequestFullscreen) {
+                    iframe.msRequestFullscreen();
                 }
             });
         }
 
         // Add controls and credits information to the appInfo div
-        const appInfoContainerElement = document.getElementById('appInfo');
+        const appInfoContainer = document.getElementById('appInfo');
         let appInfoHTML = '';
 
         if (app.controls) {
@@ -83,22 +83,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (appInfoHTML) {
-            appInfoContainerElement.innerHTML = appInfoHTML;
+            appInfoContainer.innerHTML = appInfoHTML;
         } else {
-            appInfoContainerElement.style.display = 'none';
+            appInfoContainer.style.display = 'none';
         }
 
-        iframeElement.addEventListener('error', function() {
+        iframe.addEventListener('error', function() {
             console.error('Failed to load app');
             this.style.display = 'none';
             document.getElementById('appTitle').textContent = 'Failed to load app';
-            loadingScreenElement.style.display = 'none';
+            loadingScreen.style.display = 'none';
         });
 
         function adjustIframeHeight() {
             const windowHeight = window.innerHeight;
             const offset = 200;
-            iframeElement.style.height = (windowHeight - offset) + 'px';
+            iframe.style.height = (windowHeight - offset) + 'px';
         }
 
         adjustIframeHeight();
