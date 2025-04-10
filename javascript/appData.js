@@ -1,10 +1,10 @@
 const apps = {
-    test: {
-        title: "test pookie",
-        url: "app-template.html?id=test",
-        originalUrl: "https://emulatoros.github.io/gfile/tetris/index.html",
-        image: "../images/app-images/nerd.jpeg",
-        description: "You know what this is, a ripoff of Tetris.",
+    duckAi: {
+        title: "Duck.ai",
+        url: "app-template.html?id=duckAi",
+        originalUrl: "duck.ai",
+        image: "../images/app-images/duck-ai.png",
+        description: "The AI duck duck go uses! Pretty good for it being free.",
         ratings: [],
         likes: 0,
         dislikes: 0,
