@@ -9,4 +9,14 @@ const apps = {
         likes: 0,
         dislikes: 0,
     },
+    perplexity: {
+        title: "Perplexity.ai",
+        url: "app-template.html?id=perplexity",
+        originalUrl: "https://www.perplexity.ai/",
+        image: "../images/app-images/perplexity.jpeg",
+        description: "Also free, but uses your searches and cookies to train its model. There are also paid subscriptions.",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    },
 }
