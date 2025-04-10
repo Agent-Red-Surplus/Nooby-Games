@@ -4,13 +4,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const appTitle = document.getElementById('appTitle');
     const fullscreenButton = document.getElementById('fullscreenButton');
     const appInfo = document.getElementById('appInfo');
+    const loadingScreen = document.getElementById('loadingScreen');
 
     if (appContainer) {
-        // This is the app list page
         generateAppElements(appContainer);
         setupSearch();
     } else if (appFrame) {
-        // This is the individual app page
         loadApp();
     }
 
@@ -44,11 +43,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (searchInput) {
             searchInput.addEventListener('input', () => {
                 const searchText = searchInput.value.toLowerCase();
-                const appElements = document.querySelectorAll('.content'); // Corrected variable name
+                const appElements = document.querySelectorAll('.content');
                 let hasResults = false;
 
-                appElements.forEach(appElement => { // Corrected variable name
-                    const appTitleText = appElement.querySelector('h3').textContent.toLowerCase(); // Corrected variable name
+                appElements.forEach(appElement => {
+                    const appTitleText = appElement.querySelector('h3').textContent.toLowerCase();
                     if (appTitleText.includes(searchText)) {
                         appElement.style.display = '';
                         hasResults = true;
@@ -71,14 +70,55 @@ document.addEventListener('DOMContentLoaded', () => {
         if (appId && apps[appId]) {
             const app = apps[appId];
             document.title = app.title;
-            appTitle.textContent = app.title;
 
+            if (appTitle) {
+                appTitle.textContent = app.title;
+            } else {
+                console.error('Element with ID "appTitle" not found');
+            }
+
+            loadingScreen.style.display = 'block';
             appFrame.src = app.originalUrl;
-            appFrame.style.display = 'block';
 
-            // Adjust frame size
-            appFrame.style.width = '100%';
-            appFrame.style.height = '80vh'; // 80% of the viewport height
+            const minLoadTime = 3500;
+            const loadStartTime = Date.now();
+
+            appFrame.onload = function() {
+                const loadEndTime = Date.now();
+                const loadDuration = loadEndTime - loadStartTime;
+
+                if (loadDuration < minLoadTime) {
+                    setTimeout(() => {
+                        fadeOutLoadingScreen();
+                    }, minLoadTime - loadDuration);
+                } else {
+                    fadeOutLoadingScreen();
+                }
+
+                try {
+                    const link = document.createElement('link');
+                    link.href = 'styles.css';
+                    link.rel = 'stylesheet';
+                    link.type = 'text/css';
+                    appFrame.contentDocument.head.appendChild(link);
+                } catch (e) {
+                    console.error('Error loading CSS into iframe:', e);
+                }
+                appFrame.style.display = 'block';
+            };
+
+            function fadeOutLoadingScreen() {
+                let opacity = 1;
+                const fadeEffect = setInterval(() => {
+                    if (opacity > 0) {
+                        opacity -= 0.1;
+                        loadingScreen.style.opacity = opacity;
+                    } else {
+                        clearInterval(fadeEffect);
+                        loadingScreen.style.display = 'none';
+                    }
+                }, 50);
+            }
 
             if (fullscreenButton) {
                 fullscreenButton.addEventListener('click', () => {
@@ -93,17 +133,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             }
-
-            let appInfoHTML = '';
-            if (app.controls) {
-                appInfoHTML += `<div class="controls"><h3>Controls:</h3>${app.controls}</div>`;
-            }
-            if (app.credits) {
-                appInfoHTML += `<div class="credits"><h3>Credits:</h3>${app.credits}</div>`;
-            }
-            appInfo.innerHTML = appInfoHTML || '';
-            appInfo.style.display = appInfoHTML ? 'block' : 'none';
-
         } else {
             console.error('App not found');
             appTitle.textContent = 'App Not Found';
