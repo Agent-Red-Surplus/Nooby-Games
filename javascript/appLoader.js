@@ -6,17 +6,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const app = apps[appId];
         document.title = app.title;
         document.getElementById('appTitle').textContent = app.title;
-        document.getElementById('appLink').href = app.originalUrl;
+        document.getElementById('appLink').href = app.url; // Use app.url for the link
 
         const iframe = document.getElementById('appFrame');
         const loadingScreen = document.getElementById('loadingScreen');
 
         loadingScreen.style.display = 'block';
 
-        const minLoadTime = 3500; // 3.5 seconds in milliseconds
+        const minLoadTime = 3500; // 3.5 seconds
         const loadStartTime = Date.now();
 
-        iframe.src = app.url; // Use app.url to load in the iframe
+        iframe.src = app.originalUrl; // Use app.originalUrl for the iframe
 
         iframe.onload = function() {
             const loadEndTime = Date.now();
@@ -70,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Add controls and credits information to the appInfo div
         const appInfoContainer = document.getElementById('appInfo');
         let appInfoHTML = '';
 
