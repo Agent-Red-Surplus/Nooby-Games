@@ -5,12 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const fullscreenButton = document.getElementById('fullscreenButton');
     const appInfo = document.getElementById('appInfo');
     const loadingScreen = document.getElementById('loadingScreen');
+    const appLinkButton = document.getElementById('appLink'); // Get the link button
 
     if (appContainer) {
         generateAppElements(appContainer);
         setupSearch();
     } else if (appFrame) {
-        loadApp();
+        loadAppInIframe(); // Call a different function for loading in iframe
     }
 
     function generateAppElements(container) {
@@ -23,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const appElement = document.createElement('div');
                 appElement.className = 'content';
                 appElement.innerHTML = `
-                    <a href="${app.originalUrl}">
+                    <a href="app-template.html?id=${id}">
                         <h3>${app.title}</h3>
                         <img src="${app.image}" class='img' alt="${app.title}" />
                         <p>${app.description}</p>
@@ -63,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function loadApp() {
+    function loadAppInIframe() {
         const urlParams = new URLSearchParams(window.location.search);
         const appId = urlParams.get('id');
 
@@ -77,10 +78,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error('Element with ID "appTitle" not found');
             }
 
+            // Set the iframe source to the 'url' property
             loadingScreen.style.display = 'block';
-            appFrame.src = app.originalUrl;
+            appFrame.src = app.url;
 
-            const minLoadTime = 3500;
+            // Set the 'href' of the link button to the 'originalUrl'
+            appLinkButton.href = app.originalUrl;
+
+            const minLoadTime = 1500; // Shortened for testing, adjust as needed
             const loadStartTime = Date.now();
 
             appFrame.onload = function() {
@@ -93,16 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, minLoadTime - loadDuration);
                 } else {
                     fadeOutLoadingScreen();
-                }
-
-                try {
-                    const link = document.createElement('link');
-                    link.href = 'styles.css';
-                    link.rel = 'stylesheet';
-                    link.type = 'text/css';
-                    appFrame.contentDocument.head.appendChild(link);
-                } catch (e) {
-                    console.error('Error loading CSS into iframe:', e);
                 }
                 appFrame.style.display = 'block';
             };
@@ -137,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('App not found');
             appTitle.textContent = 'App Not Found';
             appFrame.style.display = 'none';
+            appLinkButton.style.display = 'none'; // Hide the link button if app not found
         }
     }
 });
