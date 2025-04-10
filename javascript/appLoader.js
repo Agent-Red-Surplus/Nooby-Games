@@ -1,138 +1,112 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const appContainer = document.getElementById('app-container');
-    const appFrame = document.getElementById('appFrame');
-    const appTitle = document.getElementById('appTitle');
-    const fullscreenButton = document.getElementById('fullscreenButton');
-    const appInfo = document.getElementById('appInfo');
-    const loadingScreen = document.getElementById('loadingScreen');
-    const appLinkButton = document.getElementById('appLink'); // Get the link button
+    const urlParams = new URLSearchParams(window.location.search);
+    const appId = urlParams.get('id');
 
-    if (appContainer) {
-        generateAppElements(appContainer);
-        setupSearch();
-    } else if (appFrame) {
-        loadAppInIframe(); // Call a different function for loading in iframe
-    }
+    if (appId && apps[appId]) {
+        const app = apps[appId];
+        document.title = app.title;
+        document.getElementById('appTitle').textContent = app.title;
+        document.getElementById('appLink').href = app.originalUrl;
 
-    function generateAppElements(container) {
-        if (typeof apps !== 'undefined') {
-            const sortedApps = Object.entries(apps).sort((a, b) =>
-                a[1].title.toLowerCase().localeCompare(b[1].title.toLowerCase())
-            );
+        const iframe = document.getElementById('appFrame');
+        const loadingScreen = document.getElementById('loadingScreen');
 
-            sortedApps.forEach(([id, app]) => {
-                const appElement = document.createElement('div');
-                appElement.className = 'content';
-                appElement.innerHTML = `
-                    <a href="app-template.html?id=${id}">
-                        <h3>${app.title}</h3>
-                        <img src="${app.image}" class='img' alt="${app.title}" />
-                        <p>${app.description}</p>
-                    </a>
-                `;
-                container.appendChild(appElement);
-            });
-        } else {
-            console.error('App data not found');
-        }
-    }
+        loadingScreen.style.display = 'block';
 
-    function setupSearch() {
-        const searchInput = document.getElementById('query');
-        const resultsContainer = document.getElementById('search-results');
+        const minLoadTime = 3500; // 3.5 seconds in milliseconds
+        const loadStartTime = Date.now();
 
-        if (searchInput) {
-            searchInput.addEventListener('input', () => {
-                const searchText = searchInput.value.toLowerCase();
-                const appElements = document.querySelectorAll('.content');
-                let hasResults = false;
+        iframe.src = app.url; // Use app.url to load in the iframe
 
-                appElements.forEach(appElement => {
-                    const appTitleText = appElement.querySelector('h3').textContent.toLowerCase();
-                    if (appTitleText.includes(searchText)) {
-                        appElement.style.display = '';
-                        hasResults = true;
-                    } else {
-                        appElement.style.display = 'none';
-                    }
-                });
+        iframe.onload = function() {
+            const loadEndTime = Date.now();
+            const loadDuration = loadEndTime - loadStartTime;
 
-                if (resultsContainer) {
-                    resultsContainer.innerHTML = hasResults ? '' : '<div class="no-results">No results found</div>';
-                }
-            });
-        }
-    }
-
-    function loadAppInIframe() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const appId = urlParams.get('id');
-
-        if (appId && apps[appId]) {
-            const app = apps[appId];
-            document.title = app.title;
-
-            if (appTitle) {
-                appTitle.textContent = app.title;
-            } else {
-                console.error('Element with ID "appTitle" not found');
-            }
-
-            // Set the iframe source to the 'url' property
-            loadingScreen.style.display = 'block';
-            appFrame.src = app.url;
-
-            // Set the 'href' of the link button to the 'originalUrl'
-            appLinkButton.href = app.originalUrl;
-
-            const minLoadTime = 1500; // Shortened for testing, adjust as needed
-            const loadStartTime = Date.now();
-
-            appFrame.onload = function() {
-                const loadEndTime = Date.now();
-                const loadDuration = loadEndTime - loadStartTime;
-
-                if (loadDuration < minLoadTime) {
-                    setTimeout(() => {
-                        fadeOutLoadingScreen();
-                    }, minLoadTime - loadDuration);
-                } else {
+            if (loadDuration < minLoadTime) {
+                setTimeout(() => {
                     fadeOutLoadingScreen();
+                }, minLoadTime - loadDuration);
+            } else {
+                fadeOutLoadingScreen();
+            }
+
+            try {
+                const link = document.createElement('link');
+                link.href = 'styles.css';
+                link.rel = 'stylesheet';
+                link.type = 'text/css';
+                iframe.contentDocument.head.appendChild(link);
+            } catch (e) {
+                console.error('Error loading CSS into iframe:', e);
+            }
+            this.style.display = 'block';
+        };
+
+        function fadeOutLoadingScreen() {
+            let opacity = 1;
+            const fadeEffect = setInterval(() => {
+                if (opacity > 0) {
+                    opacity -= 0.1;
+                    loadingScreen.style.opacity = opacity;
+                } else {
+                    clearInterval(fadeEffect);
+                    loadingScreen.style.display = 'none';
                 }
-                appFrame.style.display = 'block';
-            };
-
-            function fadeOutLoadingScreen() {
-                let opacity = 1;
-                const fadeEffect = setInterval(() => {
-                    if (opacity > 0) {
-                        opacity -= 0.1;
-                        loadingScreen.style.opacity = opacity;
-                    } else {
-                        clearInterval(fadeEffect);
-                        loadingScreen.style.display = 'none';
-                    }
-                }, 50);
-            }
-
-            if (fullscreenButton) {
-                fullscreenButton.addEventListener('click', () => {
-                    if (appFrame.requestFullscreen) {
-                        appFrame.requestFullscreen();
-                    } else if (appFrame.mozRequestFullScreen) {
-                        appFrame.mozRequestFullScreen();
-                    } else if (appFrame.webkitRequestFullscreen) {
-                        appFrame.webkitRequestFullscreen();
-                    } else if (appFrame.msRequestFullscreen) {
-                        appFrame.msRequestFullscreen();
-                    }
-                });
-            }
-        } else {
-            console.error('App not found');
-            appTitle.textContent = 'App Not Found';
-            appFrame.style.display = 'none';
-            appLinkButton.style.display = 'none'; // Hide the link button if app not found
+            }, 50);
         }
+
+        const fullscreenButton = document.getElementById('fullscreenButton');
+        if (fullscreenButton) {
+            fullscreenButton.addEventListener('click', function() {
+                if (iframe.requestFullscreen) {
+                    iframe.requestFullscreen();
+                } else if (iframe.mozRequestFullScreen) {
+                    iframe.mozRequestFullScreen();
+                } else if (iframe.webkitRequestFullscreen) {
+                    iframe.webkitRequestFullscreen();
+                } else if (iframe.msRequestFullscreen) {
+                    iframe.msRequestFullscreen();
+                }
+            });
+        }
+
+        // Add controls and credits information to the appInfo div
+        const appInfoContainer = document.getElementById('appInfo');
+        let appInfoHTML = '';
+
+        if (app.controls) {
+            appInfoHTML += `<div class="controls"><h3>Controls:</h3>${app.controls}</div>`;
+        }
+
+        if (app.credits) {
+            appInfoHTML += `<div class="credits"><h3>Credits:</h3>${app.credits}</div>`;
+        }
+
+        if (appInfoHTML) {
+            appInfoContainer.innerHTML = appInfoHTML;
+        } else {
+            appInfoContainer.style.display = 'none';
+        }
+
+        iframe.addEventListener('error', function() {
+            console.error('Failed to load app');
+            this.style.display = 'none';
+            document.getElementById('appTitle').textContent = 'Failed to load app';
+            loadingScreen.style.display = 'none';
+        });
+
+        function adjustIframeHeight() {
+            const windowHeight = window.innerHeight;
+            const offset = 200;
+            iframe.style.height = (windowHeight - offset) + 'px';
+        }
+
+        adjustIframeHeight();
+        window.addEventListener('resize', adjustIframeHeight);
+    } else {
+        console.error('App not found');
+        document.getElementById('appTitle').textContent = 'App Not Found';
+        document.getElementById('appFrame').style.display = 'none';
+        document.getElementById('appLink').style.display = 'none';
     }
 });
