@@ -105,8 +105,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', adjustIframeHeight);
     } else {
         console.error('App not found');
-        document.getElementById('appTitle').textContent = 'App Not Found';
-        document.getElementById('appFrame').style.display = 'none';
-        document.getElementById('appLink').style.display = 'none';
+        const appTitleElement = document.getElementById('appTitle');
+        const appFrameElement = document.getElementById('appFrame');
+        const appLinkElement = document.getElementById('appLink');
+        if (appTitleElement) appTitleElement.textContent = 'App Not Found';
+        if (appFrameElement) appFrameElement.style.display = 'none';
+        if (appLinkElement) appLinkElement.style.display = 'none';
     }
 });
