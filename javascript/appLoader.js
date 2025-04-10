@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const appElement = document.createElement('div');
                 appElement.className = 'content';
                 appElement.innerHTML = `
-                    <a href="app-template.html?id=${id}">
+                    <a href="${app.originalUrl}">
                         <h3>${app.title}</h3>
                         <img src="${app.image}" class='img' alt="${app.title}" />
                         <p>${app.description}</p>
