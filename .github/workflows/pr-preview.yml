@@ -45,7 +45,7 @@ jobs:
               owner: owner,
               repo: repo,
               issue_number: context.issue.number,
-              body: `✅ PR preview deployed to https://${owner}.github.io/${repo}/pr-preview/${pr_number}/index.html`
+              body: `✅ PR preview deployed to https://${owner}.github.io/${repo}/pr-preview/${pr_number}/`
             });
 
       - name: Check deployment
