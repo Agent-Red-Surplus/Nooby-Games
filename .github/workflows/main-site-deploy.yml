@@ -7,6 +7,9 @@ on:
 jobs:
   deploy-main-site:
     runs-on: ubuntu-latest
+    concurrency:
+      group: main-site-deployment
+      cancel-in-progress: true
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
