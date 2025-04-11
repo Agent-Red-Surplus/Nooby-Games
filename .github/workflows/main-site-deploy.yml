@@ -2,7 +2,7 @@ name: Deploy Main Site
 on:
   push:
     branches:
-      - master  # or your main branch name
+      - master  # Replace with your default branch name if it's not "master"
 
 jobs:
   deploy-main-site:
