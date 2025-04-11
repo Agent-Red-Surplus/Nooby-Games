@@ -21,13 +21,15 @@ jobs:
           ls -R pr-preview/${{ github.event.pull_request.number }}
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./pr-preview
-          destination_dir: pr-preview
-          publish_branch: gh-pages
-          keep_files: true
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git pull origin gh-pages || true
+          git add .
+          git commit -m "Deploy PR preview for PR #${{ github.event.pull_request.number }}" || true
+          git push origin gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Comment PR
         uses: actions/github-script@v6
