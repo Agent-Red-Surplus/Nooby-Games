@@ -231,11 +231,11 @@ a:visited{
     justify-content: center;
     align-items: center;
     text-align: center;
-    font-size: 19.5px;
+    font-size: 20px;
     font-weight: bold;
     color: rgb(86, 72, 72);
   }
-  
+  /*yi2r3gouf41642u*/
 p, h3{
     color:rgb(86, 72, 72);
 }
@@ -500,7 +500,7 @@ a:visited{
 }
 /* Style the scrollbar track */
 ::-webkit-scrollbar {
-    width: 12px; /* Adjust scrollbar width */
+    width: 12px; /* Adjust scrollbar widtmn kjnjknkjh */
     height: 12px; /* For horizontal scrollbar */
 }
 
@@ -526,7 +526,6 @@ a:visited{
     padding: 50px;
     margin: 10px;
 }
-
 
 
 
