@@ -24,9 +24,11 @@ jobs:
         run: |
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor }}@users.noreply.github.com"
-          git pull origin gh-pages || true
+          # Fetch the gh-pages branch or create it if it doesn't exist
+          git fetch origin gh-pages || git checkout --orphan gh-pages
+          git pull origin gh-pages || echo "gh-pages branch does not exist, continuing..."
           git add .
-          git commit -m "Deploy PR preview for PR #${{ github.event.pull_request.number }}" || true
+          git commit -m "Deploy PR preview for PR #${{ github.event.pull_request.number }}" || echo "No changes to commit"
           git push origin gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,9 +42,7 @@ jobs:
             const owner = context.repo.owner;
             const repo = 'Nooby';
             const pr_number = context.payload.pull_request.number;
-            
             console.log(`Owner: ${owner}, Repo: ${repo}, PR Number: ${pr_number}`);
-            
             await github.rest.issues.createComment({
               owner: owner,
               repo: repo,
