@@ -6,7 +6,7 @@
 
 <a href="https://some-noob.vercel.app">Another link to the site!!</a>
 Major contributor!
-<a href="https://github.com/ekoerp1" target="_blank" >ekoerp1</a>
+<a href="https://gitlab.com/ekoerp1" target="_blank" >ekoerp1</a>
 thank you!!
 
 Want to contribute? Email me for instructions (if your adding hacks or games!)
