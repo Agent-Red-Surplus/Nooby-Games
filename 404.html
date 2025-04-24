@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found! (oof)</title>
+    <link rel="stylesheet" id="dynamic-stylesheet">
+    <link rel="shortcut icon" id="dynamic-favicon" type="image/x-icon">
+    <style>
+        .errorPage {
+            width: auto;
+            height: 1000px;
+            padding: 50px;
+            margin: 10px;
+            text-align: center;
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box errorPage">
+        <h1 class='title'>404 - Page Not Found</h1>
+        <h2>Total Times Lost</h2>
+        <div class="image-container">
+            <a href='https://www.free-website-hit-counter.com'>
+                <img src='https://www.free-website-hit-counter.com/zc.php?d=9&id=4035&s=1' alt='Free Website Hit Counter'>
+            </a>
+        </div>
+        <p>Oops! The page you are looking for doesn't exist. Maybe this will be a page someday...</p>
+        <div class="image-container">
+            <img id="dynamic-image" src="" alt="404 Error Illustration" style="border-radius: 5px;">
+        </div>
+        <a href="/Nooby/index.html"><button class="allButton" style="padding: 10px;">Return to Home Page</button></a>
+        <h3>Or, go to another page:</h3>
+        <nav>
+            <a href="/Nooby/html/games.html"><button id="navBar">Games</button></a>
+            <a href="/Nooby/html/movies.html"><button id="navBar">Movies</button></a>
+            <a href='/Nooby/html/apps.html'><button id="navBar">Apps</button></a>
+            <a href="/Nooby/html/proxies.html"><button id="navBar">Proxies</button></a>
+            <a href="/Nooby/html/hacks.html"><button id="navBar">Hacks</button></a>
+            <a href="/Nooby/html/credits.html"><button id="navBar">Credits</button></a>
+            <a href="/Nooby/html/update-log.html"><button id="navBar">Updates</button></a>
+            <a href="/Nooby/html/privateBrowser.html"><button id="navBar">Projects</button></a>
+        </nav>
+    </div>
+
+    <script>
+        // Set the base URL relative to the root of the GitHub Pages site
+        const baseUrl = window.location.origin + '/Nooby'; // Change 'Nooby' to your repository name if different
+
+        // Set dynamic paths for resources
+        document.getElementById('dynamic-stylesheet').href = `${baseUrl}/styles.css`;
+        document.getElementById('dynamic-favicon').href = `${baseUrl}/images/404.jpeg`;
+        document.getElementById('dynamic-image').src = `${baseUrl}/images/404.jpeg`;
+    </script>
+</body>
+
+</html>
