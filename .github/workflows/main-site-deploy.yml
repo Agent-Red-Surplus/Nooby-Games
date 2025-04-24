@@ -1,0 +1,22 @@
+name: Deploy Main Site
+on:
+  push:
+    branches:
+      - master  # Replace with your default branch name if it's not "master"
+
+jobs:
+  deploy-main-site:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: main-site-deployment
+      cancel-in-progress: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .
+          publish_branch: gh-pages
