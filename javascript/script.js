@@ -1,13 +1,16 @@
+// script.js
 function generateFooter() {
     const footer = document.createElement('div');
     footer.className = 'box';
     footer.innerHTML = `
         <footer>
-        <h3>Vistors (again)</h3>
+            <h3>Chatroom</h3>
+            <iframe class="frame" src="../chatroom/index.html" style="width: 100%; height: 500px;"></iframe>
+            <h3>Vistors (again)</h3>
             <div align='center'><a href='https://www.free-website-hit-counter.com'><img src='https://www.free-website-hit-counter.com/zc.php?d=9&id=1109&s=2' border='0' alt=''></a><br /><small><a href='https://www.free-website-hit-counter.com' title="Free Website Hit Counter"></a></small></div>
             <h4>Want to suggest an idea? Fill out the Google form!</h4>
-            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfjkzAiUEbMh634MSOc8yfWsP5_ZHVnF1EDE73dpTDw0Vz7SA/viewform?embedded=true" class='frame'>Loading…</iframe>   
-            <a href="https://github.com/bcrhbrhcdb/Nooby" target="_blank"><button id="navBar">The Github</button></a>
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfjkzAiUEbMh634MSOc8yfWsP5_ZHVnF1EDE73dpTDw0Vz7SA/viewform?embedded=true" class='frame'>Loading…</iframe>
+            <a href="https://github.com/nooby-games/Nooby" target="_blank"><button id="navBar">The Github</button></a>
         </footer>
     `;
     document.body.appendChild(footer);
@@ -18,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     generateFooter();
     const searchInput = document.getElementById('query');
     const resultsContainer = document.getElementById('search-results');
+    const categoryButtons = document.querySelectorAll('#category-buttons button');
+    let currentCategory = 'All';
 
     function isElementInViewport(el) {
         const rect = el.getBoundingClientRect();
@@ -71,27 +76,48 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function filterGamesByCategory(category) {
+        const games = document.querySelectorAll('.content');
+        games.forEach(game => {
+            const gameCategory = game.dataset.category;
+            if (category === 'All' || gameCategory === category) {
+                game.classList.remove('hidden');
+            } else {
+                game.classList.add('hidden');
+            }
+        });
+        checkPosition();
+    }
+
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            currentCategory = this.dataset.category;
+            filterGamesByCategory(currentCategory);
+        });
+    });
+
+    filterGamesByCategory(currentCategory);
     checkPosition();
 });
 
 function generateGameElements() {
     const gameContainer = document.getElementById('game-container');
-    
+
     if (gameContainer && typeof games !== 'undefined') {
         // Sort games array
         const sortedGames = Object.entries(games).sort((a, b) => {
             const titleA = a[1].title.toLowerCase();
             const titleB = b[1].title.toLowerCase();
-            
+
             // Extract the name and number parts
             const [nameA, numA] = titleA.split(/\s+/);
             const [nameB, numB] = titleB.split(/\s+/);
-            
+
             // If the names are the same and both have numbers, sort numerically
             if (nameA === nameB && numA && numB) {
                 return parseInt(numA) - parseInt(numB);
             }
-            
+
             // Otherwise, sort alphabetically
             return titleA.localeCompare(titleB);
         });
@@ -99,6 +125,7 @@ function generateGameElements() {
         sortedGames.forEach(([id, game]) => {
             const gameElement = document.createElement('div');
             gameElement.className = 'content';
+            gameElement.dataset.category = game.category;
             gameElement.innerHTML = `
                 <a href="${game.url}">
                     <h3>${game.title}</h3>

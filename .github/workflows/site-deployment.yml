@@ -1,0 +1,108 @@
+name: Site Deployment
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]  # Triggers on PR events
+  push:
+    branches:
+      - master  # Replace with your default branch if not "master"
+
+jobs:
+  # Main site deployment: Build gh-pages from master
+  deploy-main-site:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: main-site-deployment
+      cancel-in-progress: true
+    steps:
+      - name: Checkout master branch
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 1  # Speed up checkout by fetching only the latest commit
+
+      - name: Deploy master to gh-pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .
+          publish_branch: gh-pages
+
+  # PR Preview deployment: Preview pull request changes
+  build-and-preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      deployments: write  # Added for deployment management
+    concurrency:
+      group: pr-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 1  # Speed up checkout by fetching only the latest commit
+
+      - name: Cache PR Preview
+        uses: actions/cache@v3
+        with:
+          path: pr-preview/cache
+          key: ${{ runner.os }}-pr-preview-${{ github.event.pull_request.number }}
+          restore-keys: |
+            ${{ runner.os }}-pr-preview-
+
+      - name: Prepare PR Preview
+        run: |
+          mkdir -p pr-preview/${{ github.event.pull_request.number }}
+          # Ensure the directory is cleared to avoid conflicts
+          rm -rf pr-preview/${{ github.event.pull_request.number }}/*
+          shopt -s extglob
+          # Safely copy files, explicitly excluding pr-preview directory
+          rsync -av --exclude="pr-preview" ./ pr-preview/${{ github.event.pull_request.number }}/
+          echo "Contents of PR preview directory:"
+          ls -R pr-preview/${{ github.event.pull_request.number }}
+
+      - name: Deploy PR Preview to gh-pages
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          
+          # Ensure the gh-pages branch is checked out
+          git fetch origin gh-pages
+          git checkout gh-pages
+          git reset --hard origin/gh-pages
+          
+          # Clear the target directory to avoid conflicts
+          rm -rf pr-preview/${{ github.event.pull_request.number }}
+          mkdir -p pr-preview/${{ github.event.pull_request.number }}
+          
+          # Safely copy files for deployment (exclude pr-preview folder itself and nested directories)
+          rsync -av --exclude="pr-preview" ./ pr-preview/${{ github.event.pull_request.number }}/
+          
+          # Add, commit, and push changes
+          git add .
+          git commit -m "Deploy PR preview for PR #${{ github.event.pull_request.number }}" || echo "No changes to commit"
+          git push origin gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comment on PR
+        uses: actions/github-script@v6
+        if: success()
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const pr_number = context.payload.pull_request.number;
+            console.log(`Owner: ${owner}, Repo: ${repo}, PR Number: ${pr_number}`);
+            await github.rest.issues.createComment({
+              owner: owner,
+              repo: repo,
+              issue_number: pr_number,
+              body: `✅ PR preview deployed to https://${owner}.github.io/${repo}/pr-preview/${pr_number}/`
+            });

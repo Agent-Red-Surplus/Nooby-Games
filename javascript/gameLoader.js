@@ -1,3 +1,4 @@
+// gameData.js
 document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const gameId = urlParams.get('id');
@@ -12,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const loadingScreen = document.getElementById('loadingScreen');
 
         loadingScreen.style.display = 'block';
-        
+
         const minLoadTime = 3500; // 3.5 seconds in milliseconds
         const loadStartTime = Date.now();
 
@@ -70,7 +71,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Add controls and credits information to the gameInfo div
         const gameInfoContainer = document.getElementById('gameInfo');
         let gameInfoHTML = '';
 
