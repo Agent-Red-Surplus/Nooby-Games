@@ -171,12 +171,12 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
-    snowride:{
+    snowrider:{
       title: "Snowrider.io",
       url: "game-template.html?id=snowrider",
       image: "../images/proxyandgameimages/gameimages/snow-rider-3d.png",
-      category: "platformer",
-      originalUrl: "../Games/html5-games/snowrider3D-main/index.html",
+      category: "arcade",
+      originalUrl: "../Games/html5-games/snowrider3D/index.html",
       description: "Snowrider ride down a hill dodging obstacles a classic",
       type: "folder",
       ratings: [],
