@@ -177,7 +177,7 @@ const games = {
       image: "../images/proxyandgameimages/gameimages/snow-rider-3d.png",
       category: "platformer",
       originalUrl: "../Games/html5-games/snowrider3D-main/index.html",
-      description: "Snowrider ride down a hill dodging obstacles a classic.",
+      description: "Snowrider ride down a hill dodging obstacles a classic",
       type: "folder",
       ratings: [],
       likes: 0,
