@@ -23,4 +23,16 @@ const apps = {
         controls: "Type in what you're curious about!",
         credits: "Thanks to the clever people at Perplexity AI.",
     },
+    gameboi: {
+        title: "Gamebois an online gaming collection",
+        url: "app-template.html?id=gamebois",
+        originalUrl: "https://gamebois3.vercel.app//",
+        image: "../images/app-images/gameboislogo512.png",
+        description: "gambois emulate ",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+        controls: "What is listet per game under the game controller icon",
+        credits: "Thanks to the creator of gambois teddblue at https://github.com/teddblue/gamebois.",
+    },
 };
