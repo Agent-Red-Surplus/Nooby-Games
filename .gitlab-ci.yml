@@ -4,7 +4,8 @@ pages:
   stage: deploy
   script:
     - mkdir -p public
-    - cp -r * public/
+    - cp -r ./* public/  # Copy all files and directories in the root to public
+    - rm -rf public/.git # Remove any .git directory that might have been copied
   artifacts:
     paths:
       - public
