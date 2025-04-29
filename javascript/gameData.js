@@ -508,6 +508,17 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
+    deepestsword: {
+        title: "Deepest Sword",
+        url: "game-template.html?id=deepestsword",
+        image: "../images/proxyandgameimages/gameimages/deepestsword.jpeg",
+        originalUrl: "../Games/html5-games/deepestsword/index5.html",
+        category: "arcade",
+        description:"Find the deepest",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    },
     superMario: {
         title: "Super Mario",
         url: "game-template.html?id=superMario",
