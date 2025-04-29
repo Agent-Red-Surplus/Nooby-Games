@@ -420,6 +420,17 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
+    basketrandom: {
+        title: "Basket Random",
+        url: "game-template.html?id=basketrandom",
+        originalUrl: "../Games/html5-games/basketrandom/index.html",
+        image: "../images/proxyandgameimages/gameimages/basketrandom.jpeg",
+        category: "sports",
+        description: "Pretty random 2 player with baskets",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    },
     poolBall: {
         title: "Pool",
         url: "game-template.html?id=poolBall",
