@@ -1,28 +1,37 @@
 {
+    "builds": [
+      {
+        "src": "Games/html5-games/deepestsword/index.html",
+        "use": "@vercel/static"
+      }
+    ],
     "rewrites": [
-      { "source": "/(.*)", "destination": "/index.html" }
+      {
+        "source": "/(.*)",
+        "destination": "/Games/html5-games/deepestsword/index.html"
+      }
     ],
     "headers": [
       {
-        "source": "/Build/(.*).wasm",
+        "source": "/Games/html5-games/deepestsword/Build/(.*).wasm",
         "headers": [
           { "key": "Content-Type", "value": "application/wasm" }
         ]
       },
       {
-        "source": "/Build/(.*).data",
+        "source": "/Games/html5-games/deepestsword/Build/(.*).data",
         "headers": [
           { "key": "Content-Type", "value": "application/octet-stream" }
         ]
       },
       {
-        "source": "/Build/(.*).framework.js",
+        "source": "/Games/html5-games/deepestsword/Build/(.*).framework.js",
         "headers": [
           { "key": "Content-Type", "value": "application/javascript" }
         ]
       },
       {
-        "source": "/Build/(.*)",
+        "source": "/Games/html5-games/deepestsword/Build/(.*)",
         "headers": [
           { "key": "Access-Control-Allow-Origin", "value": "*" }
         ]
