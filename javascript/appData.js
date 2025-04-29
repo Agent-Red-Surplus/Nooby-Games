@@ -32,7 +32,7 @@ const apps = {
         ratings: [],
         likes: 0,
         dislikes: 0,
-        controls: "What is listet per game under the game controller icon",
-        credits: "Thanks to the creator of gambois teddblue at https://github.com/teddblue/gamebois.",
+        controls: "What is listed per game under the game controller icon",
+        credits: "Thanks to the creator of gambois teddblue at https://github.com/teddblue/gamebois",
     },
 };
