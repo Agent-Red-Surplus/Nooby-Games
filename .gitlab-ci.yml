@@ -4,8 +4,19 @@ pages:
   stage: deploy
   script:
     - mkdir -p public
-    - cp -r * public/
-    - rm -rf public/.git # Clean up any accidental .git directories
+    - cp index.html public/
+    - cp styles.css public/
+    - cp -r javascript public/
+    - cp -r html public/
+    - cp -r images public/   # Add other top-level asset directories as needed
+
+    # Copy any other content (excluding public and node_modules)
+    - find . -maxdepth 1 -not -name "public" -not -name "node_modules" -exec cp -r {} public \;
+
+    # Copy remaining nested content (excluding public and node_modules)
+    - find . -mindepth 2 -not -name "public" -not -path "./public/*" -not -path "./node_modules/*" -exec cp -r {} public \;
+
+    - rm -rf public/.git # Optional cleanup
   artifacts:
     paths:
       - public
