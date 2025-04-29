@@ -11,6 +11,17 @@
         "src": "/(.*)",
         "dest": "build/index.html"
       }
+    ],
+    "headers": [
+      {
+        "source": "/Games/html5-games/deepestsword/(.*)",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      }
     ]
   }
   
