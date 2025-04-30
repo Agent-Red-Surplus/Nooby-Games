@@ -944,7 +944,7 @@ const games = {
     },
     eaglercraft4:{
         title: "Eaglercraft 1.12.2 (WASM-GC)",
-        url: "game-template.html?id=eaglercraft2",
+        url: "game-template.html?id=eaglercraft4",
         image: "../images/proxyandgameimages/gameimages/eaglercraft1.png",
         originalUrl: "../Games/html5-games/eaglercraft-1.12.2-WASM-GC/Eaglercraft_1.12.2_WASM_Offline_Download.html",
         description: "Faster version of Eaglercraft 1.12.2 it uses chrome flags might not work on your browser.",
