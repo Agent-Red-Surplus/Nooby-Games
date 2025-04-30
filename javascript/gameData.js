@@ -590,10 +590,10 @@ const games = {
     gunmayhem3: {
         title: "Gun Mayhem 3",
         url: "game-template.html?id=gunmayhem3",
-        image: "../images/proxyandgameimages/gameimages/gun-mayhem-redux.jpeg",
-        originalUrl: "../Games/html5-games/gun-mayhem-redux/index.html",
+        image: "../images/proxyandgameimages/gameimages/gun-mayhem-3.jpeg",
+        originalUrl: "../Games/html5-games/gun-mayhem-3/index.html",
         category: "arcade",
-        description:"Like title gun mayhem but redux",
+        description:"Like title gun mayhem third installment",
         type: "folder",
         ratings: [],
         likes: 0,
