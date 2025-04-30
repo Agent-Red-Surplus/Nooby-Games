@@ -587,18 +587,6 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
-    gunmayhem3: {
-        title: "Gun Mayhem 3",
-        url: "game-template.html?id=gunmayhem3",
-        image: "../images/proxyandgameimages/gameimages/gun-mayhem-3.jpeg",
-        originalUrl: "../Games/html5-games/gun-mayhem-3/index.html",
-        category: "arcade",
-        description:"Like title gun mayhem third installment",
-        type: "folder",
-        ratings: [],
-        likes: 0,
-        dislikes: 0,
-    },
     gunmayhemredux: {
         title: "Gun Mayhem Redux",
         url: "game-template.html?id=gunmayhemredux",
