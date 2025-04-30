@@ -575,6 +575,18 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
+    gunmayhem2: {
+        title: "Gun Mayhem 2",
+        url: "game-template.html?id=gunmayhem2",
+        image: "../images/proxyandgameimages/gameimages/gun-mayhem-2.jpeg",
+        originalUrl: "../Games/html5-games/gun-mayhem-2/index.html",
+        category: "arcade",
+        description:"Like title gun mayhem but second installment",
+        type: "folder",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    },
     dodgeMiner:{
         title: "Dodge Miner",
         url: "game-template.html?id=dodgeMiner",
