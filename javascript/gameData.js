@@ -186,7 +186,7 @@ const games = {
     bigTower1: {
         title: "Big Tower Tiny Square 1",
         url: "game-template.html?id=bigTower1",
-        originalUrl: "https://ubg98.github.io/BigTowerTinySquare/",
+        originalUrl: "../Games/html5-games/bigtowersmallsquare/index.html",
         category: "platformer",
         image: "../images/proxyandgameimages/gameimages/bigsquare1.jpeg",
         description: "Goofy Platformer.",
