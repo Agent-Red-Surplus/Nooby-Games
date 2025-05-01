@@ -14,7 +14,7 @@ const games = {
     smallCup: {
         title: "A Small World Cup",
         url: "game-template.html?id=smallCup",
-        originalUrl: "https://mathgames66.github.io/games/html5/asmallworldcup/",
+        originalUrl: "../Games/html5-games/asmallworldcup/index.html",
         image: "../images/proxyandgameimages/gameimages/smallCup.jpeg",
         description: "Tiny World Cup",
         category: "arcade",
