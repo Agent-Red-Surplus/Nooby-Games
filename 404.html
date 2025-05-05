@@ -2,66 +2,80 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Not Found! (oof)</title>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="shortcut icon" href="/images/404.jpeg" type="image/x-icon">
-    <style>
-        .errorPage {
-            width: auto;
-            height: 1000px;
-            padding: 50px;
-            margin: 10px;
-            text-align: center;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found! (oof)</title>
+  <link rel="stylesheet" id="dynamic-stylesheet">
+  <link rel="shortcut icon" id="dynamic-favicon" type="image/x-icon">
+  <style>
+    .errorPage {
+      text-align: center;
+      padding: 50px;
+    }
 
-        .image-container {
-            display: flex;
-            justify-content: center;
-        }
+    .image-container {
+      display: flex;
+      justify-content: center;
+      margin: 10px;
+    }
 
-        #navBar {
-            margin: 5px;
-            padding: 10px;
-        }
+    #navBar {
+      margin: 5px;
+      padding: 10px;
+    }
 
-        .allButton {
-            margin-top: 10px;
-        }
-    </style>
+    .allButton {
+      margin-top: 10px;
+    }
+  </style>
 </head>
 
 <body>
-    <div class="box errorPage">
-        <h1 class="title">404 - Page Not Found</h1>
-        <h2>Total Times Lost</h2>
-        <div class="image-container">
-            <!-- External image might fail due to CORS or hotlinking restrictions -->
-            <a href="https://www.free-website-hit-counter.com" target="_blank" rel="noopener noreferrer">
-                <img src="https://www.free-website-hit-counter.com/zc.php?d=9&id=4035&s=1" 
-                     alt="Free Website Hit Counter">
-            </a>
-        </div>
-        <p>Oops! The page you are looking for doesn't exist. Maybe this will be a page someday...</p>
-        <div class="image-container">
-            <img src="/images/404.jpeg" alt="404 Error Illustration" style="border-radius: 5px;">
-        </div>
-        <a href="/index.html">
-            <button class="allButton">Return to Home Page</button>
-        </a>
-        <h3>Or, go to another page:</h3>
-        <nav>
-            <a href="/html/games.html"><button id="navBar">Games</button></a>
-            <a href="/html/movies.html"><button id="navBar">Movies</button></a>
-            <a href="/html/apps.html"><button id="navBar">Apps</button></a>
-            <a href="/html/proxies.html"><button id="navBar">Proxies</button></a>
-            <a href="/html/hacks.html"><button id="navBar">Hacks</button></a>
-            <a href="/html/credits.html"><button id="navBar">Credits</button></a>
-            <a href="/html/update-log.html"><button id="navBar">Updates</button></a>
-            <a href="/html/privateBrowser.html"><button id="navBar">Projects</button></a>
-        </nav>
+  <div class="box errorPage">
+    <h1 class="title">404 - Page Not Found</h1>
+    <h2>Total Times Lost</h2>
+    <div class="image-container">
+      <a href="https://www.free-website-hit-counter.com" target="_blank">
+        <img src="https://www.free-website-hit-counter.com/zc.php?d=9&id=4035&s=1"
+          alt="Free Website Hit Counter" />
+      </a>
     </div>
+    <p>Oops! The page you are looking for doesn't exist.</p>
+    <div class="image-container">
+      <img id="dynamic-image" src="" alt="404 Error" style="border-radius: 5px;">
+    </div>
+    <a id="home-link"><button class="allButton">Return to Home Page</button></a>
+
+    <h3>Or, go to another page:</h3>
+    <nav id="nav-links"></nav>
+  </div>
+
+  <script>
+    // Detect if /Nooby/ is in the path
+    const isNooby = window.location.pathname.includes('/Nooby/');
+    const basePath = isNooby ? '/Nooby' : '';
+
+    // Set stylesheet, favicon, image
+    document.getElementById('dynamic-stylesheet').href = `${basePath}/styles.css`;
+    document.getElementById('dynamic-favicon').href = `${basePath}/images/404.jpeg`;
+    document.getElementById('dynamic-image').src = `${basePath}/images/404.jpeg`;
+
+    // Set links
+    document.getElementById('home-link').href = `${basePath}/index.html`;
+
+    const navItems = ['games', 'movies', 'apps', 'proxies', 'hacks', 'credits', 'update-log', 'privateBrowser'];
+    const navContainer = document.getElementById('nav-links');
+
+    navItems.forEach(page => {
+      const btn = document.createElement('button');
+      btn.id = 'navBar';
+      btn.textContent = page.charAt(0).toUpperCase() + page.slice(1);
+      const link = document.createElement('a');
+      link.href = `${basePath}/html/${page}.html`;
+      link.appendChild(btn);
+      navContainer.appendChild(link);
+    });
+  </script>
 </body>
 
 </html>
