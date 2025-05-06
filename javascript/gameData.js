@@ -300,7 +300,7 @@ const games = {
     idledice: {
         title: "Idle Dice",
         url: "game-template.html?id=idledice",
-        originalUrl: "https://luts91.github.io/idle-dices/index.html",
+        originalUrl: "../Games/html5-games/idledice/index.html",
         image: "../images/proxyandgameimages/gameimages/idledice.jpeg",
         description: "A idle game revolved around gambli- I mean rolling dice!",
         category: "clicker/idle",
