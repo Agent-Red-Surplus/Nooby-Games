@@ -717,7 +717,7 @@ const games = {
         title: "Picross",
         url: "game-template.html?id=picross",
         image: "../images/proxyandgameimages/gameimages/picross.jpeg",
-        originalUrl: "https://liouh.com/picross/",
+        originalUrl: "../Games/html5-games/2048/index.html",
         category: "puzzle",
         description: "Math.",
         ratings: [],
