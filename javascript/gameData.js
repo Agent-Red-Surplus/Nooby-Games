@@ -355,7 +355,7 @@ const games = {
     connect4: {
         title: "Connect 4",
         url: "game-template.html?id=connect4",
-        originalUrl: "https://www.calculators.org/games/connect-4/game.php",
+        originalUrl: "../Games/html5-games/connect4/index.html",
         image: "../images/proxyandgameimages/gameimages/connect4.jpeg",
         category: "strategy",
         description: "Connect 4. Pretty simple.",
