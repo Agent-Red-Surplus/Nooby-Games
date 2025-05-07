@@ -1219,7 +1219,7 @@ const games = {
     blockyCars: {
         title: "Blocky Cars",
         url: "game-template.html?id=blockyCars",
-        originalUrl:"https://bcrhbrhcdb.github.io/blocky-carsgjyg/",
+        originalUrl:"../Games/html5-games/blockycars/index.html",
         image: "../images/proxyandgameimages/gameimages/blocky-cars.jpeg",
         description: "Build cars that fight each other ig",
         category: "strategy",
