@@ -435,7 +435,7 @@ const games = {
         title: "Pool",
         url: "game-template.html?id=poolBall",
         image: "../images/proxyandgameimages/gameimages/poolball.jpeg",
-        originalUrl: "https://edug309.github.io/g8/8-ball-pool/",
+        originalUrl: "../Games/html5-games/8ballpool/index.html"",
         description: "Ripoff CoolMathGames Pool",
         category: "strategy",
         ratings: [],
