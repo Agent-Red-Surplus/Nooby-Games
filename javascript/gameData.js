@@ -2,7 +2,7 @@ const games = {
     tetris: {
         title: "Twitch Tetris",
         url: "game-template.html?id=tetris",
-        originalUrl: "https://emulatoros.github.io/gfile/tetris/index.html",
+        originalUrl: "../Games/html5-games/tetris/index.html",
         image: "../images/proxyandgameimages/gameimages/tetris.png",
         description: "You know what this is, a ripoff of Tetris.",
         category: "arcade",
