@@ -369,7 +369,7 @@ const games = {
         originalUrl: "../Games/html5-games/crazycattle3d/index.html",
         image: "../images/proxyandgameimages/gameimages/crazycattle3d.jpeg",
         category: "strategy",
-        description: "Crazly move cattle hit game 2025",
+        description: "Crazly move cattle hit game 2025 press open link to play due to CORS policy",
         ratings: [],
         likes: 0,
         dislikes: 0,
