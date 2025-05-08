@@ -363,6 +363,17 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
+    crazycattle: {
+        title: "Crazy Cattle3D",
+        url: "game-template.html?id=crazycattle",
+        originalUrl: "../Games/html5-games/crazycattle3d/index.html",
+        image: "../images/proxyandgameimages/gameimages/crazycattle3d.jpeg",
+        category: "strategy",
+        description: "Crazly move cattle hit game 2025",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    },
     expsim: {
         title: "EXP Simulator",
         url: "game-template.html?id=expsim",
