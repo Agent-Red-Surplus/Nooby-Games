@@ -25,7 +25,7 @@ const games = {
     driveMad: {
         title: "Drive Mad",
         url: "game-template.html?id=driveMad",
-        originalUrl: "https://crazygames-unblocked.github.io/c77/drive-mad/",
+        originalUrl: "../Games/html5-games/drivemad/index.html",
         image: "../images/proxyandgameimages/gameimages/drive-mad.jpeg",
         description: "Fell off",
         category: "driving",
