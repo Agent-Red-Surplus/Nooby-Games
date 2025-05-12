@@ -412,7 +412,7 @@ const games = {
     raftWars1:{
         title: "Raft Wars 1",
         url: "game-template.html?id=raftWars1",
-        originalUrl: "https://abinbins.github.io/a/raft-wars/",
+        originalUrl: "https://raftwars.vercel.app/",
         image: "../images/proxyandgameimages/gameimages/raftWars1.png",
         category: "strategy",
         description: "Hmm.",
