@@ -1301,7 +1301,7 @@ const games = {
     },
     polytrack:{
         title: "Poly Track",
-        url: "game-template.html?id=basketballstars",
+        url: "game-template.html?id=polytrack",
         image: "../images/proxyandgameimages/gameimages/polytrack.jpeg",
         originalUrl: "../Games/html5-games/polytrack/index.html",
         category: "arcade",
