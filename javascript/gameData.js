@@ -344,7 +344,7 @@ const games = {
     bottleFlip: {
         title: "Bottle Flip",
         url: "game-template.html?id=bottleFlip",
-        originalUrl: "https://ubg44.github.io/BottleFlip3D/",
+        originalUrl: "../Games/html5-games/BottleFlip3D/index.html",
         image: "../images/proxyandgameimages/gameimages/bottle-flip.png",
         category: "platformer",
         description: "2017",
