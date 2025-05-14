@@ -1299,6 +1299,18 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
+    polytrack:{
+        title: "Poly Track",
+        url: "game-template.html?id=basketballstars",
+        image: "../images/proxyandgameimages/gameimages/polytrack.jpeg",
+        originalUrl: "../Games/html5-games/polytrack/index.html",
+        category: "arcade",
+        description: "Blocky driving game",
+        type: "Driving",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    },
     bobtherobber2:{
         title: "Bob the Robber 2",
         url: "game-template.html?id=bobtherobber2",
