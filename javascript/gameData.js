@@ -333,7 +333,7 @@ const games = {
     dash: {
         title: "Geometry Dash",
         url: "game-template.html?id=dash",
-        originalUrl: "https://lnageo.github.io/a77/geometry-dash/",
+        originalUrl: "../Games/html5-games/gdash/index.html"",
         image: "../images/proxyandgameimages/gameimages/geometry-dash.png",
         category: "platformer",
         description: "Scratch Rippoff",
@@ -344,7 +344,7 @@ const games = {
     bottleFlip: {
         title: "Bottle Flip",
         url: "game-template.html?id=bottleFlip",
-        originalUrl: "../Games/html5-games/BottleFlip3D/index.html",
+        originalUrl: "https://ubg44.github.io/BottleFlip3D/",
         image: "../images/proxyandgameimages/gameimages/bottle-flip.png",
         category: "platformer",
         description: "2017",
