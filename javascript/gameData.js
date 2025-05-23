@@ -333,7 +333,7 @@ const games = {
     dash: {
         title: "Geometry Dash",
         url: "game-template.html?id=dash",
-        originalUrl: "../Games/html5-games/gdash/index.html"",
+        originalUrl: "../Games/html5-games/gdash/index.html",
         image: "../images/proxyandgameimages/gameimages/geometry-dash.png",
         category: "platformer",
         description: "Scratch Rippoff",
