@@ -1195,7 +1195,7 @@ const games = {
         title: "Trimps",
         url: "game-template.html?id=trimps",
         image: "../images/proxyandgameimages/gameimages/trimps.jpeg",
-        originalUrl: "https://trimps.github.io/index.html",
+        originalUrl: "../Games/html5-games/trimps/index.html",
         description: "An idle game. I do not know what this game is. womp womp",
         category: "clicker/idle",
         type: "folder",
