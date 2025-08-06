@@ -4,10 +4,6 @@
 <h1>Nooby</h1>
 <p>Nooby is a unblocked games site and also has proxies, hacks, and some of my other projects. It has a very low quality chatroom (at least it works)</p>
 <h2>NOTE: I am currently trying to get an offical domain for Nooby! Stay tuned.</h2>
-<a href="https://nooby-games.vercel.app/">
-https://nooby-games.vercel.app/</a>
-<hr>
-<a href="https://nooby-games-era7.vercel.app/">https://nooby-games-era7.vercel.app/</a>
 <hr>
 <a href="https://noobybackup.netlify.app/">https://noobybackup.netlify.app/</a>
 <hr>
