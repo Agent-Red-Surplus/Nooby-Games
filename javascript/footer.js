@@ -3,6 +3,8 @@ function generateFooter() {
     footer.className = 'box';
     footer.innerHTML = `
         <footer>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9251270711039721"
+     crossorigin="anonymous"></script>
             <h3>Chatroom</h3>
             <iframe class="frame" src="../chatroom/index.html" style="width: 100%; height: 500px;"></iframe>
             <h3>Vistors (again)</h3>
