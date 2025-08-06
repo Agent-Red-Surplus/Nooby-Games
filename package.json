@@ -4,7 +4,8 @@
   "description": "The noob themed game website!",
   "main": "script.js",
   "scripts": {
-    "start": "servor --reload"
+    "start": "servor --reload",
+    "build": "gridsome build"
   },
   "repository": {
     "type": "git",
@@ -26,5 +27,9 @@
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
     "servor": "^4.0.2"
+  },
+  "devDependencies": {
+    "gridsome": "^0.7.23",
+    "netlify-plugin-gridsome-cache": "^1.0.3"
   }
 }
