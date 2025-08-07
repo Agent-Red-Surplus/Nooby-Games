@@ -1,11 +1,10 @@
 [build]
-  command = "cecil build"
+  command = "php cecil.phar build"
   publish = "_site"
   
   [build.environment]
     NODE_OPTIONS = "--max_old_space_size=4096"
-
-# This section enables the Cecil cache plugin.
+    
 [[plugins]]
   package = "netlify-plugin-cecil-cache"
   [plugins.inputs]
