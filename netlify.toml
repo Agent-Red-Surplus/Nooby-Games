@@ -1,4 +1,8 @@
 [build]
+  publish = "_site"
   [build.environment]
     NODE_OPTIONS = "--max_old_space_size=4096"
-
+[[plugins]]
+  package = "netlify-plugin-cecil-cache"
+  [plugins.inputs]
+    debug = true
