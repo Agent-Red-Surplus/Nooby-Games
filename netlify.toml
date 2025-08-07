@@ -1,10 +1,6 @@
-[build]
-command = "curl -L https://cecil.app/cecil.phar --output cecil.phar && php cecil.phar build"
-
 publish = "_site"
 
 [build.environment]
-PHP_VERSION = "8.1"
 NODE_OPTIONS = "--max_old_space_size=4096"
 
 [[plugins]]
