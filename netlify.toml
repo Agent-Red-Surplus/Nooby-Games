@@ -13,3 +13,6 @@ package = "netlify-plugin-cloudinary"
 package = "netlify-plugin-cecil-cache"
   [plugins.inputs]
   debug = true
+
+[[plugins]]
+package = "netlify-plugin-hashfiles"
