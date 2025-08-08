@@ -15,3 +15,4 @@ sast:
 include:
 - template: Security/SAST.gitlab-ci.yml
 - template: Security/SAST-IaC.gitlab-ci.yml
+- remote: 'https://gitlab.com/renovate-bot/renovate-runner/-/raw/main/templates/renovate-job.gitlab-ci.yml'
