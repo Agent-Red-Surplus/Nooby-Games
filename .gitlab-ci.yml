@@ -7,13 +7,31 @@
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 
 stages:
-- test
+  - test
+  - maintenance ## ADDED - A new stage for the Renovate job
 
 sast:
   stage: test
 
 include:
-- template: Security/SAST.gitlab-ci.yml
-- template: Security/SAST-IaC.gitlab-ci.yml
-- project: 'renovate-bot/renovate-runner'
-  file: '/templates/renovate-job.gitlab-ci.yml'
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/SAST-IaC.gitlab-ci.yml
+
+## ADDED - The entire job definition for Renovate ##
+renovate:
+  # Use the official Docker image from Renovate
+  image: renovate/renovate:latest
+  
+  # Assign the job to the new 'maintenance' stage
+  stage: maintenance
+  
+  # Define the rules for when this job should run
+  rules:
+    # Run only when the pipeline is triggered by a schedule
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    # Also allow the job to be run manually from the GitLab UI for testing
+    - if: $CI_PIPELINE_SOURCE == "web"
+      
+  # The command to execute. It will use your RENOVATE_TOKEN variable automatically.
+  script:
+    - renovate
