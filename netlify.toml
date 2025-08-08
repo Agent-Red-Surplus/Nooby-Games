@@ -3,7 +3,7 @@
   
 [build.environment]
   NODE_OPTIONS = "--max_old_space_size=4096"
-  SNYK_TOKEN = "your-snyk-api-token" # Add your Snyk API token here
+  SNYK_TOKEN = "SNYK_TOKEN" # Add your Snyk API token here
 
 [[plugins]]
   package = "netlify-plugin-hugo-cache-resources"
