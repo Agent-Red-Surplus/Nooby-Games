@@ -20,7 +20,3 @@
   [plugins.inputs]
     debug = true
     
-[[plugins]]
-  package = "netlify-plugin-snyk"
-  [plugins.inputs]
-    failOnPreviews = false 
