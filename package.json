@@ -29,6 +29,7 @@
     "servor": "^4.0.2"
   },
   "devDependencies": {
-    "netlify-plugin-cecil-cache": "^0.3.4"
+    "netlify-plugin-cecil-cache": "^0.3.4",
+    "netlify-plugin-hugo-cache-resources": "^0.2.1"
   }
 }

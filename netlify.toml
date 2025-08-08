@@ -1,18 +1,24 @@
 [build]
-publish = "/"
+  publish = "/"
 
 [build.environment]
-NODE_OPTIONS = "--max_old_space_size=4096"
+  NODE_OPTIONS = "--max_old_space_size=4096"
 
 [[plugins]]
-package = "netlify-plugin-cloudinary"
+  package = "netlify-plugin-hugo-cache-resources"
+
   [plugins.inputs]
-  imagesPath = "images"
+    debug = true
 
 [[plugins]]
-package = "netlify-plugin-cecil-cache"
+  package = "netlify-plugin-cloudinary"
   [plugins.inputs]
-  debug = true
+    imagesPath = "images"
 
 [[plugins]]
-package = "netlify-plugin-hashfiles"
+  package = "netlify-plugin-cecil-cache"
+  [plugins.inputs]
+    debug = true
+
+[[plugins]]
+  package = "netlify-plugin-hashfiles"
