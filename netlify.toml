@@ -1,24 +1,26 @@
 [build]
   publish = "/"
-
+  
 [build.environment]
   NODE_OPTIONS = "--max_old_space_size=4096"
+  SNYK_TOKEN = "your-snyk-api-token" # Add your Snyk API token here
 
 [[plugins]]
   package = "netlify-plugin-hugo-cache-resources"
-
   [plugins.inputs]
     debug = true
-
+    
 [[plugins]]
   package = "netlify-plugin-cloudinary"
   [plugins.inputs]
     imagesPath = "images"
-
+    
 [[plugins]]
   package = "netlify-plugin-cecil-cache"
   [plugins.inputs]
     debug = true
-
+    
 [[plugins]]
-  package = "netlify-plugin-hashfiles"
+  package = "netlify-plugin-snyk"
+  [plugins.inputs]
+    failOnPreviews = false 
