@@ -35,3 +35,4 @@ renovate:
   # The command to execute. It will use your RENOVATE_TOKEN variable automatically.
   script:
     - renovate
+    

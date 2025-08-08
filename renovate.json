@@ -1,11 +1,11 @@
 {
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
       "config:base"
     ],
-    "enabledManagers": ["npm", "github-actions"],
-    "automerge": true,
+    "enabledManagers": ["npm"],
+    "automerge": false,
     "platform": "gitlab",
     "prConcurrentLimit": 0,
     "prHourlyLimit": 0
   }
-  
