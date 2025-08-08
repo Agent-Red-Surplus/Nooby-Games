@@ -3,9 +3,8 @@
     "extends": [
       "config:base"
     ],
-    "enabledManagers": ["npm"],
-    "automerge": false,
     "platform": "gitlab",
-    "prConcurrentLimit": 0,
-    "prHourlyLimit": 0
+    "enabledManagers": ["npm"],
+    "prConcurrentLimit": 5,
+    "prHourlyLimit": 2
   }
