@@ -41,6 +41,18 @@ lint-test-job:   # This job also runs in the test stage.
     - sleep 10
     - echo "No lint issues found."
 
+snyk-scan-job:   # This is a new job that shows how to use a variable.
+  stage: test
+  script:
+    - echo "Running Snyk security scan..."
+    # The '$SNYK_TOKEN' variable will be automatically replaced with the value you
+    # set in the GitLab project's CI/CD variables.
+    # In a real-world scenario, you would run a Snyk command here, like:
+    # - snyk auth $SNYK_TOKEN
+    # - snyk test
+    - echo "Using the Snyk API token: $SNYK_TOKEN"
+    - echo "Snyk scan complete."
+
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
   environment: production
