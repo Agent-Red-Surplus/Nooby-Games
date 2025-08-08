@@ -8,7 +8,6 @@
 
 stages:
   - test
-  - maintenance ## ADDED - A new stage for the Renovate job
 
 sast:
   stage: test
@@ -17,13 +16,12 @@ include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/SAST-IaC.gitlab-ci.yml
 
-## ADDED - The entire job definition for Renovate ##
 renovate:
   # Use the official Docker image from Renovate
   image: renovate/renovate:latest
   
-  # Assign the job to the new 'maintenance' stage
-  stage: maintenance
+  # Assign the job to the 'test' stage
+  stage: test
   
   # Define the rules for when this job should run
   rules:
@@ -34,5 +32,7 @@ renovate:
       
   # The command to execute. It will use your RENOVATE_TOKEN variable automatically.
   script:
+    - echo "--- Verifying contents of renovate.json ---"
+    - cat renovate.json
+    - echo "-----------------------------------------"
     - renovate
-    
