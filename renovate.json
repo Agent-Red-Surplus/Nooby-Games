@@ -4,13 +4,8 @@
       "config:base"
     ],
     "platform": "gitlab",
+    "repositories": ["noobys-unblocked-games/Noobys-Unblocked-Games"],
     "enabledManagers": ["npm"],
     "prConcurrentLimit": 5,
-    "prHourlyLimit": 2,
-    "hostRules": [
-      {
-        "matchHost": "gitlab.com",
-        "token": "{{.Env.RENOVATE_TOKEN}}"
-      }
-    ]
+    "prHourlyLimit": 2
   }

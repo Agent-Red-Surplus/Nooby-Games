@@ -25,6 +25,6 @@ renovate:
     - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_PIPELINE_SOURCE == "web"
       
-  # Explicitly pass the config file to Renovate
+  # The command should be simple, relying on Renovate to find the config file.
   script:
-    - renovate renovate.json
+    - renovate
