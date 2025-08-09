@@ -1,0 +1,5 @@
+# .gitlab/gitlab-webide.yml
+
+terminal:
+  image: alpine/git
+  script: sleep 60
