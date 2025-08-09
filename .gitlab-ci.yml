@@ -1,38 +1,29 @@
 # .gitlab-ci.yml
 
-# This global rule for the pipeline is the most likely cause of your issue.
-# It controls when the entire pipeline is created.
+# You can override the included template(s) by including variable overrides
+# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
+# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure
+# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
+# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container_scanning-settings
+# Note that environment variables can be set in several places
+# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
+
+# The workflow rules determine when a pipeline is created.
+# This rule set allows for:
+# - Pipelines from manual runs ($CI_PIPELINE_SOURCE == 'web')
+# - Pipelines from scheduled runs
+# - Pipelines from pushes to a branch
 workflow:
   rules:
-    # A manual run from the UI has a pipeline source of 'web'.
-    # This rule allows you to click "Run pipeline" and have it work.
     - if: $CI_PIPELINE_SOURCE == 'web'
-    
-    # Common rules to allow pipelines for other events:
-    - if: $CI_PIPELINE_SOURCE == 'schedule'  # Allows scheduled pipelines
-    - if: $CI_COMMIT_BRANCH                 # Allows pipelines on branch pushes
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+    - if: $CI_COMMIT_BRANCH
 
-# Define your pipeline stages
 stages:
-  - build
-  - test
+  - renovate
   - deploy
 
-
-# The `rules:` on a job level can override the global `workflow:rules`.
-build-job:
-  stage: build
-  script:
-    - echo "Building the project..."
-  rules:
-    # This job will run for all allowed pipeline sources
-    - when: on_success
-
-test-job:
-  stage: test
-  script:
-    - echo "Testing the project..."
-  rules:
-    # This job will only run on scheduled or manual pipelines
-    - if: $CI_PIPELINE_SOURCE == 'schedule' || $CI_PIPELINE_SOURCE == 'web'
-
+include:
+  ## ADDED - Renovate Runner Template ##
+  - project: 'renovate-bot/renovate-runner'
+    file: '/templates/renovate.gitlab-ci.yml'
