@@ -1,5 +1,17 @@
 # .gitlab/gitlab-webide.yml
 
+# This entire block configures the terminal for the Web IDE.
 terminal:
-  image: alpine/git
-  script: sleep 60
+  # The image used for the terminal environment.
+  # Use a robust image like node:18-slim or ubuntu:22.04 if you need to install software.
+  # 'alpine/git' is too minimal and doesn't have a package manager like npm or apt.
+  image: node:18-slim
+
+  # The 'before_script' runs commands before the terminal is made available.
+  # This is the correct place to install software or dependencies.
+  before_script:
+    - npm install -g yarn
+
+  # The 'script' command keeps the job alive for the terminal to connect.
+  # A longer sleep time keeps the terminal open longer.
+  script: sleep 600
