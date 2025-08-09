@@ -8,7 +8,6 @@
 
 stages:
   - test
-  - maintenance ## ADDED - A new stage for the Renovate job
 
 sast:
   stage: test
@@ -17,14 +16,6 @@ include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/SAST-IaC.gitlab-ci.yml
 
-## ADDED - The entire job definition for Renovate ##
-renovate:
-  image: renovate/renovate:latest
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-    - if: $CI_PIPELINE_SOURCE == "web"
-      
-  # The command should be simple, relying on Renovate to find the config file.
-  script:
-    - renovate
+  ## ADDED - Renovate Runner Template ##
+  - project: 'renovate-bot/renovate-runner'
+    file: '/templates/renovate.gitlab-ci.yml'
