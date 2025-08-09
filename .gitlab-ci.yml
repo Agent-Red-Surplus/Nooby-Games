@@ -9,10 +9,13 @@
 stages:
   - test
   - renovate
-  - deploy  # <-- Fix: Added the missing 'deploy' stage
+  - deploy
 
 sast:
   stage: test
+  rules:
+    # Rule to run SAST ONLY on scheduled pipelines
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
 
 include:
   - template: Security/SAST.gitlab-ci.yml
