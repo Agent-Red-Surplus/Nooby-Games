@@ -8,7 +8,8 @@
 
 stages:
   - test
-  - renovate  # Added this line
+  - renovate
+  - deploy  # <-- Fix: Added the missing 'deploy' stage
 
 sast:
   stage: test
