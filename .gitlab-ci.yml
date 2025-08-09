@@ -9,19 +9,11 @@
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == 'schedule'
-    # Add this line back if you want non-SAST jobs to run on pushes/MRs
     - if: $CI_COMMIT_BRANCH
 
 stages:
-  - test
   - renovate
   - deploy
-
-sast:
-  stage: test
-  rules:
-    # Rule to run SAST ONLY on scheduled pipelines
-    - if: $CI_PIPELINE_SOURCE == 'schedule'
 
 include:
   ## ADDED - Renovate Runner Template ##
