@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "netlify-plugin-cecil-cache": "^0.3.4",
-    "netlify-plugin-hugo-cache-resources": "^0.2.1"
+    "netlify-plugin-hugo-cache-resources": "^0.2.1",
+    "netlify-plugin-jekyll-cache": "^1.0.0"
   }
 }
