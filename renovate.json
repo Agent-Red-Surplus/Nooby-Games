@@ -1,9 +1,11 @@
 {
-    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": [
-      "config:base"
-    ],
-    "enabledManagers": ["npm"],
-    "prConcurrentLimit": 5,
-    "prHourlyLimit": 2
-  }
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "enabledManagers": [
+    "npm"
+  ],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2
+}
