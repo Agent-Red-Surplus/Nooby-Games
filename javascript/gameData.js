@@ -319,17 +319,6 @@ const games = {
         likes: 0,
         dislikes: 0,
     },
-    spiceIdle: {
-        title: "Spice Idle",
-        url: "game-template.html?id=spiceIdle",
-        originalUrl: "https://zakuro98.github.io/Spice-Idle/",
-        image: "../images/proxyandgameimages/gameimages/spiceidle.jpeg",
-        category: "clicker/idle",
-        description: "Mhm. Powder.",
-        ratings: [],
-        likes: 0,
-        dislikes: 0,
-    },
     dash: {
         title: "Geometry Dash",
         url: "game-template.html?id=dash",
