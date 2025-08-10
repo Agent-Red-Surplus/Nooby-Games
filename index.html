@@ -28,7 +28,7 @@
         */
         </script>
         <style>
-        /* This is the most important rule to prevent horizontal scrolling */
+        /* Prevent horizontal scrolling on all devices */
         html, body {
             overflow-x: hidden;
             width: 100%;
@@ -39,11 +39,30 @@
             box-sizing: border-box;
         }
 
-        /* This rule ensures your navigation buttons wrap to the next line on small screens */
+        /* ✅ ADDED PADDING HERE to prevent content from touching screen edges */
+        .box {
+            padding: 0 15px;
+        }
+
+        /* Ensure nav buttons wrap instead of causing scroll */
         nav {
             display: flex;
             flex-wrap: wrap;
-            justify-content: center; /* Optional: Centers the buttons */
+            justify-content: center;
+        }
+
+        /* Fix for suggestion text overflow */
+        .suggestion-text {
+            max-width: 100%;
+            word-wrap: break-word;
+            text-align: center; /* ✅ ADDED THIS to center the text */
+        }
+
+        /* Optional: shrink text slightly on smaller screens */
+        @media (max-width: 600px) {
+            .suggestion-text {
+                font-size: 0.95rem;
+            }
         }
     </style>
 </head>
@@ -65,11 +84,17 @@
         </nav>
     </div>
     <div class='box'>
-        <div id="clock" alt="jim">
-            <p>Here's today's date!</p> <div id="time"></div>
+        <div id="clock">
+            <p>Here's today's date!</p> 
+            <div id="time"></div>
             <div id="date"></div>
             <div id="day"></div>
         </div>
+        
+        <p class="suggestion-text">
+            Want to suggest an idea? Fill out the Google form!
+        </p>
+
         <hr>
         <hr>
     </div>
