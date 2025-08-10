@@ -3,11 +3,3 @@
   
 [build.environment]
   NODE_OPTIONS = "--max_old_space_size=4096"
-
-[[plugins]]
-  package = "netlify-plugin-cloudinary"
-
-  [plugins.inputs]
-  cloudName = "dhckzaqjp"
-  deliveryType = "upload"
-  uploadPreset = "ml_default"
