@@ -1,10 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     generateGameElements();
-    generateFooter();
+    // generateFooter(); // This function call should be in footer.js
     const searchInput = document.getElementById('query');
     const resultsContainer = document.getElementById('search-results');
     const categoryButtons = document.querySelectorAll('#category-buttons button');
-    let currentCategory = 'All';
+    let currentCategory = 'all'; // Changed from 'All' to 'all' to match data-category
 
     function isElementInViewport(el) {
         const rect = el.getBoundingClientRect();
@@ -33,58 +33,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (searchInput) {
         searchInput.addEventListener('input', () => {
-            const searchText = searchInput.value.toLowerCase();
-            const games = document.querySelectorAll('.content');
-            let hasResults = false;
-            resultsContainer.innerHTML = '';
-
-            games.forEach(game => {
-                const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-                if (gameTitle.includes(searchText)) {
-                    game.classList.remove('hidden');
-                    hasResults = true;
-                } else {
-                    game.classList.add('hidden');
-                }
-            });
-
-            if (!hasResults) {
-                resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
-            } else {
-                resultsContainer.innerHTML = '';
-            }
-
-            checkPosition();
+            filterGames(currentCategory, searchInput.value.toLowerCase());
         });
     }
 
-    function filterGamesByCategory(category) {
-        currentCategory = category; // Update the current category
+    function filterGames(category, searchText = '') {
         const games = document.querySelectorAll('.content');
+        let hasResults = false;
+
         games.forEach(game => {
             const gameCategory = game.dataset.category;
-            const searchText = searchInput ? searchInput.value.toLowerCase() : '';
             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-            const matchesCategory = category === 'All' || gameCategory === category;
+            const matchesCategory = category === 'all' || gameCategory === category;
             const matchesSearch = gameTitle.includes(searchText);
     
             if (matchesCategory && matchesSearch) {
                 game.classList.remove('hidden');
+                hasResults = true;
             } else {
                 game.classList.add('hidden');
             }
         });
+    
+        if (resultsContainer) {
+            if (!hasResults && searchText) {
+                resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
+            } else {
+                resultsContainer.innerHTML = '';
+            }
+        }
+    
         checkPosition();
     }
 
     categoryButtons.forEach(button => {
         button.addEventListener('click', function() {
             currentCategory = this.dataset.category;
-            filterGamesByCategory(currentCategory);
+            filterGames(currentCategory, searchInput.value.toLowerCase());
         });
     });
-
-    filterGamesByCategory(currentCategory);
+    
+    // Initial filter and visibility check on page load
+    filterGames(currentCategory, searchInput ? searchInput.value.toLowerCase() : '');
     checkPosition();
 });
 
