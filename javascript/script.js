@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('query');
     const resultsContainer = document.getElementById('search-results');
     const categoryButtons = document.querySelectorAll('#category-buttons button');
-    let currentCategory = 'All';
+    let currentCategory = 'all'; // Set initial category to 'all' in lowercase
 
     function isElementInViewport(el) {
         const rect = el.getBoundingClientRect();
@@ -31,8 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', checkPosition);
     window.addEventListener('load', checkPosition);
 
-    // This is the single, unified function that handles all filtering.
-    // It's the only place where game elements are hidden or shown.
     function filterAndSearchGames() {
         const searchText = searchInput ? searchInput.value.toLowerCase() : '';
         const games = document.querySelectorAll('.content');
@@ -41,10 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         games.forEach(game => {
             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-            const gameCategory = game.dataset.category;
+            const gameCategory = game.dataset.category ? game.dataset.category.toLowerCase() : '';
 
-            // This is the core logic. It correctly checks both the category and the search text.
-            const matchesCategory = currentCategory === 'All' || gameCategory === currentCategory;
+            // This is the fixed core logic:
+            // It now correctly checks both the category and the search text using a case-insensitive approach.
+            const matchesCategory = currentCategory === 'all' || gameCategory === currentCategory;
             const matchesSearch = gameTitle.includes(searchText);
 
             if (matchesCategory && matchesSearch) {
@@ -64,19 +63,17 @@ document.addEventListener('DOMContentLoaded', () => {
         checkPosition();
     }
 
-    // Event listeners for the search input and category buttons now only call the unified function.
     if (searchInput) {
         searchInput.addEventListener('input', filterAndSearchGames);
     }
 
     categoryButtons.forEach(button => {
         button.addEventListener('click', function() {
-            currentCategory = this.dataset.category;
+            currentCategory = this.dataset.category.toLowerCase(); // Convert to lowercase here
             filterAndSearchGames();
         });
     });
 
-    // An initial call to set up the game list on page load.
     filterAndSearchGames();
 });
 
