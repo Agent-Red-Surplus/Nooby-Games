@@ -31,8 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', checkPosition);
     window.addEventListener('load', checkPosition);
 
-    // This is the new, centralized function for filtering and searching.
-    // It's the only function that should ever modify the game visibility.
     function filterAndSearchGames() {
         const searchText = searchInput ? searchInput.value.toLowerCase() : '';
         const games = document.querySelectorAll('.content');
@@ -63,14 +61,13 @@ document.addEventListener('DOMContentLoaded', () => {
         checkPosition();
     }
 
-    // This block is no longer needed since its logic is now in filterAndSearchGames
+    // This is the old, conflicting block that was causing the issue. It has been removed.
     // if (searchInput) {
     //     searchInput.addEventListener('input', () => {
     //         const searchText = searchInput.value.toLowerCase();
     //         const games = document.querySelectorAll('.content');
     //         let hasResults = false;
     //         resultsContainer.innerHTML = '';
-
     //         games.forEach(game => {
     //             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
     //             if (gameTitle.includes(searchText)) {
@@ -80,20 +77,18 @@ document.addEventListener('DOMContentLoaded', () => {
     //                 game.classList.add('hidden');
     //             }
     //         });
-
     //         if (!hasResults) {
     //             resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
     //         } else {
     //             resultsContainer.innerHTML = '';
     //         }
-
     //         checkPosition();
     //     });
     // }
 
-    // Removed the separate filterGamesByCategory function
+    // Removed the separate filterGamesByCategory function to use the new unified function
     // function filterGamesByCategory(category) {
-    //     currentCategory = category; 
+    //     currentCategory = category;
     //     const games = document.querySelectorAll('.content');
     //     games.forEach(game => {
     //         const gameCategory = game.dataset.category;
@@ -101,7 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
     //         const gameTitle = game.querySelector('h3').textContent.toLowerCase();
     //         const matchesCategory = category === 'All' || gameCategory === category;
     //         const matchesSearch = gameTitle.includes(searchText);
-    
     //         if (matchesCategory && matchesSearch) {
     //             game.classList.remove('hidden');
     //         } else {
@@ -111,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
     //     checkPosition();
     // }
 
-    // Now both the search and category buttons call the same function
     if (searchInput) {
         searchInput.addEventListener('input', filterAndSearchGames);
     }
@@ -119,11 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
     categoryButtons.forEach(button => {
         button.addEventListener('click', function() {
             currentCategory = this.dataset.category;
-            filterAndSearchGames(); // Call the unified function
+            filterAndSearchGames();
         });
     });
 
-    filterAndSearchGames(); // Initial call to display all games
+    filterAndSearchGames();
 });
 
 function generateGameElements() {
