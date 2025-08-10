@@ -40,7 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
         games.forEach(game => {
             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
             const gameCategory = game.dataset.category;
-            
+
+            // This is the simplified and fixed logic
             const matchesCategory = currentCategory === 'All' || gameCategory === currentCategory;
             const matchesSearch = gameTitle.includes(searchText);
 
@@ -60,50 +61,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         checkPosition();
     }
-
-    // This is the old, conflicting block that was causing the issue. It has been removed.
-    // if (searchInput) {
-    //     searchInput.addEventListener('input', () => {
-    //         const searchText = searchInput.value.toLowerCase();
-    //         const games = document.querySelectorAll('.content');
-    //         let hasResults = false;
-    //         resultsContainer.innerHTML = '';
-    //         games.forEach(game => {
-    //             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-    //             if (gameTitle.includes(searchText)) {
-    //                 game.classList.remove('hidden');
-    //                 hasResults = true;
-    //             } else {
-    //                 game.classList.add('hidden');
-    //             }
-    //         });
-    //         if (!hasResults) {
-    //             resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
-    //         } else {
-    //             resultsContainer.innerHTML = '';
-    //         }
-    //         checkPosition();
-    //     });
-    // }
-
-    // Removed the separate filterGamesByCategory function to use the new unified function
-    // function filterGamesByCategory(category) {
-    //     currentCategory = category;
-    //     const games = document.querySelectorAll('.content');
-    //     games.forEach(game => {
-    //         const gameCategory = game.dataset.category;
-    //         const searchText = searchInput ? searchInput.value.toLowerCase() : '';
-    //         const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-    //         const matchesCategory = category === 'All' || gameCategory === category;
-    //         const matchesSearch = gameTitle.includes(searchText);
-    //         if (matchesCategory && matchesSearch) {
-    //             game.classList.remove('hidden');
-    //         } else {
-    //             game.classList.add('hidden');
-    //         }
-    //     });
-    //     checkPosition();
-    // }
 
     if (searchInput) {
         searchInput.addEventListener('input', filterAndSearchGames);
