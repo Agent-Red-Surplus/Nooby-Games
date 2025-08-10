@@ -40,7 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             games.forEach(game => {
                 const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-                if (gameTitle.includes(searchText)) {
+                const matchesCategory = currentCategory === 'All' || game.dataset.category === currentCategory;
+
+                if (gameTitle.includes(searchText) && matchesCategory) {
                     game.classList.remove('hidden');
                     hasResults = true;
                 } else {
@@ -59,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function filterGamesByCategory(category) {
-        currentCategory = category; // Update the current category
+        currentCategory = category;
         const games = document.querySelectorAll('.content');
         games.forEach(game => {
             const gameCategory = game.dataset.category;
@@ -67,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
             const matchesCategory = category === 'All' || gameCategory === category;
             const matchesSearch = gameTitle.includes(searchText);
-    
+
             if (matchesCategory && matchesSearch) {
                 game.classList.remove('hidden');
             } else {
@@ -92,21 +94,17 @@ function generateGameElements() {
     const gameContainer = document.getElementById('game-container');
 
     if (gameContainer && typeof games !== 'undefined') {
-        // Sort games array
         const sortedGames = Object.entries(games).sort((a, b) => {
             const titleA = a[1].title.toLowerCase();
             const titleB = b[1].title.toLowerCase();
 
-            // Extract the name and number parts
             const [nameA, numA] = titleA.split(/\s+/);
             const [nameB, numB] = titleB.split(/\s+/);
 
-            // If the names are the same and both have numbers, sort numerically
             if (nameA === nameB && numA && numB) {
                 return parseInt(numA) - parseInt(numB);
             }
 
-            // Otherwise, sort alphabetically
             return titleA.localeCompare(titleB);
         });
 
