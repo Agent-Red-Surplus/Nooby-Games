@@ -111,17 +111,16 @@ body{
     font-size: 30px;
     font-weight: bold;
     color: rgb(86, 72, 72);
-    transition: transform 0.3s ease-in-out; /* Add this line */
+    transition: transform 0.3s ease-in-out; 
   }
   .nav-container, .content{
-    transition: transform 0.3s ease-in-out; /* Add this line */
+    transition: transform 0.3s ease-in-out; 
   }
   .nav-container:hover, .content:hover{
     transform: scale(1.022);
   }
   .box:hover {
     transform: scale(1.022);
-    /* Add this line */
   }
   
 a:link{
@@ -224,8 +223,8 @@ a:visited{
   }
   
   .content {
-    flex: 0 0 calc(16.66% - 20px); /* Adjust width for 6 items per row */
-    max-width: calc(16.66% - 20px); /* Adjust max-width for 6 items per row */
+    flex: 0 0 calc(16.66% - 20px); 
+    max-width: calc(16.66% - 20px); 
     height: 400px;
     background-color: rgb(244,204,67);
     border: none;
@@ -241,7 +240,7 @@ a:visited{
     font-weight: bold;
     color: rgb(86, 72, 72);
   }
-  /*yi2r3gouf41642u*/
+  
 p, h3{
     color:rgb(86, 72, 72);
 }
@@ -268,7 +267,7 @@ p, h3{
     transform: scale(1.05);
     border: 5px solid black;
 }
-/* --- Fix: Removed fixed min-width for mobile responsiveness --- */
+/* This makes the frames responsive on smaller screens */
 .frame {
     border: none;
     border-radius: 10px;
@@ -281,7 +280,7 @@ p, h3{
     align-items: center;
     overflow: hidden;
 }
-/* --- Fix: Removed fixed min-width for mobile responsiveness --- */
+/* This makes the movie frames responsive on smaller screens */
 .movie-frame{
     border: none;
     border-radius: 10px;
@@ -354,7 +353,7 @@ embed {
 }
 
 .hidden {
-    display: none; /* Hide elements that are not supposed to be shown */
+    display: none; 
 }
 @keyframes fadeIn {
     0% { opacity: 0; }
@@ -367,15 +366,12 @@ embed {
 }
 
 .no-results {
-    animation: fadeIn 1s forwards; /* Fade in when there are no results */
+    animation: fadeIn 1s forwards; 
 }
 
-/* Optional: If you want to explicitly fade out the message when results appear */
 .no-results.fade-out {
     animation: fadeOut 1s forwards;
 }
-
-
 
 .hiddenCode {
     display: none;
@@ -504,14 +500,14 @@ a:visited{
 }
 /* Style the scrollbar track */
 ::-webkit-scrollbar {
-    width: 12px; /* Adjust scrollbar widtmn kjnjknkjh */
-    height: 12px; /* For horizontal scrollbar */
+    width: 12px; 
+    height: 12px; 
 }
 
 /* Style the scrollbar thumb */
 ::-webkit-scrollbar-thumb {
-    background: #176baa; /* Thumb color */
-    border-radius: 10px; /* Rounded corners */
+    background: #176baa; 
+    border-radius: 10px; 
     margin: 2px;
 }
 
@@ -522,7 +518,7 @@ a:visited{
 
 /* Style the scrollbar track */
 ::-webkit-scrollbar-track {
-    background: rgb(244,204,67); /* Track color */
+    background: rgb(244,204,67); 
 }
 .errorPage{
     width: auto;
@@ -533,7 +529,7 @@ a:visited{
 
 /* --- Media Queries for Mobile Responsiveness --- */
 /* This section adjusts the layout for smaller screens to prevent overflow. */
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .items {
     /* Change to 2 items per row on tablets and smaller devices */
     justify-content: space-around;
@@ -567,4 +563,25 @@ a:visited{
     padding: 10px;
     margin: 10px 0;
   }
+}
+
+/* --- New: Media Query for Desktop Screens --- */
+/* This restores the larger sizes for desktop screens (1024px and up) */
+@media (min-width: 1024px) {
+    .frame {
+        min-width: 700px;
+        min-height: 450px;
+    }
+    .movie-frame {
+        min-width: 1300px;
+        min-height: 650px;
+    }
+    .items {
+      justify-content: center;
+    }
+    .content {
+      flex: 0 0 calc(16.66% - 20px); 
+      max-width: calc(16.66% - 20px);
+      height: 400px;
+    }
 }
