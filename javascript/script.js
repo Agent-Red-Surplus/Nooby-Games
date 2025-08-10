@@ -31,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', checkPosition);
     window.addEventListener('load', checkPosition);
 
+    // This is the single, unified function that handles all filtering.
+    // It's the only place where game elements are hidden or shown.
     function filterAndSearchGames() {
         const searchText = searchInput ? searchInput.value.toLowerCase() : '';
         const games = document.querySelectorAll('.content');
@@ -41,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const gameTitle = game.querySelector('h3').textContent.toLowerCase();
             const gameCategory = game.dataset.category;
 
-            // This is the simplified and fixed logic
+            // This is the core logic. It correctly checks both the category and the search text.
             const matchesCategory = currentCategory === 'All' || gameCategory === currentCategory;
             const matchesSearch = gameTitle.includes(searchText);
 
@@ -62,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         checkPosition();
     }
 
+    // Event listeners for the search input and category buttons now only call the unified function.
     if (searchInput) {
         searchInput.addEventListener('input', filterAndSearchGames);
     }
@@ -73,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // An initial call to set up the game list on page load.
     filterAndSearchGames();
 });
 
