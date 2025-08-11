@@ -114,7 +114,7 @@ function generateGameElements() {
             gameElement.innerHTML = `
                 <a href="${game.url}">
                     <h3>${game.title}</h3>
-                    <img src="${game.image}" class='img' />
+                    <img src="${game.image}" class='img' alt="${game.alt}" />
                     <p>${game.description}</p>
                 </a>
             `;
