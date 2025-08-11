@@ -91,6 +91,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+function createGameCard(game) {
+    const gameCard = document.createElement('div');
+    gameCard.className = 'content game-card';
+    gameCard.dataset.category = game.category;
+
+    const gameLink = document.createElement('a');
+    gameLink.href = game.url;
+
+    const gameImage = document.createElement('img');
+    gameImage.className = 'game-card-image';
+    gameImage.src = game.image;
+    gameImage.alt = game.alt;
+
+    const gameTitle = document.createElement('h3');
+    gameTitle.textContent = game.title;
+
+    const gameDescription = document.createElement('p');
+    gameDescription.textContent = game.description;
+
+    gameLink.appendChild(gameImage);
+    gameLink.appendChild(gameTitle);
+    gameLink.appendChild(gameDescription);
+    gameCard.appendChild(gameLink);
+
+    return gameCard;
+}
+
 function generateGameElements() {
     const gameContainer = document.getElementById('game-container');
 
@@ -108,17 +135,8 @@ function generateGameElements() {
         });
 
         sortedGames.forEach(([id, game]) => {
-            const gameElement = document.createElement('div');
-            gameElement.className = 'content';
-            gameElement.dataset.category = game.category;
-            gameElement.innerHTML = `
-                <a href="${game.url}">
-                    <h3>${game.title}</h3>
-                    <img src="${game.image}" class='img' alt="${game.alt}" />
-                    <p>${game.description}</p>
-                </a>
-            `;
-            gameContainer.appendChild(gameElement);
+            const gameCard = createGameCard(game);
+            gameContainer.appendChild(gameCard);
         });
     } else {
         if(gameContainer) {
