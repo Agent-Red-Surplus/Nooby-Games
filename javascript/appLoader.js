@@ -6,10 +6,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const appInfoArea = document.getElementById('appInfo');
     const appLinkButton = document.getElementById('appLink'); // Get the link button
 
+    // Helper to check if element is in viewport
+    function isElementInViewport(el) {
+        const rect = el.getBoundingClientRect();
+        return (
+            rect.top < window.innerHeight &&
+            rect.bottom > 0
+        );
+    }
+
+    // Animation trigger for app cards
+    function checkPosition() {
+        const appElements = document.querySelectorAll('.content');
+        for (let appEl of appElements) {
+            if (isElementInViewport(appEl)) {
+                appEl.classList.add('in-view');
+            } else {
+                appEl.classList.remove('in-view');
+            }
+        }
+    }
+
     if (appContainer) {
         // This is the apps list page
         generateAppElements(appContainer);
         setupAppSearch();
+        checkPosition();
+        window.addEventListener('scroll', checkPosition);
+        window.addEventListener('resize', checkPosition);
+        window.addEventListener('load', checkPosition);
     } else if (appFrame) {
         // This is the individual app page
         loadApp();
@@ -61,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (resultsContainer) {
                     resultsContainer.innerHTML = hasResults ? '' : '<div class="no-results">No results found</div>';
                 }
+                checkPosition(); // Update animation after search
             });
         }
     }
