@@ -7,6 +7,7 @@
     <link href="../styles.css" rel="stylesheet">
     <link rel='icon' href="../images/favicon/favicon.ico" />
     <title>Games</title>
+    <script src="../javascript/loadingScreen.js"></script>
     <script src="../awsome-webdev/scripts/snowstorm.js"></script>
     <script>
         /*
@@ -32,18 +33,8 @@
     <div class="box">
         <h1 class="title">Games (only the best!)</h1>
     </div>
-    <div class="nav-container">
-        <nav>
-            <a href='../index.html'><button id="navBar">Home</button></a>
-            <a href='games.html'><button id="navBar">Games</button></a>
-            <a href='movies.html'><button id="navBar">Movies</button></a>
-            <a href='apps.html'><button id="navBar">Apps</button></a>
-            <a href='proxies.html'><button id="navBar">Proxies</button></a>
-            <a href='hacks.html'><button id="navBar">Hacks</button></a>
-            <a href='credits.html'><button id="navBar">Credits</button></a>
-            <a href='update-log.html'><button id="navBar">Updates</button></a>
-            <a href='privateBrowser.html'><button id="navBar">Projects</button></a>
-        </nav>
+     <div id="nav-container"></div>
+        
     </div>
     <div class="box">
         <h1>How to save and import a game file in the ruffle emulator:</h1>
@@ -54,17 +45,17 @@
         <div class="box">
             <h2>Sort by category, or search for a game!</h2>
             <div id="category-buttons">
-                <button data-category="all" class="navBar">All</button>
-                <button data-category="puzzle" class="navBar">Puzzle</button>
-                <button data-category="arcade" class="navBar">Arcade</button>
-                <button data-category="shooter" class="navBar">Shooter</button>
-                <button data-category="driving" class="navBar">Driving</button>
-                <button data-category="strategy" class="navBar">Strategy</button>
-                <button data-category="platformer" class="navBar">Platformer</button>
-                <button data-category="clicker/idle" class="navBar">Clicker/Idle</button>
-                <button data-category="multiplayer" class="navBar">Multiplayer</button>
-                <button data-category="simulator" class="navBar">Simulator</button>
-                <button data-category="sandbox" class="navBar">Sandbox</button>
+                <button data-category="all" class="categoryButtons">All</button>
+                <button data-category="puzzle" class="categoryButtons">Puzzle</button>
+                <button data-category="arcade" class="categoryButtons">Arcade</button>
+                <button data-category="shooter" class="categoryButtons">Shooter</button>
+                <button data-category="driving" class="categoryButtons">Driving</button>
+                <button data-category="strategy" class="categoryButtons">Strategy</button>
+                <button data-category="platformer" class="categoryButtons">Platformer</button>
+                <button data-category="clicker/idle" class="categoryButtons">Clicker/Idle</button>
+                <button data-category="multiplayer" class="categoryButtons">Multiplayer</button>
+                <button data-category="simulator" class="categoryButtons">Simulator</button>
+                <button data-category="sandbox" class="categoryButtons">Sandbox</button>
             </div>
             <p>Just search up a app below! (Or just find it)</p>
             <input type="search" id="query" name="q" placeholder="Search for an app!" class="search">
@@ -87,8 +78,10 @@
         src="https://c.statcounter.com/13058758/0/7ddedbc6/1/"
         alt="Web Analytics"
         referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
-        <script src='../javascript/footer.js'></script>
+    <script src="../javascript/navLoader.js"></script>
+    <script src='../javascript/footer.js'></script>
     <script src="../javascript/gameData.js"></script>
+    <script src="../javascript/gameLoader.js"></script>
     <script src="../javascript/script.js"></script>
     <script src='../javascript/announcement.js'></script>
     <script src="../javascript/404.js"></script>

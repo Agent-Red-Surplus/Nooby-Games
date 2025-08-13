@@ -1,7 +1,5 @@
+createLoadingScreen();
 document.addEventListener('DOMContentLoaded', () => {
-
-    generateFooter();
-
     const timeElement = document.getElementById('time');
     const dateElement = document.getElementById('date');
     const dayElement = document.getElementById('day');
@@ -11,121 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setInterval(updateTime, 1000);
     }
 
-    const gameContainer = document.getElementById('game-container');
-
-    if (gameContainer) {
-        generateGameElements();
-
-        const searchInput = document.getElementById('query');
-        const resultsContainer = document.getElementById('search-results');
-        const categoryButtons = document.querySelectorAll('#category-buttons button');
-        let currentCategory = 'all';
-
-        function isElementInViewport(el) {
-            const rect = el.getBoundingClientRect();
-            const offset = 400;
-            return (
-                rect.top >= -offset &&
-                rect.left >= -offset &&
-                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) + offset &&
-                rect.right <= (window.innerWidth || document.documentElement.clientWidth) + offset
-            );
-        }
-
-        function checkPosition() {
-            const games = document.querySelectorAll('.content');
-            for (let game of games) {
-                if (isElementInViewport(game)) {
-                    game.classList.add('in-view');
-                } else {
-                    game.classList.remove('in-view');
-                }
-            }
-        }
-
-        window.addEventListener('scroll', checkPosition);
-        window.addEventListener('load', checkPosition);
-
-        function filterAndSearchGames() {
-            const searchText = searchInput ? searchInput.value.toLowerCase() : '';
-            const games = document.querySelectorAll('.content');
-            let hasResults = false;
-            
-            if(resultsContainer) {
-                resultsContainer.innerHTML = '';
-            }
-
-            games.forEach(game => {
-                const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-                const gameCategory = game.dataset.category ? game.dataset.category.toLowerCase() : '';
-                const matchesCategory = currentCategory === 'all' || gameCategory === currentCategory;
-                const matchesSearch = gameTitle.includes(searchText);
-
-                if (matchesCategory && matchesSearch) {
-                    game.classList.remove('hidden');
-                    hasResults = true;
-                } else {
-                    game.classList.add('hidden');
-                }
-            });
-            
-            if (resultsContainer && !hasResults) {
-                resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
-            }
-
-            checkPosition();
-        }
-
-        if (searchInput) {
-            searchInput.addEventListener('input', filterAndSearchGames);
-        }
-
-        categoryButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                currentCategory = this.dataset.category.toLowerCase();
-                filterAndSearchGames();
-            });
-        });
-
-        filterAndSearchGames();
-    }
+    // No gameContainer/game logic here!
 });
-
-function generateGameElements() {
-    const gameContainer = document.getElementById('game-container');
-
-    if (gameContainer && typeof games !== 'undefined') {
-        const sortedGames = Object.entries(games).sort((a, b) => {
-            const titleA = a[1].title.toLowerCase();
-            const titleB = b[1].title.toLowerCase();
-            const [nameA, numA] = titleA.split(/\s+/);
-            const [nameB, numB] = titleB.split(/\s+/);
-
-            if (nameA === nameB && numA && numB) {
-                return parseInt(numA) - parseInt(numB);
-            }
-            return titleA.localeCompare(titleB);
-        });
-
-        sortedGames.forEach(([id, game]) => {
-            const gameElement = document.createElement('div');
-            gameElement.className = 'content';
-            gameElement.dataset.category = game.category;
-            gameElement.innerHTML = `
-                <a href="${game.url}">
-                    <h3>${game.title}</h3>
-                    <img src="${game.image}" class='img' alt="${game.alt}" />
-                    <p>${game.description}</p>
-                </a>
-            `;
-            gameContainer.appendChild(gameElement);
-        });
-    } else {
-        if(gameContainer) {
-            console.error('Game container found, but games data not found. Make sure gameData.js is loaded.');
-        }
-    }
-}
 
 function updateTime() {
     const timeElement = document.getElementById('time');
