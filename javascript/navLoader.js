@@ -1,9 +1,6 @@
 const navContainer = document.getElementById('nav-container');
 
-
 function generateNavBar() {
-   
-
     // Create navBar and nav elements
     const navBar = document.createElement('div');
     navBar.className = 'nav-container';
@@ -21,8 +18,10 @@ function generateNavBar() {
     // Append nav to navBar
     navBar.appendChild(nav);
 
-    // Prepend title and append navBar to containers
-    navContainer.appendChild(navBar);
+    // Append navBar to container
+    if (navContainer) {
+        navContainer.appendChild(navBar);
+    }
 }
 
 // Helper function to create nav buttons
@@ -31,9 +30,19 @@ function createNavElements(pageName) {
     button.className = 'navBar';
     button.textContent = pageName;
     button.addEventListener('click', () => {
-        window.location.href = `${pageName.toLowerCase()}.html`;
+        let url;
+        // Handle the special case for the "Home" button
+        if (pageName.toLowerCase() === 'home') {
+            url = '../index.html'; // Path from inside the 'html' folder to the root
+        } else {
+            url = `html/${pageName.toLowerCase()}.html`;
+        }
+        window.location.href = url;
     });
     return button;
 }
 
-generateNavBar();
+// Check if navContainer exists before generating the navbar
+if (navContainer) {
+    generateNavBar();
+}
