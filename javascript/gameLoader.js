@@ -1,14 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Helper function to create a loading screen and footer.
-    // Assuming these are defined elsewhere or are placeholders.
-    // createLoadingScreen();
-    // generateFooter();
-
     const gameContainer = document.getElementById('game-container');
+    const singleGameContainer = document.querySelector('.game-container');
 
+    // --- LOGIC FOR THE GAMES.HTML PAGE (LISTING ALL GAMES) ---
     if (gameContainer) {
-        // Generate the game elements on the page once the container is ready
         generateGameElements();
 
         const searchInput = document.getElementById('query');
@@ -16,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const categoryButtons = document.querySelectorAll('#category-buttons button');
         let currentCategory = 'all';
 
-        // Helper function to check if an element is in the viewport
         function isElementInViewport(el) {
             const rect = el.getBoundingClientRect();
             const offset = 400;
@@ -28,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
 
-        // Function to add a CSS class to games that are in view
         function checkPosition() {
             const games = document.querySelectorAll('.content');
             for (const game of games) {
@@ -41,10 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         window.addEventListener('scroll', checkPosition);
-        // Using a timeout to ensure all images and content are loaded before checking
         window.addEventListener('load', () => setTimeout(checkPosition, 500));
 
-        // Main function to filter and search games
         function filterAndSearchGames() {
             const searchText = searchInput ? searchInput.value.toLowerCase().trim() : '';
             const games = document.querySelectorAll('.content');
@@ -55,14 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             games.forEach(game => {
-                // Support multiple categories
                 const gameCategories = game.dataset.categories ? game.dataset.categories.toLowerCase().split(',') : ['all'];
                 const gameTitle = game.querySelector('h3').textContent.toLowerCase();
-                
-                // Check if the game's categories include the current category
+
                 const matchesCategory = currentCategory === 'all' || gameCategories.includes(currentCategory);
-                
-                // Check if the game's title matches the search text
                 const matchesSearch = gameTitle.includes(searchText);
 
                 if (matchesCategory && matchesSearch) {
@@ -77,7 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
             }
 
-            // After filtering, check positions again for any newly visible elements
             checkPosition();
         }
 
@@ -87,22 +74,92 @@ document.addEventListener('DOMContentLoaded', () => {
 
         categoryButtons.forEach(button => {
             button.addEventListener('click', function () {
-                // Remove active class from all buttons
                 categoryButtons.forEach(btn => btn.classList.remove('active'));
-                // Add active class to the clicked button
                 this.classList.add('active');
-                
+
                 currentCategory = this.dataset.category.toLowerCase();
                 filterAndSearchGames();
             });
         });
 
-        // Initial filter to show all games on page load
         filterAndSearchGames();
+    }
+    // --- LOGIC FOR THE GAME-TEMPLATE.HTML PAGE (SINGLE GAME) ---
+    else if (singleGameContainer) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameId = urlParams.get('id');
+
+        const pageTitleElement = document.getElementById('pageTitle');
+        const gameTitleElement = document.getElementById('gameTitle');
+        const gameFrameElement = document.getElementById('gameFrame');
+        const gameLinkElement = document.getElementById('gameLink');
+        const gameInfoElement = document.getElementById('gameInfo');
+        const fullscreenButton = document.getElementById('fullscreenButton');
+        const loadingScreen = document.getElementById('loadingScreen');
+
+        if (!gameId || typeof games === 'undefined' || !games[gameId]) {
+            console.error(`Game data for ID '${gameId}' not found.`);
+            if (typeof handle404 === 'function') {
+                handle404();
+            }
+            return;
+        }
+
+        const game = games[gameId];
+
+        if (pageTitleElement) {
+            pageTitleElement.textContent = game.title;
+        }
+        if (gameTitleElement) {
+            gameTitleElement.textContent = game.title;
+        }
+
+        if (gameFrameElement) {
+            gameFrameElement.src = game.originalUrl;
+            gameFrameElement.addEventListener('load', () => {
+                if (loadingScreen) {
+                    loadingScreen.style.display = 'none';
+                }
+            });
+        }
+
+        if (gameLinkElement) {
+            gameLinkElement.href = game.originalUrl;
+        }
+
+        if (game.controls && gameInfoElement) {
+            const controlsContainer = document.createElement('div');
+            controlsContainer.innerHTML = `<h3>Controls & Info</h3>${game.controls}`;
+            gameInfoElement.appendChild(controlsContainer);
+        } else if (gameInfoElement) {
+            gameInfoElement.innerHTML = '';
+        }
+
+        if (fullscreenButton && gameFrameElement) {
+            fullscreenButton.addEventListener('click', () => {
+                if (gameFrameElement.requestFullscreen) {
+                    gameFrameElement.requestFullscreen();
+                } else if (gameFrameElement.mozRequestFullScreen) {
+                    gameFrameElement.mozRequestFullScreen();
+                } else if (gameFrameElement.webkitRequestFullscreen) {
+                    gameFrameElement.webkitRequestFullscreen();
+                } else if (gameFrameElement.msRequestFullscreen) {
+                    gameFrameElement.msRequestFullscreen();
+                }
+            });
+        }
+
+        if (typeof initializeRatingSystem === 'function') {
+            initializeRatingSystem(gameId);
+        }
+
+        if (loadingScreen) {
+            loadingScreen.style.display = 'block';
+        }
     }
 });
 
-// Function to generate the game elements from the `games` data object
+// This function is only used by the games.html page.
 function generateGameElements() {
     const gameContainer = document.getElementById('game-container');
 
@@ -122,8 +179,7 @@ function generateGameElements() {
         sortedGames.forEach(([id, game]) => {
             const gameElement = document.createElement('div');
             gameElement.className = 'content';
-            
-            // Handle both single 'category' string and a 'categories' array
+
             let categories = [];
             if (Array.isArray(game.categories)) {
                 categories = game.categories;

@@ -267,6 +267,7 @@ a:visited{
     overflow: auto; /* Enable scroll if content overflows */
     position: relative;
     overflow-x: hidden;
+
 }
 
 .content h3 {
@@ -405,7 +406,7 @@ embed {
 }
 
 .content {
-    opacity: 0;;
+    opacity: 1;
     transform: translateY(20px);
     animation-fill-mode: forwards;
 }

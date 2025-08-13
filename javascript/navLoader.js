@@ -31,11 +31,15 @@ function createNavElements(pageName) {
     button.textContent = pageName;
     button.addEventListener('click', () => {
         let url;
-        // Handle the special case for the "Home" button
+        // Determine the base path based on the current page's location.
+        // Assuming game-template.html is in a subfolder and other pages are at the root.
+        const pathPrefix = window.location.pathname.includes('/html/') ? '../' : '';
+
         if (pageName.toLowerCase() === 'home') {
-            url = '../index.html'; // Path from inside the 'html' folder to the root
+            url = `${pathPrefix}index.html`; 
         } else {
-            url = `html/${pageName.toLowerCase()}.html`;
+            // All other files are in the 'html' folder
+            url = `${pathPrefix}html/${pageName.toLowerCase()}.html`;
         }
         window.location.href = url;
     });
