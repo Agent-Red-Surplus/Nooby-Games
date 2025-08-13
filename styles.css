@@ -69,6 +69,20 @@ border-radius: 50px;
     display: inline-block;
     position: relative;
 }
+.categoryButtons{
+border-radius: 50px;       
+    border: none;      
+    background-color: #176baa;       
+    color: white;       
+    font-size: 34px;      
+    width: auto;       
+    font-weight: bold;       
+    transition: transform 0.5s;     
+    padding: 20px;
+    margin: 5px;
+    display: inline-block;
+    position: relative;
+}
 #navBar:active{
     background-color: rgb(23,107,170);
     color: white;
@@ -321,6 +335,14 @@ p, h3{
     -o-transition: all 1s ease; 
     -ms-transition: all 0.25s ease; 
     transition: all 0.25s ease; 
+}
+.social-icon {
+    width: 103.5px;
+    height: 74px;
+    border-radius: 10px;
+    margin: 5px;
+    transition: transform 0.3s ease-in-out; 
+    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
 }
 .img:hover{
     transition-duration: 0.3s;
