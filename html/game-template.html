@@ -5,11 +5,13 @@
     <link rel='icon' href="../images/favicon/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Game Title</title>
-    <link type='text/css' href="../styles.css" rel="stylesheet">
-    <script src="../javascript/loadingScreen.js"></script>
+    
+    <!-- Added for Tailwind CSS functionality -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
+        /* Existing styles from your provided template */
         .game-container {
             position: relative;
             width: 100%;
@@ -27,8 +29,6 @@
             border-radius: 10px;
             display: none;
         }
-
-        /* --- New styles for the auth pop-up --- */
         .popup-overlay {
             position: fixed;
             top: 0;
@@ -82,6 +82,61 @@
             flex-direction: column;
             gap: 10px;
             margin: 20px 0;
+        }
+
+        /* New CSS for the comment section */
+        .comment {
+            background-color: #ffffff;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+
+        .comment-username {
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .comment-timestamp {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .comment-text {
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        #comments-container {
+            max-height: 400px; /* Limits the height of the comments list */
+            overflow-y: auto; /* Adds a scrollbar when content overflows */
+            padding-right: 1rem;
+            scrollbar-width: thin; /* Firefox */
+            scrollbar-color: #d1d5db #f3f4f6; /* Firefox */
+        }
+        
+        /* Webkit browsers (Chrome, Safari) */
+        #comments-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        #comments-container::-webkit-scrollbar-track {
+            background: #f3f4f6;
+            border-radius: 10px;
+        }
+        #comments-container::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-radius: 10px;
+            border: 2px solid #f3f4f6;
         }
     </style>
 </head>
@@ -159,6 +214,18 @@
     <div class="box" id="commentArea">
         <h3>Comments</h3>
         <div id="comments-container" class="space-y-4">
+            <!-- Example of a dynamically loaded comment with the new CSS classes -->
+            <!--
+            <div class="comment">
+                <div class="comment-header">
+                    <span class="comment-username">User123</span>
+                    <span class="comment-timestamp">2 minutes ago</span>
+                </div>
+                <div class="comment-text">
+                    This is a great game, I love the graphics!
+                </div>
+            </div>
+            -->
             <!-- Comments will be loaded here -->
         </div>
 
