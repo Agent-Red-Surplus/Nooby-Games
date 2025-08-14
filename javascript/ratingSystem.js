@@ -213,10 +213,11 @@ function initializeRatingSystem(currentGameId) {
     fetchAndDisplayRatings();
     setInterval(fetchAndDisplayRatings, 1000);
 
+    // I've updated this to use getSession to handle potential race conditions on redirect
     // Check user authentication status on page load
-    supabase.auth.getUser().then(({ data: { user } }) => {
-        updateAuthUI(user);
-        checkUserVote(user);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+        updateAuthUI(session?.user);
+        checkUserVote(session?.user);
     });
 
     // Add event listeners for the rating buttons
