@@ -16,9 +16,11 @@ const dislikeCountSpan = document.getElementById('dislikeCount');
 // A simple sign-in button (you'll need to create this element in your HTML)
 const signInButton = document.getElementById('signInButton');
 
-// Helper functions (getCookie, setCookie, deleteCookie) remain the same.
-// ... (your existing cookie functions)
-
+/**
+ * Gets a cookie by name.
+ * @param {string} name The name of the cookie to retrieve.
+ * @returns {string|null} The cookie value, or null if not found.
+ */
 function getCookie(name) {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -26,6 +28,11 @@ function getCookie(name) {
     return null;
 }
 
+/**
+ * Sets a cookie with a very long expiration date.
+ * @param {string} name The name of the cookie.
+ * @param {string} value The value to store.
+ */
 function setCookie(name, value) {
     const COOKIE_EXPIRATION_DAYS = 365 * 100;
     const d = new Date();
@@ -34,6 +41,10 @@ function setCookie(name, value) {
     document.cookie = `${name}=${value};${expires};path=/`;
 }
 
+/**
+ * Deletes a cookie by setting its expiration to the past.
+ * @param {string} name The name of the cookie to delete.
+ */
 function deleteCookie(name) {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 }
@@ -65,7 +76,6 @@ function initializeRatingSystem(gameId) {
                 console.error('Error creating new game rating entry:', insertError);
                 return;
             }
-
             likeCountSpan.textContent = 0;
             dislikeCountSpan.textContent = 0;
         } else if (error) {
@@ -79,8 +89,9 @@ function initializeRatingSystem(gameId) {
         }
     }
 
+    // Fetch the initial ratings on page load and every 5 seconds
     fetchAndDisplayRatings();
-    setInterval(fetchAndDisplayRatings, 1000);
+    setInterval(fetchAndDisplayRatings, 5000); 
 
     const userVote = getCookie(`game-vote-${gameId}`);
     if (userVote === 'likes') {
@@ -89,7 +100,6 @@ function initializeRatingSystem(gameId) {
         dislikeButton.classList.add('active');
     }
 
-    // Add click listeners to the buttons
     likeButton.addEventListener('click', () => handleVote('likes', gameId));
     dislikeButton.addEventListener('click', () => handleVote('dislikes', gameId));
     
@@ -97,7 +107,7 @@ function initializeRatingSystem(gameId) {
     if (signInButton) {
         signInButton.addEventListener('click', async () => {
             const { error } = await supabase.auth.signInWithOAuth({
-                provider: 'github', // Or any other provider like 'google', 'discord', etc.
+                provider: 'github', // You can change this to 'google', 'discord', etc.
             });
             if (error) {
                 console.error('Error during sign-in:', error.message);
@@ -124,48 +134,36 @@ function initializeRatingSystem(gameId) {
 }
 
 /**
- * Handles a user's vote (like or dislike), including changing their vote.
- * This version first gets the latest data from the database.
+ * Handles a user's vote.
+ * This version first checks for authentication, then performs optimistic UI updates
+ * before sending the database update request.
  * @param {string} voteType 'likes' or 'dislikes'.
  * @param {string} gameId The unique ID of the game.
  */
 async function handleVote(voteType, gameId) {
-    // Check if the user is authenticated before attempting to update the database.
     const { data: { user } } = await supabase.auth.getUser();
 
+    // The key security check: if no user is found, stop and prompt for login.
     if (!user) {
         alert('You must be logged in to rate this game.');
-        // Optional: you could redirect the user to a sign-in page or show a modal.
         return;
     }
 
-    // Get the user's current vote from the cookie
+    // Store current state in case the update fails
     const currentVote = getCookie(`game-vote-${gameId}`);
+    const originalLikes = parseInt(likeCountSpan.textContent);
+    const originalDislikes = parseInt(dislikeCountSpan.textContent);
 
-    // Fetch the most recent data from the database to avoid race conditions
-    const { data, error: fetchError } = await supabase
-        .from('game_ratings')
-        .select('likes, dislikes')
-        .eq('game_id', gameId)
-        .single();
-
-    if (fetchError) {
-        console.error('Error fetching latest ratings:', fetchError);
-        return;
-    }
-
-    const currentLikes = data.likes;
-    const currentDislikes = data.dislikes;
-
-    let newLikes = currentLikes;
-    let newDislikes = currentDislikes;
-
+    let newLikes = originalLikes;
+    let newDislikes = originalDislikes;
+    
+    // UI changes and cookie update based on vote logic
     if (currentVote === voteType) {
-        // User is un-voting (clicking the same button again)
+        // User is un-voting
         if (voteType === 'likes') {
-            newLikes = Math.max(0, currentLikes - 1);
+            newLikes = Math.max(0, originalLikes - 1);
         } else {
-            newDislikes = Math.max(0, currentDislikes - 1);
+            newDislikes = Math.max(0, originalDislikes - 1);
         }
         likeButton.classList.remove('active');
         dislikeButton.classList.remove('active');
@@ -173,12 +171,11 @@ async function handleVote(voteType, gameId) {
     } else {
         // User is voting for the first time or changing their vote
         if (currentVote === 'likes') {
-            newLikes = Math.max(0, currentLikes - 1);
+            newLikes = Math.max(0, originalLikes - 1);
         } else if (currentVote === 'dislikes') {
-            newDislikes = Math.max(0, currentDislikes - 1);
+            newDislikes = Math.max(0, originalDislikes - 1);
         }
-
-        // Increment the new vote count
+        
         if (voteType === 'likes') {
             newLikes += 1;
             likeButton.classList.add('active');
@@ -188,16 +185,14 @@ async function handleVote(voteType, gameId) {
             dislikeButton.classList.add('active');
             likeButton.classList.remove('active');
         }
-
-        // Set the new vote in the cookie
         setCookie(`game-vote-${gameId}`, voteType);
     }
-
-    // Update the UI immediately to make the app feel responsive
+    
+    // Optimistic UI update
     likeCountSpan.textContent = newLikes;
     dislikeCountSpan.textContent = newDislikes;
-
-    // Update the database with the new counts
+    
+    // Now, attempt to update the database
     const { error } = await supabase
         .from('game_ratings')
         .update({ likes: newLikes, dislikes: newDislikes })
@@ -205,9 +200,22 @@ async function handleVote(voteType, gameId) {
 
     if (error) {
         console.error(`Error updating rating:`, error);
+        alert('Failed to update rating. Please try again.');
+        
         // Revert UI changes if the database update fails
-        likeCountSpan.textContent = currentLikes;
-        dislikeCountSpan.textContent = currentDislikes;
+        likeCountSpan.textContent = originalLikes;
+        dislikeCountSpan.textContent = originalDislikes;
+        
+        // Revert the cookie and button styles
+        if (currentVote === 'likes') {
+            setCookie(`game-vote-${gameId}`, 'likes');
+            likeButton.classList.add('active');
+        } else if (currentVote === 'dislikes') {
+            setCookie(`game-vote-${gameId}`, 'dislikes');
+            dislikeButton.classList.add('active');
+        } else {
+            deleteCookie(`game-vote-${gameId}`);
+        }
     }
 }
 
