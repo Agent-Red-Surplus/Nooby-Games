@@ -1,3 +1,13 @@
+/**
+ * @file ratingSystem.js
+ * @description Handles user authentication, game ratings (likes/dislikes), favorites, and comments using Supabase.
+ *
+ * This script manages all interactive user features on the game page, including
+ * signing in, signing up, voting on games, adding to favorites, and posting comments.
+ * It also handles the UI state based on the user's authentication and their
+ * interactions.
+ */
+
 const SUPABASE_URL = 'https://qosdfujapnyjkomzzqby.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvc2RmdWphcG55amtvbXp6cWJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMzI0MDgsImV4cCI6MjA3MDcwODQwOH0.SMXIyCu9_pmUnHhbjFb4frh9jmn8_Ukp88Y9JsbMAGQ';
 
@@ -10,6 +20,7 @@ const dislikeButton = document.getElementById('dislikeButton');
 const likeCountSpan = document.getElementById('likeCount');
 const dislikeCountSpan = document.getElementById('dislikeCount');
 const favoriteButton = document.getElementById('favoriteButton');
+const commentButton = document.getElementById('commentButton'); // New comment button element
 
 const authPopup = document.getElementById('auth-popup');
 const closePopupButton = document.getElementById('close-popup');
@@ -34,6 +45,7 @@ const commentForm = document.getElementById('comment-form');
 const usernameInput = document.getElementById('username-input');
 const commentTextInput = document.getElementById('comment-text-input');
 const commentsContainer = document.getElementById('comments-container');
+const commentArea = document.getElementById('commentArea'); // Comment section container
 
 let isSignUp = false;
 let isForgotPassword = false;
@@ -200,8 +212,8 @@ supabase.auth.onAuthStateChange((event, session) => {
 
 /** Initializes the rating, favorite, and comment system for a specific game ID. */
 function initializeRatingSystem(currentGameId) {
-    if (!likeButton || !dislikeButton || !likeCountSpan || !dislikeCountSpan || !favoriteButton) {
-        console.error("Rating or favorite system HTML elements not found.");
+    if (!likeButton || !dislikeButton || !likeCountSpan || !dislikeCountSpan || !favoriteButton || !commentButton) {
+        console.error("Rating, favorite, or comment system HTML elements not found.");
         return;
     }
 
@@ -246,6 +258,9 @@ function initializeRatingSystem(currentGameId) {
     likeButton.addEventListener('click', () => handleVote('likes'));
     dislikeButton.addEventListener('click', () => handleVote('dislikes'));
     favoriteButton.addEventListener('click', handleFavorite);
+    commentButton.addEventListener('click', () => {
+        commentArea.scrollIntoView({ behavior: 'smooth' });
+    });
 
     authButton.addEventListener('click', showAuthPopup);
     closePopupButton.addEventListener('click', hideAuthPopup);
