@@ -1,5 +1,5 @@
-/*
 function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparing your experience...") {
+    // Create the main overlay element
     const loadingOverlay = document.createElement('div');
     loadingOverlay.id = 'loadingOverlay';
     loadingOverlay.style.position = 'fixed';
@@ -97,17 +97,16 @@ function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparin
         setTimeout(() => loadingOverlay.remove(), 500);
     };
 
-    // Append elements
+    // Append all created elements to the overlay, then the overlay to the body.
     progressContainer.appendChild(progressBar);
     loadingOverlay.appendChild(topTextContainer);
     loadingOverlay.appendChild(spinner);
     loadingOverlay.appendChild(percentText);
     loadingOverlay.appendChild(progressContainer);
     loadingOverlay.appendChild(skipButton);
-    // This is the key line to fix the error.
     document.body.appendChild(loadingOverlay);
 
-    // Spinner animation keyframes
+    // Create and append spinner animation keyframes
     const style = document.createElement('style');
     style.innerHTML = `
         @keyframes spin {
@@ -117,14 +116,16 @@ function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparin
     `;
     document.head.appendChild(style);
 
-    // Simulate loading progress
+    // Simulate loading progress with a fake interval
     let progress = 0;
     let fakeInterval = setInterval(() => {
         progress += Math.random() * 10;
         if (progress > 90) progress = 90;
-        updateLoadingScreen(progress);
+        // The fix: pass the actual elements to the update function to ensure they are found.
+        updateLoadingScreen(progress, progressBar, percentText);
     }, 100);
 
+    // Stop fake loading and complete the progress once the page and all resources are loaded.
     window.addEventListener('load', () => {
         clearInterval(fakeInterval);
         let finishProgress = progress;
@@ -132,7 +133,7 @@ function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparin
             finishProgress += 2;
             if (finishProgress >= 100) {
                 finishProgress = 100;
-                updateLoadingScreen(finishProgress);
+                updateLoadingScreen(finishProgress, progressBar, percentText);
                 setTimeout(() => {
                     loadingOverlay.style.opacity = '0';
                     setTimeout(() => {
@@ -141,15 +142,16 @@ function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparin
                 }, 400);
                 clearInterval(finishInterval);
             } else {
-                updateLoadingScreen(finishProgress);
+                updateLoadingScreen(finishProgress, progressBar, percentText);
             }
         }, 20);
     });
 }
 
-function updateLoadingScreen(progress) {
-    const progressBar = document.getElementById('loadingProgressBar');
-    const percentText = document.getElementById('loadingPercentText');
+// Function to update the visual progress of the loading screen
+// It now receives the progress bar elements as direct arguments.
+function updateLoadingScreen(progress, progressBar, percentText) {
+    // Check if the elements exist before trying to update them.
     if (progressBar && percentText) {
         progressBar.style.width = `${progress}%`;
         percentText.textContent = `${Math.floor(progress)}%`;
@@ -166,18 +168,16 @@ window.setLoadingInfo = function(text) {
     if (infoText) infoText.textContent = text;
 };
 
-// ...
-// The fix is here: wrap the function call in a DOMContentLoaded event listener.
+// The fix for the initial "TypeError" - ensures the script runs after the body is loaded.
 document.addEventListener('DOMContentLoaded', () => {
     createLoadingScreen();
     // This is a good place to also call other functions that interact with the DOM
     // For example: generateFooter();
 });
+
 // Kill key: Ctrl+, closes site and opens Google Docs
 document.addEventListener('keydown', function(e) {
     if (e.ctrlKey && e.key.toLowerCase() === ',') {
         window.location.href = "https://docs.google.com/document/u/0/";
     }
 });
-
-*/
