@@ -14,7 +14,7 @@ function generateFooter() {
     `;
     document.body.appendChild(footer);
 
-    // Add Google Ads script
+    /*// Add Google Ads script
     const adsScript = document.createElement('script');
     adsScript.async = true;
     adsScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9251270711039721";
@@ -25,5 +25,6 @@ function generateFooter() {
     const badgeScript = document.createElement('script');
     badgeScript.src = "https://static.copyrighted.com/badges/helper.js";
     document.body.appendChild(badgeScript);
+    */
 }
 generateFooter();
