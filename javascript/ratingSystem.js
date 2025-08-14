@@ -158,7 +158,8 @@ async function checkUserVote(user) {
 
 // Listen for authentication state changes and update the UI accordingly.
 // This is what handles the automatic sign-in when a user is redirected
-// from a confirmation or password reset email.
+// from a confirmation or password reset email, and also after a successful
+// Google/GitHub/GitLab sign-in.
 supabase.auth.onAuthStateChange((event, session) => {
     updateAuthUI(session?.user);
     if (session?.user) {
@@ -339,7 +340,6 @@ async function handleVote(voteType) {
         return;
     }
 
-    // Fetch the current ratings and user's existing vote
     const { data: currentRatings, error: ratingsError } = await supabase
         .from('game_ratings')
         .select('likes, dislikes')
@@ -369,8 +369,9 @@ async function handleVote(voteType) {
     let newLikes = currentLikes;
     let newDislikes = currentDislikes;
     
+    // Check if the user is un-voting (clicking the same button again)
     if (currentVoteType === voteType) {
-        // Scenario 1: User is un-voting (clicking the same button again)
+        // Remove the vote
         const { error: deleteError } = await supabase
             .from('user_votes')
             .delete()
@@ -386,8 +387,10 @@ async function handleVote(voteType) {
         } else {
             newDislikes = Math.max(0, newDislikes - 1);
         }
-    } else if (currentVoteType !== null) {
-        // Scenario 2: User is switching their vote
+    } 
+    // Check if the user is switching their vote
+    else if (currentVoteType !== null) {
+        // Update the vote to the new type
         const { error: upsertError } = await supabase
             .from('user_votes')
             .upsert({ user_id: user.id, game_id: gameId, vote_type: voteType });
@@ -396,7 +399,7 @@ async function handleVote(voteType) {
             return;
         }
 
-        // Decrement the old vote and increment the new one
+        // Adjust the counts: decrement the old vote, increment the new one
         if (currentVoteType === 'likes') {
             newLikes = Math.max(0, newLikes - 1);
             newDislikes++;
@@ -404,8 +407,9 @@ async function handleVote(voteType) {
             newDislikes = Math.max(0, newDislikes - 1);
             newLikes++;
         }
-    } else {
-        // Scenario 3: User is voting for the first time
+    } 
+    // Otherwise, this is a new vote
+    else {
         const { error: upsertError } = await supabase
             .from('user_votes')
             .upsert({ user_id: user.id, game_id: gameId, vote_type: voteType });
