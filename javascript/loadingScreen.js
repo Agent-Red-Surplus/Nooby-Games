@@ -182,3 +182,4 @@ document.addEventListener('keydown', function(e) {
         window.location.href = "https://docs.google.com/document/u/0/";
     }
 });
+*/
