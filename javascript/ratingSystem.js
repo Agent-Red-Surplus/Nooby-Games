@@ -228,10 +228,12 @@ function initializeRatingSystem(currentGameId) {
 
     // Add event listeners for the authentication pop-up
     googleSignInButton.addEventListener('click', async () => {
+        const redirectUrl = window.location.href;
+        console.log("Redirecting to:", redirectUrl); // Log the redirect URL for debugging
         const { error } = await supabase.auth.signInWithOAuth({ 
             provider: 'google',
             options: {
-                redirectTo: window.location.href // Redirect to current page after sign-in
+                redirectTo: redirectUrl // Redirect to current page after sign-in
             }
         });
         if (error) {
