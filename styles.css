@@ -413,13 +413,128 @@ embed {
     display: inline-block;
     position: relative;
   }
-    .allButton:hover {       
+  /* Normal heart icon */
+.heart-icon {
+    /* your other styles here */
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); /* No glow initially */
+    transition: filter 0.3s ease;
+}
+
+/* When the favorite button is active, add a red glow */
+.favorite-button.active .heart-icon {
+    filter: drop-shadow(0 0 5px #ff5252);
+}
+.dislike-button {
+    /* your other styles here */
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); /* No glow initially */
+    transition: filter 0.3s ease;
+}
+
+/* When the favorite button is active, add a red glow */
+.dislike-button.active .dislike-icon {
+    filter: drop-shadow(0 0 5px #ff5252);
+}
+.like-button {
+    /* your other styles here */
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)); /* No glow initially */
+    transition: filter 0.3s ease;
+}
+
+/* When the favorite button is active, add a red glow */
+.like-button.active .like-icon {
+    filter: drop-shadow(0 0 5px #11ee15);
+}
+  .buttons{
+    border-radius: 50px;       
+    border: none;      
+    background-color: #176baa;       
+    color: white;       
+    font-size: 34px;      
+    width: auto;       
+    font-weight: bold;       
+    transition: transform 0.5s;     
+    padding: 10px;
+    margin: 10px;
+    display: inline-block;
+    position: relative;
+  }
+  .buttons:hover{
+    background-color: white;       
+    transform: translateY(-7px);       
+    border: #176baa 5px solid;
+    color:rgb(86, 72, 72);
+    border: black 5px solid;
+    box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    cursor: pointer;
+  }
+  /* Container for the entire like/dislike section */
+.rating-buttons-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px; /* Space between the like and dislike groups */
+    justify-content: flex-start;
+    align-items: center;
+    margin: 15px;
+    padding: 15px;
+    background-color: rgb(165,188,80); /* Green background color */
+    border-radius: 10px;
+}
+
+/* Grouping the icon and its counter together */
+.rating-group {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 12px; /* Space between the icon and the count */
+}
+
+/* Base styles for the icons */
+.rating-icon {
+    width: 50px; /* 20% larger than 30px */
+    height: 50px;
+    transition: transform 0.3s ease-in-out;
+    padding: 6px;
+    border-radius: 50%;
+    background-color: rgb(244,204,67); /* Light, neutral background color */
+}
+
+/* This rotates the dislike icon permanently */
+.dislike-icon {
+    transform: rotate(180deg);
+}
+
+/* Hover and active effects for the entire group */
+.rating-group:hover .rating-icon {
+    /* Only the like icon should scale and rotate on hover */
+    transform: scale(1.1);
+    background-color: #e0e0e0;
+}
+
+.rating-group:active .rating-icon {
+    transform: scale(0.9);
+}
+
+/* To prevent the dislike icon from rotating on hover, we must override the group hover effect */
+.rating-group:hover .dislike-icon {
+    transform: rotate(180deg) scale(1.1); /* Keeps the 180deg rotation and adds the scale effect */
+}
+
+/* Styles for the count numbers */
+.rating-count {
+    font-size: 19.2px; /* 20% larger than 16px */
+    font-weight: bold;
+    color: #fff; /* White color to stand out against the green background */
+}
+/* Styles for the like button */
+
+.allButton:hover {       
         background-color: white;       
         transform: translateY(-7px);       
         border: #176baa 5px solid;
         color:rgb(86, 72, 72);
         border: black 5px solid;
         box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        cursor: pointer !important;
       }
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(20px); }
@@ -576,11 +691,6 @@ a:visited{
 .star:hover,
 .star.active {
     color: #176baa;
-}
-
-#likeButton, #dislikeButton {
-    margin: 10px;
-    padding: 10px 20px;
 }
 
 .controls, .credits {

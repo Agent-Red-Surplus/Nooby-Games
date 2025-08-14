@@ -132,7 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
             controlsContainer.innerHTML = `<h3>Controls & Info</h3>${game.controls}`;
             gameInfoElement.appendChild(controlsContainer);
         } else if (gameInfoElement) {
-            gameInfoElement.innerHTML = '';
+            gameInfoElement.innerHTML = `<h2>Controls & Info<h2>
+        <p>No controls or info available for this game.</p>`;
         }
 
         if (fullscreenButton && gameFrameElement) {

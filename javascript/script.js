@@ -1,4 +1,3 @@
-createLoadingScreen();
 document.addEventListener('DOMContentLoaded', () => {
     const timeElement = document.getElementById('time');
     const dateElement = document.getElementById('date');
