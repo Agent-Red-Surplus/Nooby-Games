@@ -156,7 +156,9 @@ async function checkUserVote(user) {
     }
 }
 
-// Listen for authentication state changes and update the UI accordingly
+// Listen for authentication state changes and update the UI accordingly.
+// This is what handles the automatic sign-in when a user is redirected
+// from a confirmation or password reset email.
 supabase.auth.onAuthStateChange((event, session) => {
     updateAuthUI(session?.user);
     if (session?.user) {
