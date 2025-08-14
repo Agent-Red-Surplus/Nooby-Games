@@ -154,7 +154,7 @@
         }
 
         .comment-form-container {
-            background-color: rgb(244,204,67); /* Changed to gold for contrast */
+            background-color: #176baa; /* Changed to gold for contrast */
             padding: 20px;
             border-radius: 10px;
             margin-top: 20px;
@@ -162,7 +162,7 @@
         }
 
         .comment-form-container h4 {
-            color: rgb(86, 72, 72);
+            color: white;
             font-size: 1.5em;
             margin-bottom: 15px;
         }
@@ -302,16 +302,18 @@
             <h4>Leave a Comment</h4>
             <form id="comment-form">
                 <div>
-                    <label for="username-input">Your Username</label>
+                    <label for="username-input" class="box">Your Username</label>
                     <input type="text" id="username-input" required>
                 </div>
+                <hr>
                 <div>
-                    <label for="comment-text-input">Your Comment</label>
+                    <label for="comment-text-input" class="box">Your Comment</label>
                     <textarea id="comment-text-input" rows="4" required></textarea>
                 </div>
-                <button type="submit">
+                <div class="box"><button type="submit" class="box">
                     Post Comment
                 </button>
+            </div>
             </form>
         </div>
     </div>
