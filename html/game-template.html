@@ -84,58 +84,139 @@
             margin: 20px 0;
         }
 
-        /* New CSS for the comment section */
-        .comment {
-            background-color: #ffffff;
-            padding: 1rem;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border: 1px solid #e5e7eb;
+        /* New and improved CSS for the comment section, matching the provided theme */
+        .comment-section-container {
+            background-color: rgb(165,188,80); /* Changed to green for a more distinct 'box' look */
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        }
+
+        .comment-card {
+            background-color: rgb(244,204,67); /* Changed to gold for a card effect */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); /* Stronger shadow for depth */
+            border: 2px solid black;
+            color: rgb(86, 72, 72);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .comment-card:hover {
+            transform: scale(1.01); /* Subtle hover effect */
         }
 
         .comment-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.5rem;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 0.5rem;
+            border-bottom: 2px solid black;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
         }
 
         .comment-username {
             font-weight: bold;
-            color: #1f2937;
+            font-size: 1.3em; /* Slightly larger username */
+            color: rgb(23,107,170);
         }
 
         .comment-timestamp {
-            font-size: 0.75rem;
-            color: #6b7280;
+            font-size: 0.8em;
+            color: rgb(86, 72, 72);
         }
 
         .comment-text {
-            color: #374151;
+            color: rgb(86, 72, 72);
             line-height: 1.5;
         }
 
         #comments-container {
             max-height: 400px;
             overflow-y: auto;
-            padding-right: 1rem;
-            scrollbar-width: thin;
-            scrollbar-color: #d1d5db #f3f4f6;
+            padding: 10px;
+            border-radius: 10px;
         }
         
         #comments-container::-webkit-scrollbar {
-            width: 8px;
+            width: 12px;
         }
         #comments-container::-webkit-scrollbar-track {
-            background: #f3f4f6;
+            background: rgb(165,188,80); /* Matches the container color */
             border-radius: 10px;
         }
         #comments-container::-webkit-scrollbar-thumb {
-            background-color: #d1d5db;
+            background-color: #176baa;
             border-radius: 10px;
-            border: 2px solid #f3f4f6;
+            border: 2px solid rgb(165,188,80);
+        }
+
+        .comment-form-container {
+            background-color: rgb(244,204,67); /* Changed to gold for contrast */
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        }
+
+        .comment-form-container h4 {
+            color: rgb(86, 72, 72);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .comment-form-container form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .comment-form-container label {
+            font-size: 1em;
+            font-weight: bold;
+            color: rgb(86, 72, 72);
+        }
+
+        .comment-form-container input,
+        .comment-form-container textarea {
+            padding: 10px;
+            border-radius: 5px;
+            border: 2px solid black;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1) inset;
+            font-family: Arial, sans-serif;
+            background-color: white;
+            color: black;
+            transition: box-shadow 0.2s;
+        }
+
+        .comment-form-container input:focus,
+        .comment-form-container textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(23, 107, 170, 0.5); /* Blue focus ring */
+        }
+        
+        .comment-form-container button {
+            border-radius: 50px;       
+            border: none;      
+            background-color: #176baa;       
+            color: white;       
+            font-size: 24px;      
+            font-weight: bold;       
+            transition: transform 0.5s;     
+            padding: 10px 20px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .comment-form-container button:hover {
+            background-color: white;       
+            transform: translateY(-5px);       
+            border: black 5px solid;
+            color:rgb(86, 72, 72);
+            box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+            cursor: pointer;
         }
     </style>
 </head>
@@ -210,24 +291,25 @@
     </div>
 
     <!-- New comment section is now in place of the old comment box -->
-    <div class="box" id="commentArea">
+     <div class="box">
+    <div class="box comment-section-container" id="commentArea">
         <h3>Comments</h3>
-        <div id="comments-container" class="space-y-4">
+        <div id="comments-container">
             <!-- Comments will be loaded here -->
         </div>
-
-        <div class="mt-8 bg-gray-100 p-4 rounded-lg">
-            <h4 class="text-xl font-bold mb-4">Leave a Comment</h4>
-            <form id="comment-form" class="space-y-4">
+</div>
+        <div class="comment-form-container">
+            <h4>Leave a Comment</h4>
+            <form id="comment-form">
                 <div>
-                    <label for="username-input" class="block text-sm font-medium text-gray-700">Your Username</label>
-                    <input type="text" id="username-input" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                    <label for="username-input">Your Username</label>
+                    <input type="text" id="username-input" required>
                 </div>
                 <div>
-                    <label for="comment-text-input" class="block text-sm font-medium text-gray-700">Your Comment</label>
-                    <textarea id="comment-text-input" rows="4" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></textarea>
+                    <label for="comment-text-input">Your Comment</label>
+                    <textarea id="comment-text-input" rows="4" required></textarea>
                 </div>
-                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <button type="submit">
                     Post Comment
                 </button>
             </form>
