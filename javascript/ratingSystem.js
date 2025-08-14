@@ -4,11 +4,12 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // Initialize Supabase client
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Get DOM elements for ratings and authentication
+// Get DOM elements for ratings, favorites, and authentication
 const likeButton = document.getElementById('likeButton');
 const dislikeButton = document.getElementById('dislikeButton');
 const likeCountSpan = document.getElementById('likeCount');
 const dislikeCountSpan = document.getElementById('dislikeCount');
+const favoriteButton = document.getElementById('favoriteButton'); // New favorite button element
 
 const authPopup = document.getElementById('auth-popup');
 const closePopupButton = document.getElementById('close-popup');
@@ -25,13 +26,12 @@ const popupTitle = document.getElementById('popup-title');
 const authMessage = document.getElementById('auth-message');
 const authToggle = document.getElementById('auth-toggle');
 
-// New DOM elements for password reset and resend confirmation
 const forgotPasswordLink = document.getElementById('forgot-password-link');
 const resendEmailLink = document.getElementById('resend-email-link');
 
-let isSignUp = false; // Flag to toggle between sign-in and sign-up forms
-let isForgotPassword = false; // Flag for password reset state
-let gameId = null; // Variable to store the current game ID
+let isSignUp = false;
+let isForgotPassword = false;
+let gameId = null;
 
 // --- Helper Functions ---
 
@@ -39,7 +39,6 @@ let gameId = null; // Variable to store the current game ID
 function showAuthPopup() {
     if (authPopup) {
         authPopup.style.display = 'flex';
-        // Reset form state to sign-in by default
         isSignUp = false;
         isForgotPassword = false;
         updateAuthForm();
@@ -50,13 +49,12 @@ function showAuthPopup() {
 function hideAuthPopup() {
     if (authPopup) {
         authPopup.style.display = 'none';
-        authMessage.textContent = ''; // Clear message on close
+        authMessage.textContent = '';
     }
 }
 
 /** Updates the authentication form to switch between Sign In, Sign Up, and Password Reset. */
 function updateAuthForm() {
-    // Show all elements by default and hide as needed
     emailInput.style.display = 'block';
     passwordInput.style.display = 'block';
     googleSignInButton.style.display = 'block';
@@ -64,7 +62,7 @@ function updateAuthForm() {
     gitlabSignInButton.style.display = 'block';
     forgotPasswordLink.style.display = 'block';
     authToggle.style.display = 'block';
-    resendEmailLink.style.display = 'none'; // Initially hidden
+    resendEmailLink.style.display = 'none';
 
     if (isForgotPassword) {
         popupTitle.textContent = 'Reset Password';
@@ -89,7 +87,6 @@ function updateAuthForm() {
         submitAuthButton.textContent = 'Sign In';
         authToggle.innerHTML = `Don't have an account? <a href="#" id="toggle-link" style="color: black;">Sign Up</a>`;
     }
-    // Re-attach the event listener to the new toggle link
     const toggleLink = document.getElementById('toggle-link');
     if (toggleLink) {
         toggleLink.addEventListener('click', (e) => {
@@ -98,13 +95,12 @@ function updateAuthForm() {
             updateAuthForm();
         });
     }
-    authMessage.textContent = ''; // Clear message on toggle
+    authMessage.textContent = '';
 }
 
 /** Updates the main UI button based on the user's authentication status. */
 async function updateAuthUI(user) {
     if (user) {
-        // User is signed in, so the button should be a sign out button
         authButton.textContent = 'Sign Out';
         authButton.onclick = async () => {
             const { error } = await supabase.auth.signOut();
@@ -114,13 +110,12 @@ async function updateAuthUI(user) {
         };
         authButton.disabled = false;
     } else {
-        // User is signed out
         authButton.textContent = 'Sign in to rate';
         authButton.onclick = showAuthPopup;
         authButton.disabled = false;
-        // Also ensure no buttons are active if user is logged out
         likeButton.classList.remove('active');
         dislikeButton.classList.remove('active');
+        favoriteButton.classList.remove('active'); // Reset favorite button
     }
 }
 
@@ -156,30 +151,55 @@ async function checkUserVote(user) {
     }
 }
 
+/** Checks if a user has favorited the current game and updates the UI. */
+async function checkUserFavorite(user) {
+    if (!user) {
+        favoriteButton.classList.remove('active');
+        return;
+    }
+
+    const { data, error } = await supabase
+        .from('user_favorites')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('game_id', gameId)
+        .single();
+
+    if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching user favorite status:', error);
+        return;
+    }
+
+    if (data) {
+        favoriteButton.classList.add('active');
+    } else {
+        favoriteButton.classList.remove('active');
+    }
+}
+
 // Listen for authentication state changes and update the UI accordingly.
-// This is what handles the automatic sign-in when a user is redirected
-// from a confirmation or password reset email, and also after a successful
-// Google/GitHub/GitLab sign-in.
 supabase.auth.onAuthStateChange((event, session) => {
     updateAuthUI(session?.user);
     if (session?.user) {
         hideAuthPopup();
         checkUserVote(session.user);
+        checkUserFavorite(session.user); // Check favorite status on auth change
     } else {
         checkUserVote(null);
+        checkUserFavorite(null); // Reset favorite button on sign out
     }
 });
 
-// --- Main Rating System Functions ---
+// --- Main Rating and Favorite System Functions ---
 
-/** Initializes the rating system for a specific game ID. */
+/** Initializes the rating and favorite system for a specific game ID. */
 function initializeRatingSystem(currentGameId) {
-    if (!likeButton || !dislikeButton || !likeCountSpan || !dislikeCountSpan) {
-        console.error("Rating system HTML elements not found.");
+    if (!likeButton || !dislikeButton || !likeCountSpan || !dislikeCountSpan || !favoriteButton) {
+        console.error("Rating or favorite system HTML elements not found.");
         return;
     }
 
-    gameId = currentGameId; // Set the global game ID
+    gameId = currentGameId;
 
     /** Fetches and displays the current likes and dislikes from the database. */
     async function fetchAndDisplayRatings() {
@@ -190,7 +210,6 @@ function initializeRatingSystem(currentGameId) {
             .single();
 
         if (error && error.code === 'PGRST116') {
-            // No ratings found, create a new entry with initial values
             const { error: insertError } = await supabase
                 .from('game_ratings')
                 .insert([{ game_id: gameId, likes: 0, dislikes: 0 }]);
@@ -209,32 +228,29 @@ function initializeRatingSystem(currentGameId) {
         }
     }
 
-    // Fetch and display ratings immediately and then every second
     fetchAndDisplayRatings();
     setInterval(fetchAndDisplayRatings, 1000);
 
-    // I've updated this to use getSession to handle potential race conditions on redirect
-    // Check user authentication status on page load
     supabase.auth.getSession().then(({ data: { session } }) => {
         updateAuthUI(session?.user);
         checkUserVote(session?.user);
+        checkUserFavorite(session?.user);
     });
 
-    // Add event listeners for the rating buttons
     likeButton.addEventListener('click', () => handleVote('likes'));
     dislikeButton.addEventListener('click', () => handleVote('dislikes'));
+    favoriteButton.addEventListener('click', handleFavorite); // Add listener for favorites
 
     authButton.addEventListener('click', showAuthPopup);
     closePopupButton.addEventListener('click', hideAuthPopup);
 
-    // Add event listeners for the authentication pop-up
     googleSignInButton.addEventListener('click', async () => {
         const redirectUrl = window.location.href;
-        console.log("Redirecting to:", redirectUrl); // Log the redirect URL for debugging
-        const { error } = await supabase.auth.signInWithOAuth({ 
+        console.log("Redirecting to:", redirectUrl);
+        const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: redirectUrl // Redirect to current page after sign-in
+                redirectTo: redirectUrl
             }
         });
         if (error) {
@@ -247,7 +263,7 @@ function initializeRatingSystem(currentGameId) {
         const { error } = await supabase.auth.signInWithOAuth({
             provider: 'github',
             options: {
-                redirectTo: window.location.href // Redirect to current page after sign-in
+                redirectTo: window.location.href
             }
         });
         if (error) {
@@ -260,7 +276,7 @@ function initializeRatingSystem(currentGameId) {
         const { error } = await supabase.auth.signInWithOAuth({
             provider: 'gitlab',
             options: {
-                redirectTo: window.location.href // Redirect to current page after sign-in
+                redirectTo: window.location.href
             }
         });
         if (error) {
@@ -269,14 +285,12 @@ function initializeRatingSystem(currentGameId) {
         }
     });
 
-    // Event listener for "Forgot Password?" link
     forgotPasswordLink.addEventListener('click', (e) => {
         e.preventDefault();
         isForgotPassword = true;
         updateAuthForm();
     });
 
-    // Event listener for "Resend confirmation email?" link
     resendEmailLink.addEventListener('click', async (e) => {
         e.preventDefault();
         const email = emailInput.value;
@@ -298,7 +312,7 @@ function initializeRatingSystem(currentGameId) {
 
     emailAuthForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        authMessage.textContent = ''; // Clear previous message
+        authMessage.textContent = '';
         const email = emailInput.value;
         const password = passwordInput.value;
 
@@ -316,7 +330,7 @@ function initializeRatingSystem(currentGameId) {
                 email,
                 password,
                 options: {
-                    emailRedirectTo: window.location.href // Redirect to current page after confirmation
+                    emailRedirectTo: window.location.href
                 }
             });
             if (error) {
@@ -367,14 +381,47 @@ async function handleVote(voteType) {
         console.error('Error fetching existing vote:', fetchError);
         return;
     }
-
+    
     const currentVoteType = existingVote ? existingVote.vote_type : null;
     let newLikes = currentLikes;
     let newDislikes = currentDislikes;
-    
-    // Check if the user is un-voting (clicking the same button again)
+    let newVoteType;
+
     if (currentVoteType === voteType) {
-        // Remove the vote
+        newVoteType = null;
+        if (voteType === 'likes') {
+            newLikes = Math.max(0, newLikes - 1);
+        } else {
+            newDislikes = Math.max(0, newDislikes - 1);
+        }
+    } else {
+        newVoteType = voteType;
+        if (currentVoteType === null) {
+            if (newVoteType === 'likes') {
+                newLikes++;
+            } else {
+                newDislikes++;
+            }
+        } else {
+            if (currentVoteType === 'likes') {
+                newLikes = Math.max(0, newLikes - 1);
+                newDislikes++;
+            } else {
+                newDislikes = Math.max(0, newDislikes - 1);
+                newLikes++;
+            }
+        }
+    }
+
+    if (newVoteType !== null) {
+        const { error: upsertError } = await supabase
+            .from('user_votes')
+            .upsert({ user_id: user.id, game_id: gameId, vote_type: newVoteType });
+        if (upsertError) {
+            console.error('Error upserting vote:', upsertError);
+            return;
+        }
+    } else {
         const { error: deleteError } = await supabase
             .from('user_votes')
             .delete()
@@ -384,51 +431,8 @@ async function handleVote(voteType) {
             console.error('Error un-voting:', deleteError);
             return;
         }
-
-        if (voteType === 'likes') {
-            newLikes = Math.max(0, newLikes - 1);
-        } else {
-            newDislikes = Math.max(0, newDislikes - 1);
-        }
-    } 
-    // Check if the user is switching their vote
-    else if (currentVoteType !== null) {
-        // Update the vote to the new type
-        const { error: upsertError } = await supabase
-            .from('user_votes')
-            .upsert({ user_id: user.id, game_id: gameId, vote_type: voteType });
-        if (upsertError) {
-            console.error('Error switching vote:', upsertError);
-            return;
-        }
-
-        // Adjust the counts: decrement the old vote, increment the new one
-        if (currentVoteType === 'likes') {
-            newLikes = Math.max(0, newLikes - 1);
-            newDislikes++;
-        } else { // currentVoteType is 'dislikes'
-            newDislikes = Math.max(0, newDislikes - 1);
-            newLikes++;
-        }
-    } 
-    // Otherwise, this is a new vote
-    else {
-        const { error: upsertError } = await supabase
-            .from('user_votes')
-            .upsert({ user_id: user.id, game_id: gameId, vote_type: voteType });
-        if (upsertError) {
-            console.error('Error voting:', upsertError);
-            return;
-        }
-        
-        if (voteType === 'likes') {
-            newLikes++;
-        } else {
-            newDislikes++;
-        }
     }
 
-    // Update the main game_ratings table with the new counts
     const { error: updateError } = await supabase
         .from('game_ratings')
         .update({ likes: newLikes, dislikes: newDislikes })
@@ -439,11 +443,47 @@ async function handleVote(voteType) {
         return;
     }
     
-    // Update the UI to show the new vote state
     checkUserVote(user);
-    // Also update the displayed counts immediately without waiting for the interval
     likeCountSpan.textContent = newLikes;
     dislikeCountSpan.textContent = newDislikes;
+}
+
+/** Handles adding or removing a game from a user's favorites. */
+async function handleFavorite() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+        showAuthPopup();
+        return;
+    }
+
+    const isFavorited = favoriteButton.classList.contains('active');
+    
+    if (isFavorited) {
+        // Remove from favorites
+        const { error } = await supabase
+            .from('user_favorites')
+            .delete()
+            .eq('user_id', user.id)
+            .eq('game_id', gameId);
+
+        if (error) {
+            console.error('Error removing from favorites:', error);
+            return;
+        }
+    } else {
+        // Add to favorites
+        const { error } = await supabase
+            .from('user_favorites')
+            .insert({ user_id: user.id, game_id: gameId });
+
+        if (error) {
+            console.error('Error adding to favorites:', error);
+            return;
+        }
+    }
+    
+    // Update the UI to reflect the change immediately
+    checkUserFavorite(user);
 }
 
 window.initializeRatingSystem = initializeRatingSystem;
