@@ -77,6 +77,12 @@
         .auth-form button {
             cursor: pointer;
         }
+        .oauth-buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
     </style>
 </head>
 <body>
@@ -129,13 +135,17 @@
                 <input type="email" id="email-input" placeholder="Email" required>
                 <input type="password" id="password-input" placeholder="Password" required>
                 <button type="submit" id="submit-auth-button" class="allButton">Sign In</button>
-                <a href="#" id="forgot-password-link" style="color: black;">Forgot Password?</a>
+                <a href="#" id="forgot-password-link">Forgot Password?</a>
             </form>
             
             <p>or</p>
             
-            <button id="google-signin-button" class="allButton">Sign in with Google</button>
-
+            <div class="oauth-buttons-container">
+                <button id="google-signin-button" class="allButton">Sign in with Google</button>
+                <button id="github-signin-button" class="allButton">Sign in with GitHub</button>
+                <button id="gitlab-signin-button" class="allButton">Sign in with GitLab</button>
+            </div>
+            
             <p id="auth-toggle">Don't have an account? <a href="#" id="toggle-link" style="color: black;">Sign Up/in</a></p>
             <a href="#" id="resend-email-link" style="display: none;">Resend confirmation email?</a>
         </div>

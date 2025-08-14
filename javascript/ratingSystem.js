@@ -13,6 +13,8 @@ const dislikeCountSpan = document.getElementById('dislikeCount');
 const authPopup = document.getElementById('auth-popup');
 const closePopupButton = document.getElementById('close-popup');
 const googleSignInButton = document.getElementById('google-signin-button');
+const githubSignInButton = document.getElementById('github-signin-button');
+const gitlabSignInButton = document.getElementById('gitlab-signin-button');
 const authButton = document.getElementById('auth-button');
 
 const emailAuthForm = document.getElementById('email-auth-form');
@@ -23,7 +25,12 @@ const popupTitle = document.getElementById('popup-title');
 const authMessage = document.getElementById('auth-message');
 const authToggle = document.getElementById('auth-toggle');
 
+// New DOM elements for password reset and resend confirmation
+const forgotPasswordLink = document.getElementById('forgot-password-link');
+const resendEmailLink = document.getElementById('resend-email-link');
+
 let isSignUp = false; // Flag to toggle between sign-in and sign-up forms
+let isForgotPassword = false; // Flag for password reset state
 let gameId = null; // Variable to store the current game ID
 
 // --- Helper Functions ---
@@ -34,6 +41,7 @@ function showAuthPopup() {
         authPopup.style.display = 'flex';
         // Reset form state to sign-in by default
         isSignUp = false;
+        isForgotPassword = false;
         updateAuthForm();
     }
 }
@@ -46,23 +54,50 @@ function hideAuthPopup() {
     }
 }
 
-/** Updates the authentication form to switch between Sign In and Sign Up. */
+/** Updates the authentication form to switch between Sign In, Sign Up, and Password Reset. */
 function updateAuthForm() {
-    if (isSignUp) {
+    // Show all elements by default and hide as needed
+    emailInput.style.display = 'block';
+    passwordInput.style.display = 'block';
+    googleSignInButton.style.display = 'block';
+    githubSignInButton.style.display = 'block';
+    gitlabSignInButton.style.display = 'block';
+    forgotPasswordLink.style.display = 'block';
+    authToggle.style.display = 'block';
+    resendEmailLink.style.display = 'none'; // Initially hidden
+
+    if (isForgotPassword) {
+        popupTitle.textContent = 'Reset Password';
+        submitAuthButton.textContent = 'Send Reset Email';
+        passwordInput.style.display = 'none';
+        googleSignInButton.style.display = 'none';
+        githubSignInButton.style.display = 'none';
+        gitlabSignInButton.style.display = 'none';
+        authToggle.style.display = 'none';
+        forgotPasswordLink.style.display = 'none';
+    } else if (isSignUp) {
         popupTitle.textContent = 'Sign up to rate';
         submitAuthButton.textContent = 'Sign Up';
         authToggle.innerHTML = `Already have an account? <a href="#" id="toggle-link" style="color: black;">Sign In</a>`;
+        forgotPasswordLink.style.display = 'none';
+        googleSignInButton.style.display = 'none';
+        githubSignInButton.style.display = 'none';
+        gitlabSignInButton.style.display = 'none';
+        resendEmailLink.style.display = 'block';
     } else {
         popupTitle.textContent = 'Sign in to rate';
         submitAuthButton.textContent = 'Sign In';
         authToggle.innerHTML = `Don't have an account? <a href="#" id="toggle-link" style="color: black;">Sign Up</a>`;
     }
     // Re-attach the event listener to the new toggle link
-    document.getElementById('toggle-link').addEventListener('click', (e) => {
-        e.preventDefault();
-        isSignUp = !isSignUp;
-        updateAuthForm();
-    });
+    const toggleLink = document.getElementById('toggle-link');
+    if (toggleLink) {
+        toggleLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            isSignUp = !isSignUp;
+            updateAuthForm();
+        });
+    }
     authMessage.textContent = ''; // Clear message on toggle
 }
 
@@ -130,10 +165,6 @@ supabase.auth.onAuthStateChange((event, session) => {
     } else {
         checkUserVote(null);
     }
-    // New feature: Close popup after a successful confirmation from the email link
-    if (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') {
-        hideAuthPopup();
-    }
 });
 
 // --- Main Rating System Functions ---
@@ -194,10 +225,68 @@ function initializeRatingSystem(currentGameId) {
 
     // Add event listeners for the authentication pop-up
     googleSignInButton.addEventListener('click', async () => {
-        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+        const { error } = await supabase.auth.signInWithOAuth({ 
+            provider: 'google',
+            options: {
+                redirectTo: window.location.href // Redirect to current page after sign-in
+            }
+        });
         if (error) {
             console.error('Error during sign-in:', error.message);
             authMessage.textContent = `Error: ${error.message}`;
+        }
+    });
+
+    githubSignInButton.addEventListener('click', async () => {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'github',
+            options: {
+                redirectTo: window.location.href // Redirect to current page after sign-in
+            }
+        });
+        if (error) {
+            console.error('Error during sign-in:', error.message);
+            authMessage.textContent = `Error: ${error.message}`;
+        }
+    });
+
+    gitlabSignInButton.addEventListener('click', async () => {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'gitlab',
+            options: {
+                redirectTo: window.location.href // Redirect to current page after sign-in
+            }
+        });
+        if (error) {
+            console.error('Error during sign-in:', error.message);
+            authMessage.textContent = `Error: ${error.message}`;
+        }
+    });
+
+    // Event listener for "Forgot Password?" link
+    forgotPasswordLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        isForgotPassword = true;
+        updateAuthForm();
+    });
+
+    // Event listener for "Resend confirmation email?" link
+    resendEmailLink.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value;
+        if (!email) {
+            authMessage.textContent = 'Please enter your email to resend the confirmation code.';
+            return;
+        }
+        const { data, error } = await supabase.auth.resend({
+            type: 'signup',
+            email: email
+        });
+
+        if (error) {
+            authMessage.textContent = `Error resending email: ${error.message}`;
+        } else {
+            authMessage.textContent = 'Confirmation email resent! Please check your inbox.';
         }
     });
 
@@ -207,8 +296,23 @@ function initializeRatingSystem(currentGameId) {
         const email = emailInput.value;
         const password = passwordInput.value;
 
-        if (isSignUp) {
-            const { error } = await supabase.auth.signUp({ email, password });
+        if (isForgotPassword) {
+            const { error } = await supabase.auth.resetPasswordForEmail(email);
+            if (error) {
+                authMessage.textContent = `Error sending reset email: ${error.message}`;
+            } else {
+                authMessage.textContent = 'Password reset email sent! Please check your inbox.';
+                isForgotPassword = false;
+                updateAuthForm();
+            }
+        } else if (isSignUp) {
+            const { error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo: window.location.href // Redirect to current page after confirmation
+                }
+            });
             if (error) {
                 authMessage.textContent = `Error signing up: ${error.message}`;
             } else {
@@ -290,15 +394,14 @@ async function handleVote(voteType) {
             return;
         }
 
-        // Adjust counts for the switch
-        if (voteType === 'likes') {
-            newLikes++;
-            newDislikes = Math.max(0, newDislikes - 1);
-        } else { // Switching to dislikes
-            newDislikes++;
+        // Decrement the old vote and increment the new one
+        if (currentVoteType === 'likes') {
             newLikes = Math.max(0, newLikes - 1);
+            newDislikes++;
+        } else { // currentVoteType is 'dislikes'
+            newDislikes = Math.max(0, newDislikes - 1);
+            newLikes++;
         }
-
     } else {
         // Scenario 3: User is voting for the first time
         const { error: upsertError } = await supabase
