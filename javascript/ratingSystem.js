@@ -9,7 +9,7 @@ const likeButton = document.getElementById('likeButton');
 const dislikeButton = document.getElementById('dislikeButton');
 const likeCountSpan = document.getElementById('likeCount');
 const dislikeCountSpan = document.getElementById('dislikeCount');
-const favoriteButton = document.getElementById('favoriteButton'); // New favorite button element
+const favoriteButton = document.getElementById('favoriteButton');
 
 const authPopup = document.getElementById('auth-popup');
 const closePopupButton = document.getElementById('close-popup');
@@ -28,6 +28,12 @@ const authToggle = document.getElementById('auth-toggle');
 
 const forgotPasswordLink = document.getElementById('forgot-password-link');
 const resendEmailLink = document.getElementById('resend-email-link');
+
+// New DOM elements for the comment section
+const commentForm = document.getElementById('comment-form');
+const usernameInput = document.getElementById('username-input');
+const commentTextInput = document.getElementById('comment-text-input');
+const commentsContainer = document.getElementById('comments-container');
 
 let isSignUp = false;
 let isForgotPassword = false;
@@ -115,7 +121,7 @@ async function updateAuthUI(user) {
         authButton.disabled = false;
         likeButton.classList.remove('active');
         dislikeButton.classList.remove('active');
-        favoriteButton.classList.remove('active'); // Reset favorite button
+        favoriteButton.classList.remove('active');
     }
 }
 
@@ -183,16 +189,16 @@ supabase.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
         hideAuthPopup();
         checkUserVote(session.user);
-        checkUserFavorite(session.user); // Check favorite status on auth change
+        checkUserFavorite(session.user);
     } else {
         checkUserVote(null);
-        checkUserFavorite(null); // Reset favorite button on sign out
+        checkUserFavorite(null);
     }
 });
 
-// --- Main Rating and Favorite System Functions ---
+// --- Main Rating, Favorite, and Comment System Functions ---
 
-/** Initializes the rating and favorite system for a specific game ID. */
+/** Initializes the rating, favorite, and comment system for a specific game ID. */
 function initializeRatingSystem(currentGameId) {
     if (!likeButton || !dislikeButton || !likeCountSpan || !dislikeCountSpan || !favoriteButton) {
         console.error("Rating or favorite system HTML elements not found.");
@@ -239,7 +245,7 @@ function initializeRatingSystem(currentGameId) {
 
     likeButton.addEventListener('click', () => handleVote('likes'));
     dislikeButton.addEventListener('click', () => handleVote('dislikes'));
-    favoriteButton.addEventListener('click', handleFavorite); // Add listener for favorites
+    favoriteButton.addEventListener('click', handleFavorite);
 
     authButton.addEventListener('click', showAuthPopup);
     closePopupButton.addEventListener('click', hideAuthPopup);
@@ -346,6 +352,9 @@ function initializeRatingSystem(currentGameId) {
             }
         }
     });
+    
+    // Initialize comment section
+    setupCommentSection();
 }
 
 /** Handles a user's vote submission, including adding, removing, or switching votes. */
@@ -484,6 +493,110 @@ async function handleFavorite() {
     
     // Update the UI to reflect the change immediately
     checkUserFavorite(user);
+}
+
+// --- New Comment Section Functions ---
+
+/** Initializes the comment section by fetching and displaying comments. */
+function setupCommentSection() {
+    if (!commentForm || !usernameInput || !commentTextInput || !commentsContainer) {
+        console.error("Comment section HTML elements not found.");
+        return;
+    }
+
+    // Load username from session storage if available
+    const savedUsername = sessionStorage.getItem('commentUsername');
+    if (savedUsername) {
+        usernameInput.value = savedUsername;
+    }
+
+    // Add event listener for comment form submission
+    commentForm.addEventListener('submit', handleCommentSubmit);
+    
+    // Fetch and display comments on page load and every few seconds
+    fetchAndDisplayComments();
+    setInterval(fetchAndDisplayComments, 5000);
+}
+
+/** Fetches comments for the current game and renders them on the page. */
+async function fetchAndDisplayComments() {
+    if (!gameId) return;
+
+    const { data, error } = await supabase
+        .from('game_comments')
+        .select('*')
+        .eq('game_id', gameId)
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        console.error('Error fetching comments:', error);
+        return;
+    }
+
+    // Clear old comments
+    commentsContainer.innerHTML = '';
+
+    if (data && data.length > 0) {
+        data.forEach(comment => {
+            const commentElement = document.createElement('div');
+            commentElement.className = 'bg-white p-4 rounded-lg shadow-sm';
+            
+            // Format the timestamp
+            const commentDate = new Date(comment.created_at);
+            const formattedDate = commentDate.toLocaleDateString() + ' at ' + commentDate.toLocaleTimeString();
+
+            commentElement.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-indigo-600">${comment.username || 'Anonymous'}</span>
+                    <span class="text-xs text-gray-500">${formattedDate}</span>
+                </div>
+                <p class="mt-2 text-gray-800">${comment.comment_text}</p>
+            `;
+            commentsContainer.appendChild(commentElement);
+        });
+    } else {
+        commentsContainer.innerHTML = '<p class="text-gray-500">No comments yet. Be the first to leave one!</p>';
+    }
+}
+
+/** Handles the comment form submission. */
+async function handleCommentSubmit(event) {
+    event.preventDefault();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+        showAuthPopup();
+        return;
+    }
+
+    const username = usernameInput.value.trim();
+    const commentText = commentTextInput.value.trim();
+
+    if (!username || !commentText) {
+        alert('Please enter a username and a comment.');
+        return;
+    }
+
+    // Save the username to session storage for persistence
+    sessionStorage.setItem('commentUsername', username);
+
+    const { error } = await supabase
+        .from('game_comments')
+        .insert({
+            user_id: user.id,
+            game_id: gameId,
+            username: username,
+            comment_text: commentText
+        });
+
+    if (error) {
+        console.error('Error posting comment:', error);
+        alert('Could not post comment. Please try again.');
+    } else {
+        // Clear the comment text input and refresh comments
+        commentTextInput.value = '';
+        fetchAndDisplayComments();
+    }
 }
 
 window.initializeRatingSystem = initializeRatingSystem;

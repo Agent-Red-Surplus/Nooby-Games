@@ -8,7 +8,7 @@
     <link type='text/css' href="../styles.css" rel="stylesheet">
     <script src="../javascript/loadingScreen.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    
     <style>
         .game-container {
             position: relative;
@@ -89,7 +89,7 @@
     <div class='box'>
         <h1 class='title' id="gameTitle">Game Title</h1>
     </div>
-     <div id="nav-container"></div>
+    <div id="nav-container"></div>
     <div class='box'>
         <div class="game-container">
             <div class="rating-buttons-container">
@@ -154,16 +154,36 @@
     <div class='box' id="gameInfo">
         <h2>Controls and Info</h2>
     </div>
+
     <div class="box" id="commentArea">
         <h3>Comments</h3>
-        <div class="comment-box">
+        <div id="comments-container" class="space-y-4">
+            </div>
+
+        <div class="mt-8 bg-gray-100 p-4 rounded-lg">
+            <h4 class="text-xl font-bold mb-4">Leave a Comment</h4>
+            <form id="comment-form" class="space-y-4">
+                <div>
+                    <label for="username-input" class="block text-sm font-medium text-gray-700">Your Username</label>
+                    <input type="text" id="username-input" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                </div>
+                <div>
+                    <label for="comment-text-input" class="block text-sm font-medium text-gray-700">Your Comment</label>
+                    <textarea id="comment-text-input" rows="4" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></textarea>
+                </div>
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    Post Comment
+                </button>
+            </form>
         </div>
     </div>
+
     <div id="other-games" class="box slideshow">
         <h2>Other Games</h2>
         <div id="gameSuggestions" class="suggestion-text">
             </div>
     </div>
+
     <script src="../javascript/navLoader.js"></script>
     <script src='../javascript/footer.js'></script>
     <script src="../javascript/404.js"></script>
