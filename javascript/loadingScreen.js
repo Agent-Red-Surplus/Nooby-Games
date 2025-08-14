@@ -1,3 +1,4 @@
+/*
 function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparing your experience...") {
     const loadingOverlay = document.createElement('div');
     loadingOverlay.id = 'loadingOverlay';
@@ -178,3 +179,5 @@ document.addEventListener('keydown', function(e) {
         window.location.href = "https://docs.google.com/document/u/0/";
     }
 });
+
+*/
