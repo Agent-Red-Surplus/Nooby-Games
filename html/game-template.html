@@ -7,7 +7,7 @@
     <title id="pageTitle">Game Title</title>
     <link type='text/css' href="../styles.css" rel="stylesheet">
     <script src="../javascript/loadingScreen.js"></script>
-    
+
     <style>
         .game-container {
             position: relative;
@@ -26,6 +26,56 @@
             border-radius: 10px;
             display: none;
         }
+
+        /* --- New styles for the auth pop-up --- */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none; /* Initially hidden */
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .popup-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            color: black;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            max-width: 400px;
+            width: 90%;
+        }
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .auth-buttons-container {
+            margin-top: 10px;
+            text-align: center;
+        }
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .auth-form input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .auth-form button {
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -33,28 +83,31 @@
         <h1 class='title' id="gameTitle">Game Title</h1>
     </div>
      <div id="nav-container"></div>
-        
-    </div>
     <div class='box'>
         <div class="game-container">
             <div class="rating-buttons-container">
-    <div class="rating-group like-button" id="likeButton">
-        <img src="../images/like-icon.png" alt="Like Icon" class="rating-icon like-icon">
-        <span class="rating-count" id="likeCount">0</span>
-    </div>
-    <div class="rating-group dislike-button" id="dislikeButton">
-        <img src="../images/like-icon.png" alt="Dislike Icon" class="rating-icon dislike-icon">
-        <span class="rating-count" id="dislikeCount">0</span>
-    </div>
-    
-    <div class="rating-group favorite-button" id="favoriteButton">
-        <img src="../images/heart-icon.png" alt="Favorite Icon" class="rating-icon heart-icon">
-    </div>
+                <div class="rating-group like-button" id="likeButton">
+                    <img src="../images/like-icon.png" alt="Like Icon" class="rating-icon like-icon">
+                    <span class="rating-count" id="likeCount">0</span>
+                </div>
+                <div class="rating-group dislike-button" id="dislikeButton">
+                    <img src="../images/like-icon.png" alt="Dislike Icon" class="rating-icon dislike-icon">
+                    <span class="rating-count" id="dislikeCount">0</span>
+                </div>
+                
+                <div class="rating-group favorite-button" id="favoriteButton">
+                    <img src="../images/heart-icon.png" alt="Favorite Icon" class="rating-icon heart-icon">
+                </div>
 
-    <div class="rating-group comment-button" id="commentButton">
-        <button alt="Comment Icon" class="buttons">Comment</button>
-    </div>
-</div>
+                <div class="rating-group comment-button" id="commentButton">
+                    <button alt="Comment Icon" class="buttons">Comment</button>
+                </div>
+            </div>
+            
+            <div id="auth-buttons-container" class="auth-buttons-container">
+                <button id="auth-button" class="allButton">Sign in to rate</button>
+            </div>
+            
             <div id="loadingScreen"></div>
             <iframe class='frame' src="" id="gameFrame" title="Game Frame" allowfullscreen></iframe>
         </div>
@@ -63,41 +116,47 @@
         <button class="allButton" id="fullscreenButton">Play in Fullscreen!</button>
         <hr>
         <a id="gameLink" href="" target="_blank"><button class='allButton'>Link to the game</button></a>
+    </div>
 
+    <div id="auth-popup" class="popup-overlay">
+        <div class="popup-content">
+            <span id="close-popup" class="close-button">&times;</span>
+            <h3 id="popup-title">Sign in to rate</h3>
+            <div id="auth-message"></div>
+
+            <form id="email-auth-form" class="auth-form">
+                <input type="email" id="email-input" placeholder="Email" required>
+                <input type="password" id="password-input" placeholder="Password" required>
+                <button type="submit" id="submit-auth-button" class="allButton">Sign In</button>
+            </form>
+            
+            <p>or</p>
+            
+            <button id="google-signin-button" class="allButton">Sign in with Google</button>
+
+            <p id="auth-toggle">Don't have an account? <a href="#" id="toggle-link" style="color: black;">Sign Up/in</a></p>
+        </div>
     </div>
     
-    <!-- New separate area for controls and credits -->
     <div class='box' id="gameInfo">
         <h2>Controls and Info</h2>
     </div>
     <div class="box" id="commentArea">
-    <h3>Comments</h3>
-    <div class="comment-box">
+        <h3>Comments</h3>
+        <div class="comment-box">
         </div>
-</div>
+    </div>
     <div id="other-games" class="box slideshow">
         <h2>Other Games</h2>
         <div id="gameSuggestions" class="suggestion-text">
-            <!-- Game suggestions will be dynamically inserted here -->
-        </div>
+            </div>
     </div>
-    <!--stat counter stuff
-    11/21/24
-    --> 
-    <!-- Default Statcounter code for nub
-https://nooby-games.github.io/Nooby/ -->
-<!-- Default Statcounter code for nub
-https://nooby-games.github.io/Nooby/index.html -->
-
-<!-- End of Statcounter Code -->
-    <!-- End of Statcounter Code -->
-
-     <script src="../javascript/navLoader.js"></script>
+    <script src="../javascript/navLoader.js"></script>
     <script src='../javascript/footer.js'></script>
     <script src="../javascript/404.js"></script>
     <script src='../javascript/gameData.js'></script>
     <script src='../javascript/gameLoader.js'></script>
-        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src='../javascript/ratingSystem.js'></script>
     <script src='../javascript/script.js'></script>
 </body>

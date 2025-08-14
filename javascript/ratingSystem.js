@@ -1,26 +1,34 @@
 // ratingSystem.js
 
-// Replace these with your Supabase project's URL and Anon key.
 const SUPABASE_URL = 'https://qosdfujapnyjkomzzqby.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvc2RmdWphcG55amtvbXp6cWJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMzI0MDgsImV4cCI6MjA3MDcwODQwOH0.SMXIyCu9_pmUnHhbjFb4frh9jmn8_Ukp88Y9JsbMAGQ';
 
-// Initialize the Supabase client
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Define HTML elements
 const likeButton = document.getElementById('likeButton');
 const dislikeButton = document.getElementById('dislikeButton');
 const likeCountSpan = document.getElementById('likeCount');
 const dislikeCountSpan = document.getElementById('dislikeCount');
 
-// A simple sign-in button (you'll need to create this element in your HTML)
-const signInButton = document.getElementById('signInButton');
+// New authentication elements
+const authPopup = document.getElementById('auth-popup');
+const closePopupButton = document.getElementById('close-popup');
+const googleSignInButton = document.getElementById('google-signin-button');
+const authButton = document.getElementById('auth-button');
 
-/**
- * Gets a cookie by name.
- * @param {string} name The name of the cookie to retrieve.
- * @returns {string|null} The cookie value, or null if not found.
- */
+// New email auth elements
+const emailAuthForm = document.getElementById('email-auth-form');
+const emailInput = document.getElementById('email-input');
+const passwordInput = document.getElementById('password-input');
+const submitAuthButton = document.getElementById('submit-auth-button');
+const popupTitle = document.getElementById('popup-title');
+const authMessage = document.getElementById('auth-message');
+const authToggle = document.getElementById('auth-toggle');
+const toggleLink = document.getElementById('toggle-link');
+
+let isSignUp = false;
+
+// --- Helper Functions ---
 function getCookie(name) {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -28,11 +36,6 @@ function getCookie(name) {
     return null;
 }
 
-/**
- * Sets a cookie with a very long expiration date.
- * @param {string} name The name of the cookie.
- * @param {string} value The value to store.
- */
 function setCookie(name, value) {
     const COOKIE_EXPIRATION_DAYS = 365 * 100;
     const d = new Date();
@@ -41,13 +44,52 @@ function setCookie(name, value) {
     document.cookie = `${name}=${value};${expires};path=/`;
 }
 
-/**
- * Deletes a cookie by setting its expiration to the past.
- * @param {string} name The name of the cookie to delete.
- */
 function deleteCookie(name) {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 }
+
+/**
+ * Shows the authentication pop-up.
+ */
+function showAuthPopup() {
+    if (authPopup) {
+        authPopup.style.display = 'flex';
+    }
+}
+
+/**
+ * Hides the authentication pop-up.
+ */
+function hideAuthPopup() {
+    if (authPopup) {
+        authPopup.style.display = 'none';
+        authMessage.textContent = ''; // Clear message on close
+    }
+}
+
+/**
+ * Handles the state of the authentication UI elements.
+ * @param {object} user The user object from Supabase session.
+ */
+async function updateAuthUI(user) {
+    if (user) {
+        authButton.textContent = 'Signed in!';
+        authButton.disabled = true;
+    } else {
+        authButton.textContent = 'Sign in to rate';
+        authButton.disabled = false;
+    }
+}
+
+// Listen for auth state changes to update the UI
+supabase.auth.onAuthStateChange((event, session) => {
+    updateAuthUI(session?.user);
+    if (session?.user) {
+        hideAuthPopup();
+    }
+});
+
+// --- Main Rating System Functions ---
 
 /**
  * Initializes the rating system for a specific game.
@@ -89,7 +131,7 @@ function initializeRatingSystem(gameId) {
         }
     }
 
-    // Fetch the initial ratings on page load and every 5 seconds
+    // Fetch the initial ratings and update every 5 seconds
     fetchAndDisplayRatings();
     setInterval(fetchAndDisplayRatings, 5000); 
 
@@ -99,21 +141,70 @@ function initializeRatingSystem(gameId) {
     } else if (userVote === 'dislikes') {
         dislikeButton.classList.add('active');
     }
+    
+    // Check initial auth state on page load
+    supabase.auth.getUser().then(({ data: { user } }) => {
+        updateAuthUI(user);
+    });
 
+    // Add click listeners
     likeButton.addEventListener('click', () => handleVote('likes', gameId));
     dislikeButton.addEventListener('click', () => handleVote('dislikes', gameId));
     
-    // Add a listener to the sign-in button
-    if (signInButton) {
-        signInButton.addEventListener('click', async () => {
-            const { error } = await supabase.auth.signInWithOAuth({
-                provider: 'github', // You can change this to 'google', 'discord', etc.
-            });
+    authButton.addEventListener('click', showAuthPopup);
+    closePopupButton.addEventListener('click', hideAuthPopup);
+
+    // Social sign-in
+    googleSignInButton.addEventListener('click', async () => {
+        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+        if (error) {
+            console.error('Error during sign-in:', error.message);
+        }
+    });
+
+    // Email/Password sign-up and sign-in
+    emailAuthForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value;
+        const password = passwordInput.value;
+
+        if (isSignUp) {
+            const { error } = await supabase.auth.signUp({ email, password });
             if (error) {
-                console.error('Error during sign-in:', error.message);
+                authMessage.textContent = `Error signing up: ${error.message}`;
+            } else {
+                authMessage.textContent = 'Please check your email to confirm your account!';
+                emailAuthForm.reset();
             }
+        } else {
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                authMessage.textContent = `Error signing in: ${error.message}`;
+            }
+        }
+    });
+
+    // Toggle between sign-in and sign-up
+    toggleLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        isSignUp = !isSignUp;
+        if (isSignUp) {
+            popupTitle.textContent = 'Sign up to rate';
+            submitAuthButton.textContent = 'Sign Up';
+            authToggle.innerHTML = `Already have an account? <a href="#" id="toggle-link">Sign In</a>`;
+        } else {
+            popupTitle.textContent = 'Sign in to rate';
+            submitAuthButton.textContent = 'Sign In';
+            authToggle.innerHTML = `Don't have an account? <a href="#" id="toggle-link">Sign Up</a>`;
+        }
+        // Re-attach the event listener to the new toggle link
+        document.getElementById('toggle-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            isSignUp = !isSignUp;
+            updateAuthForm();
         });
-    }
+        authMessage.textContent = ''; // Clear message on toggle
+    });
 
     // Preserve your existing logic for other buttons
     const commentButton = document.getElementById('commentButton');
@@ -134,22 +225,18 @@ function initializeRatingSystem(gameId) {
 }
 
 /**
- * Handles a user's vote.
- * This version first checks for authentication, then performs optimistic UI updates
- * before sending the database update request.
+ * Handles a user's vote, checking for authentication first.
  * @param {string} voteType 'likes' or 'dislikes'.
  * @param {string} gameId The unique ID of the game.
  */
 async function handleVote(voteType, gameId) {
     const { data: { user } } = await supabase.auth.getUser();
 
-    // The key security check: if no user is found, stop and prompt for login.
     if (!user) {
-        alert('You must be logged in to rate this game.');
+        showAuthPopup(); // Show pop-up if user is not logged in
         return;
     }
 
-    // Store current state in case the update fails
     const currentVote = getCookie(`game-vote-${gameId}`);
     const originalLikes = parseInt(likeCountSpan.textContent);
     const originalDislikes = parseInt(dislikeCountSpan.textContent);
@@ -157,9 +244,7 @@ async function handleVote(voteType, gameId) {
     let newLikes = originalLikes;
     let newDislikes = originalDislikes;
     
-    // UI changes and cookie update based on vote logic
     if (currentVote === voteType) {
-        // User is un-voting
         if (voteType === 'likes') {
             newLikes = Math.max(0, originalLikes - 1);
         } else {
@@ -169,7 +254,6 @@ async function handleVote(voteType, gameId) {
         dislikeButton.classList.remove('active');
         deleteCookie(`game-vote-${gameId}`);
     } else {
-        // User is voting for the first time or changing their vote
         if (currentVote === 'likes') {
             newLikes = Math.max(0, originalLikes - 1);
         } else if (currentVote === 'dislikes') {
@@ -188,11 +272,9 @@ async function handleVote(voteType, gameId) {
         setCookie(`game-vote-${gameId}`, voteType);
     }
     
-    // Optimistic UI update
     likeCountSpan.textContent = newLikes;
     dislikeCountSpan.textContent = newDislikes;
     
-    // Now, attempt to update the database
     const { error } = await supabase
         .from('game_ratings')
         .update({ likes: newLikes, dislikes: newDislikes })
@@ -202,11 +284,9 @@ async function handleVote(voteType, gameId) {
         console.error(`Error updating rating:`, error);
         alert('Failed to update rating. Please try again.');
         
-        // Revert UI changes if the database update fails
         likeCountSpan.textContent = originalLikes;
         dislikeCountSpan.textContent = originalDislikes;
         
-        // Revert the cookie and button styles
         if (currentVote === 'likes') {
             setCookie(`game-vote-${gameId}`, 'likes');
             likeButton.classList.add('active');
@@ -219,5 +299,4 @@ async function handleVote(voteType, gameId) {
     }
 }
 
-// Make the function available globally so gameLoader.js can call it
 window.initializeRatingSystem = initializeRatingSystem;
