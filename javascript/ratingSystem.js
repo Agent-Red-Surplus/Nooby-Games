@@ -1,9 +1,9 @@
-// This is the corrected version of your ratingSystem.js file.
+// ratingSystem.js
 
 // Replace these with your Supabase project's URL and Anon key.
 const SUPABASE_URL = 'https://qosdfujapnyjkomzzqby.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvc2RmdWphcG55amtvbXp6cWJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMzI0MDgsImV4cCI6MjA3MDcwODQwOH0.SMXIyCu9_pmUnHhbjFb4frh9jmn8_Ukp88Y9JsbMAGQ';
-        
+
 // Initialize the Supabase client
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -13,11 +13,12 @@ const dislikeButton = document.getElementById('dislikeButton');
 const likeCountSpan = document.getElementById('likeCount');
 const dislikeCountSpan = document.getElementById('dislikeCount');
 
-/**
- * Gets a cookie by name. This is a helper function to read user votes.
- * @param {string} name The name of the cookie to retrieve.
- * @returns {string|null} The cookie value, or null if not found.
- */
+// A simple sign-in button (you'll need to create this element in your HTML)
+const signInButton = document.getElementById('signInButton');
+
+// Helper functions (getCookie, setCookie, deleteCookie) remain the same.
+// ... (your existing cookie functions)
+
 function getCookie(name) {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -25,24 +26,14 @@ function getCookie(name) {
     return null;
 }
 
-/**
- * Sets a cookie with a very long expiration date.
- * @param {string} name The name of the cookie.
- * @param {string} value The value to store.
- */
 function setCookie(name, value) {
-    // Set a very long expiration date (100 years) to make the cookie permanent
-    const COOKIE_EXPIRATION_DAYS = 365 * 100; 
+    const COOKIE_EXPIRATION_DAYS = 365 * 100;
     const d = new Date();
     d.setTime(d.getTime() + (COOKIE_EXPIRATION_DAYS * 24 * 60 * 60 * 1000));
     const expires = "expires=" + d.toUTCString();
     document.cookie = `${name}=${value};${expires};path=/`;
 }
 
-/**
- * Deletes a cookie by setting its expiration to the past.
- * @param {string} name The name of the cookie to delete.
- */
 function deleteCookie(name) {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 }
@@ -57,18 +48,15 @@ function initializeRatingSystem(gameId) {
         return;
     }
 
-    // A new function to handle fetching and displaying ratings
     async function fetchAndDisplayRatings() {
-        // Fetch the initial rating data, and create it if it doesn't exist
         let { data, error } = await supabase
             .from('game_ratings')
             .select('likes, dislikes')
             .eq('game_id', gameId)
             .single();
 
-        if (error && error.code === 'PGRST116') { // PGRST116 means no row was found.
+        if (error && error.code === 'PGRST116') {
             console.log(`No ratings found for game ID '${gameId}'. Creating a new entry.`);
-            
             const { error: insertError } = await supabase
                 .from('game_ratings')
                 .insert([{ game_id: gameId, likes: 0, dislikes: 0 }]);
@@ -91,13 +79,9 @@ function initializeRatingSystem(gameId) {
         }
     }
 
-    // Fetch the initial ratings on page load
     fetchAndDisplayRatings();
-
-    // Set up a timer to fetch the ratings every 5 minutes (300000 milliseconds)
     setInterval(fetchAndDisplayRatings, 1000);
-    
-    // Check for a saved user vote and update the UI accordingly
+
     const userVote = getCookie(`game-vote-${gameId}`);
     if (userVote === 'likes') {
         likeButton.classList.add('active');
@@ -108,6 +92,18 @@ function initializeRatingSystem(gameId) {
     // Add click listeners to the buttons
     likeButton.addEventListener('click', () => handleVote('likes', gameId));
     dislikeButton.addEventListener('click', () => handleVote('dislikes', gameId));
+    
+    // Add a listener to the sign-in button
+    if (signInButton) {
+        signInButton.addEventListener('click', async () => {
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'github', // Or any other provider like 'google', 'discord', etc.
+            });
+            if (error) {
+                console.error('Error during sign-in:', error.message);
+            }
+        });
+    }
 
     // Preserve your existing logic for other buttons
     const commentButton = document.getElementById('commentButton');
@@ -134,6 +130,15 @@ function initializeRatingSystem(gameId) {
  * @param {string} gameId The unique ID of the game.
  */
 async function handleVote(voteType, gameId) {
+    // Check if the user is authenticated before attempting to update the database.
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+        alert('You must be logged in to rate this game.');
+        // Optional: you could redirect the user to a sign-in page or show a modal.
+        return;
+    }
+
     // Get the user's current vote from the cookie
     const currentVote = getCookie(`game-vote-${gameId}`);
 
@@ -154,7 +159,7 @@ async function handleVote(voteType, gameId) {
 
     let newLikes = currentLikes;
     let newDislikes = currentDislikes;
-    
+
     if (currentVote === voteType) {
         // User is un-voting (clicking the same button again)
         if (voteType === 'likes') {
@@ -168,13 +173,11 @@ async function handleVote(voteType, gameId) {
     } else {
         // User is voting for the first time or changing their vote
         if (currentVote === 'likes') {
-            // Change from like to dislike: decrement likes
             newLikes = Math.max(0, currentLikes - 1);
         } else if (currentVote === 'dislikes') {
-            // Change from dislike to like: decrement dislikes
             newDislikes = Math.max(0, currentDislikes - 1);
         }
-        
+
         // Increment the new vote count
         if (voteType === 'likes') {
             newLikes += 1;
@@ -185,15 +188,15 @@ async function handleVote(voteType, gameId) {
             dislikeButton.classList.add('active');
             likeButton.classList.remove('active');
         }
-        
+
         // Set the new vote in the cookie
         setCookie(`game-vote-${gameId}`, voteType);
     }
-    
+
     // Update the UI immediately to make the app feel responsive
     likeCountSpan.textContent = newLikes;
     dislikeCountSpan.textContent = newDislikes;
-    
+
     // Update the database with the new counts
     const { error } = await supabase
         .from('game_ratings')
