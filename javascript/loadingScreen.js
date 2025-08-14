@@ -1,3 +1,4 @@
+/*
 function createLoadingScreen(intro = "Welcome to Nooby Games!", info = "Preparing your experience...") {
     // Create the main overlay element
     const loadingOverlay = document.createElement('div');

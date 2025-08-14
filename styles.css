@@ -7,6 +7,10 @@ body, html {
 li{
     text-align: left;
 }
+.leak-image{
+    width: 50%;
+    height: 50%;
+}
 #navBar, .navBar{
     background-color: rgb(23,107,170);
     color: white;
