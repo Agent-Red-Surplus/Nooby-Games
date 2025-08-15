@@ -145,14 +145,15 @@ async function checkUserVote(user) {
         return;
     }
 
+    // FIX: Use maybeSingle() to prevent 406 error if no vote exists.
     const { data, error } = await supabase
         .from('user_votes')
         .select('vote_type')
         .eq('user_id', user.id)
         .eq('game_id', gameId)
-        .single();
+        .maybeSingle();
 
-    if (error && error.code !== 'PGRST116') {
+    if (error) {
         console.error('Error fetching user vote:', error);
         return;
     }
@@ -176,14 +177,15 @@ async function checkUserFavorite(user) {
         return;
     }
 
+    // FIX: Use maybeSingle() to prevent 406 error if not favorited.
     const { data, error } = await supabase
         .from('user_favorites')
         .select('id')
         .eq('user_id', user.id)
         .eq('game_id', gameId)
-        .single();
+        .maybeSingle();
 
-    if (error && error.code !== 'PGRST116') {
+    if (error) {
         console.error('Error fetching user favorite status:', error);
         return;
     }
@@ -225,17 +227,9 @@ function initializeRatingSystem(currentGameId) {
             .from('game_ratings')
             .select('likes, dislikes')
             .eq('game_id', gameId)
-            .single();
+            .maybeSingle(); // FIX: Use maybeSingle() here as well to prevent the 406 error.
 
-        if (error && error.code === 'PGRST116') {
-            const { error: insertError } = await supabase
-                .from('game_ratings')
-                .insert([{ game_id: gameId, likes: 0, dislikes: 0 }]);
-
-            if (insertError) {
-                console.error('Error creating new game rating entry:', insertError);
-            }
-        } else if (error) {
+        if (error) {
             console.error('Error fetching initial ratings:', error);
             return;
         }
@@ -243,6 +237,15 @@ function initializeRatingSystem(currentGameId) {
         if (data) {
             likeCountSpan.textContent = data.likes;
             dislikeCountSpan.textContent = data.dislikes;
+        } else {
+            // If data is null, it means no entry exists. We can now create it.
+            const { error: insertError } = await supabase
+                .from('game_ratings')
+                .insert([{ game_id: gameId, likes: 0, dislikes: 0 }]);
+
+            if (insertError) {
+                console.error('Error creating new game rating entry:', insertError);
+            }
         }
     }
 
@@ -381,27 +384,29 @@ async function handleVote(voteType) {
         return;
     }
 
+    // FIX: Use maybeSingle() to prevent the 406 error.
     const { data: currentRatings, error: ratingsError } = await supabase
         .from('game_ratings')
         .select('likes, dislikes')
         .eq('game_id', gameId)
-        .single();
+        .maybeSingle();
     
-    if (ratingsError && ratingsError.code !== 'PGRST116') {
+    if (ratingsError) {
         console.error('Error fetching current ratings:', ratingsError);
         return;
     }
     const currentLikes = currentRatings ? currentRatings.likes : 0;
     const currentDislikes = currentRatings ? currentRatings.dislikes : 0;
 
+    // FIX: Use maybeSingle() to prevent the 406 error.
     const { data: existingVote, error: fetchError } = await supabase
         .from('user_votes')
         .select('vote_type')
         .eq('user_id', user.id)
         .eq('game_id', gameId)
-        .single();
+        .maybeSingle();
     
-    if (fetchError && fetchError.code !== 'PGRST116') {
+    if (fetchError) {
         console.error('Error fetching existing vote:', fetchError);
         return;
     }
