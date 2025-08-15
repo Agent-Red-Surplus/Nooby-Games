@@ -11,11 +11,11 @@ function loadAnnouncement() {
             const tempContainer = document.createElement('div');
             tempContainer.innerHTML = data;
 
-            const announcementDateElement = tempContainer.querySelector('#announcementDate');
+            // FIX: Changed selector from ID (#) to class (.) to match the HTML.
+            const announcementDateElement = tempContainer.querySelector('.announcementDate');
             
-            // FIX: Check if announcementDateElement exists before accessing its properties
             if (!announcementDateElement) {
-                console.error('Error: #announcementDate element not found in announcement.html');
+                console.error('Error: .announcementDate element not found in announcement.html');
                 return;
             }
             
@@ -60,5 +60,4 @@ function updateClock() {
     }
 }
 
-// Call loadAnnouncement when the DOM is fully loaded
 document.addEventListener('DOMContentLoaded', loadAnnouncement);
