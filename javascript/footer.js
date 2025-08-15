@@ -1,6 +1,7 @@
 function generateFooter() {
     const footer = document.createElement('div');
     footer.className = 'box';
+
     footer.innerHTML = `
         <footer>
             <h3>Chatroom</h3>
@@ -26,17 +27,15 @@ function generateFooter() {
 
     const preloadLink = document.createElement('link');
     preloadLink.rel = 'preload';
-    preloadLink.href = 'https://nooby-games.site/chatroom/main.js';
+    preloadLink.href = '../chatroom/main.js';
     preloadLink.as = 'script';
-    preloadLink.crossOrigin = 'anonymous';
     document.head.appendChild(preloadLink);
 
     const chatScript = document.createElement('script');
-    chatScript.src = 'https://nooby-games.site/chatroom/main.js';
-    chatScript.crossOrigin = 'anonymous';
+    chatScript.src = '../chatroom/main.js';
     chatScript.async = true;
     chatScript.setAttribute('data-cfasync', 'false');
-
     document.body.appendChild(chatScript);
 }
+
 generateFooter();
