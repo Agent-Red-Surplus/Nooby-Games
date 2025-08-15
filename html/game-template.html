@@ -242,7 +242,7 @@
                 </div>
 
                 <div class="rating-group comment-button" id="commentButton">
-                    <button alt="Comment Icon" class="buttons">Comment</button>
+                    <button class="allButton">Comment</button>
                 </div>
             </div>
             
@@ -290,30 +290,28 @@
         <h2>Controls and Info</h2>
     </div>
 
-    <!-- New comment section is now in place of the old comment box -->
-     <div class="box">
     <div class="box comment-section-container" id="commentArea">
         <h3>Comments</h3>
         <div id="comments-container">
-            <!-- Comments will be loaded here -->
-        </div>
-</div>
+            </div>
+    
         <div class="comment-form-container">
             <h4>Leave a Comment</h4>
             <form id="comment-form">
                 <div>
-                    <label for="username-input" class="box">Your Username</label>
+                    <label for="username-input">Your Username</label>
                     <input type="text" id="username-input" required>
                 </div>
                 <hr>
                 <div>
-                    <label for="comment-text-input" class="box">Your Comment</label>
+                    <label for="comment-text-input">Your Comment</label>
                     <textarea id="comment-text-input" rows="4" required></textarea>
                 </div>
-                <div class="box"><button type="submit" class="box">
-                    Post Comment
-                </button>
-            </div>
+                <div>
+                    <button type="submit" class="allButton">
+                        Post Comment
+                    </button>
+                </div>
             </form>
         </div>
     </div>
