@@ -384,7 +384,6 @@ async function handleVote(voteType) {
         return;
     }
 
-    // FIX: Use maybeSingle() to prevent the 406 error.
     const { data: currentRatings, error: ratingsError } = await supabase
         .from('game_ratings')
         .select('likes, dislikes')
@@ -398,7 +397,6 @@ async function handleVote(voteType) {
     const currentLikes = currentRatings ? currentRatings.likes : 0;
     const currentDislikes = currentRatings ? currentRatings.dislikes : 0;
 
-    // FIX: Use maybeSingle() to prevent the 406 error.
     const { data: existingVote, error: fetchError } = await supabase
         .from('user_votes')
         .select('vote_type')
@@ -445,7 +443,7 @@ async function handleVote(voteType) {
     if (newVoteType !== null) {
         const { error: upsertError } = await supabase
             .from('user_votes')
-            .upsert({ user_id: user.id, game_id: gameId, vote_type: newVoteType });
+            .upsert({ user_id: user.id, game_id: gameId, vote_type: newVoteType }, { onConflict: 'user_id, game_id' }); // FIX: Added onConflict option to resolve the duplicate key error.
         if (upsertError) {
             console.error('Error upserting vote:', upsertError);
             return;
