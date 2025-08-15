@@ -12,6 +12,13 @@ function loadAnnouncement() {
             tempContainer.innerHTML = data;
 
             const announcementDateElement = tempContainer.querySelector('#announcementDate');
+            
+            // FIX: Check if announcementDateElement exists before accessing its properties
+            if (!announcementDateElement) {
+                console.error('Error: #announcementDate element not found in announcement.html');
+                return;
+            }
+            
             const currentAnnouncementDate = announcementDateElement.textContent.split('\n')[0]; // Get the date part
 
             const isDateChanged = currentAnnouncementDate !== lastAnnouncementDate;
