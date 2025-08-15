@@ -14,17 +14,29 @@ function generateFooter() {
     `;
     document.body.appendChild(footer);
 
-    /*// Add Google Ads script
     const adsScript = document.createElement('script');
     adsScript.async = true;
     adsScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9251270711039721";
     adsScript.crossOrigin = "anonymous";
     document.body.appendChild(adsScript);
 
-    // Add Copyrighted.com badge helper script
     const badgeScript = document.createElement('script');
     badgeScript.src = "https://static.copyrighted.com/badges/helper.js";
     document.body.appendChild(badgeScript);
-    */
+
+    const preloadLink = document.createElement('link');
+    preloadLink.rel = 'preload';
+    preloadLink.href = 'https://nooby-games.site/chatroom/main.js';
+    preloadLink.as = 'script';
+    preloadLink.crossOrigin = 'anonymous';
+    document.head.appendChild(preloadLink);
+
+    const chatScript = document.createElement('script');
+    chatScript.src = 'https://nooby-games.site/chatroom/main.js';
+    chatScript.crossOrigin = 'anonymous';
+    chatScript.async = true;
+    chatScript.setAttribute('data-cfasync', 'false');
+
+    document.body.appendChild(chatScript);
 }
 generateFooter();
