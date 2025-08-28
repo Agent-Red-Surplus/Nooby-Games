@@ -7,7 +7,7 @@ function generateNavBar() {
     const nav = document.createElement('nav');
 
     // List of page names for navigation
-    const pages = ['Home', 'Games', 'Apps', 'Movies', 'Proxy', 'Hacks', 'Credits', 'Update-log'];
+    const pages = ['Home', 'Games', 'Apps', 'Proxy', 'Hacks', 'Credits', 'Update-log'];
 
     // Generate nav elements and append to nav
     pages.forEach(pageName => {
