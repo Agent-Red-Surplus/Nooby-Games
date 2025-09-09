@@ -273,7 +273,7 @@ const games = {
     paperclips: {
         title: "Universal Paperclips",
         url: "game-template.html?id=paperclips",
-        originalUrl: "https://memalign.github.io/m/universal-paperclips/index2.html",
+        originalUrl: "../Games/html5-games/paperclips-game/index.html",
         image: "../images/proxyandgameimages/gameimages/paperclip.jpeg",
         alt: "A stylized image of a paperclip on a plain background, representing the game Universal Paperclips.",
         category: "clicker/idle",
