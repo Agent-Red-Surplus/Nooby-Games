@@ -2,7 +2,23 @@ function generateFooter() {
     const footer = document.createElement('div');
     footer.className = 'box';
     footer.innerHTML = `
-    
+    <!-- Default Statcounter code for nub
+https://nooby-games.site -->
+<script type="text/javascript">
+var sc_project=13058758; 
+var sc_invisible=1; 
+var sc_security="7ddedbc6"; 
+</script>
+<script type="text/javascript"
+src="https://www.statcounter.com/counter/counter.js"
+async></script>
+<noscript><div class="statcounter"><a title="real time web
+analytics" href="https://statcounter.com/"
+target="_blank"><img class="statcounter"
+src="https://c.statcounter.com/13058758/0/7ddedbc6/1/"
+alt="real time web analytics"
+referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
         <footer>
             <h3>Chatroom</h3>
             <iframe class="frame" src="../chatroom/index.html" style="width: 100%; height: 500px;"></iframe>
