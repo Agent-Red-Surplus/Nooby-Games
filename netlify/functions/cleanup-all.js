@@ -1,46 +1,37 @@
-import fetch from "node-fetch";
-
+// netlify/functions/cleanup-all.js
 export async function handler(event) {
-  const ADMIN_SECRET = process.env.ADMIN_SECRET;
-  const API_KEY = process.env.HYPERBEAM_API_KEY;
-
-  if (!API_KEY || !ADMIN_SECRET) {
-    return { statusCode: 500, body: JSON.stringify({ error: "Missing env vars" }) };
-  }
-
-  // Optional manual trigger with ?secret=your_admin_secret
-  const querySecret = event.queryStringParameters?.secret;
-  if (querySecret && querySecret !== ADMIN_SECRET) {
-    return { statusCode: 403, body: JSON.stringify({ error: "Unauthorized" }) };
-  }
-
-  try {
-    const res = await fetch("https://engine.hyperbeam.com/v0/vm", {
-      headers: { "Authorization": `Bearer ${API_KEY}` },
-    });
-    const data = await res.json();
-
-    const now = Date.now();
-    const expired = (data.vms || []).filter(vm => {
-      const created = new Date(vm.created_at).getTime();
-      return now - created > 12 * 60 * 60 * 1000; // 12h old
-    });
-
-    for (const vm of expired) {
-      await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
-        method: "DELETE",
+    const API_KEY = process.env.HYPERBEAM_API_KEY;
+    const ADMIN_SECRET = process.env.ADMIN_SECRET || "renzocole12132009!";
+  
+    // Check password header
+    const provided = event?.headers["x-admin-secret"];
+    if (provided !== ADMIN_SECRET) {
+      return { statusCode: 403, body: JSON.stringify({ error: "Unauthorized" }) };
+    }
+  
+    try {
+      const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
         headers: { "Authorization": `Bearer ${API_KEY}` },
       });
+      const data = await res.json();
+  
+      const now = Date.now();
+      const deleteVMs = data.vms.filter(vm => {
+        const created = new Date(vm.createdAt).getTime();
+        const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
+        return now - created > 43200000 || now - lastUsed > 1800000; // 12h or 30min
+      });
+  
+      for (const vm of deleteVMs) {
+        await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${API_KEY}` },
+        });
+      }
+  
+      return { statusCode: 200, body: JSON.stringify({ cleaned: deleteVMs.map(vm => vm.id) }) };
+    } catch (err) {
+      return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
     }
-
-    return {
-      statusCode: 200,
-      body: JSON.stringify({
-        deleted: expired.length,
-        timestamp: new Date().toISOString(),
-      }),
-    };
-  } catch (err) {
-    return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
   }
-}
+  

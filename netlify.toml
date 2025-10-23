@@ -7,7 +7,6 @@
   to = "/.netlify/functions/:splat"
   status = 200
 
-# Run cleanup job every hour
 [[scheduled]]
   cron = "0 * * * *"
-  command = "cleanup-all"
+  command = "netlify/functions/cleanup-all.js"
