@@ -44,7 +44,7 @@
       loading.style.display = "block";
 
       try {
-        const res = await fetch("/..netlify/functions/create-room.js");
+        const res = await fetch("/.netlify/functions/create-room");
         if (!res.ok) throw new Error("Server error: " + res.status);
 
         const data = await res.json();
