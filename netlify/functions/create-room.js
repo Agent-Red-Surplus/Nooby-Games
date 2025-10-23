@@ -17,7 +17,7 @@ export async function handler() {
 
     console.log("Sending request to Hyperbeam:", JSON.stringify(requestBody));
 
-    const res = await fetch("https://engine.hyperbeam.com/v0/vm", {
+    const res = await fetch("https://enginetest.hyperbeam.com/v0", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${API_KEY}`,

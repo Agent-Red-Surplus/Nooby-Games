@@ -20,7 +20,7 @@ export async function handler(event) {
       };
     }
 
-    const res = await fetch(`https://engine.hyperbeam.com/v0/vm/${id}`, {
+    const res = await fetch(`https://enginetest.hyperbeam.com/v0/vm/${id}`, {
       method: "DELETE",
       headers: {
         "Authorization": `Bearer ${API_KEY}`,
