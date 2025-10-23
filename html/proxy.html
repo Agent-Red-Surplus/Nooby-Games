@@ -47,30 +47,43 @@
     const iframe = document.getElementById("hb-frame");
     const placeholder = document.getElementById("placeholder-frame");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
-
+    
     let vmId = null;
-
+    let retryCount = 0;
+    const MAX_RETRIES = 5;
+    const RETRY_DELAY_MS = 5000;
+    
     async function createRoom() {
       launchBtn.style.display = "none";
       fullscreenBtn.style.display = "none";
       loading.style.display = "block";
       loading.style.color = "black";
       loading.innerHTML = "Creating room... please wait.";
-
+    
       try {
         const res = await fetch("/.netlify/functions/create-room");
         const data = await res.json();
-
+    
         if (!res.ok || !data.url) {
+          if (res.status === 429 && retryCount < MAX_RETRIES) {
+            retryCount++;
+            loading.style.color = "orange";
+            loading.innerHTML = `<b>Too many requests. Retrying in ${RETRY_DELAY_MS / 1000}s... (attempt ${retryCount})</b>`;
+            setTimeout(createRoom, RETRY_DELAY_MS);
+            return;
+          }
+    
           loading.style.color = "red";
           loading.innerHTML = `<b>Error:</b> ${data.error || "Unknown error"}`;
           launchBtn.style.display = "inline-block";
+          retryCount = 0;
           return;
         }
-
-        vmId = data.id; // store id for deletion
+    
+        // Success
+        vmId = data.id;
         iframe.src = data.url;
-
+    
         iframe.onload = () => {
           iframe.style.opacity = 0;
           iframe.style.display = "block";
@@ -80,29 +93,29 @@
             iframe.style.opacity = opacity;
             if (opacity >= 1) clearInterval(fadeIn);
           }, 20);
-
+    
           loading.style.display = "none";
           placeholder.style.display = "none";
           fullscreenBtn.style.display = "inline-block";
+          retryCount = 0;
         };
       } catch (err) {
         loading.style.color = "red";
         loading.innerHTML = `<b>Error:</b> ${err.message}`;
         launchBtn.style.display = "inline-block";
+        retryCount = 0;
       }
     }
-
-    // Launch room
+    
     launchBtn.addEventListener("click", createRoom);
-
-    // Fullscreen
+    
     fullscreenBtn.addEventListener("click", () => {
       if (iframe.requestFullscreen) iframe.requestFullscreen();
       else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
       else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
     });
-
-    // Delete VM when user leaves
+    
+    // Delete VM when leaving page
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
@@ -115,7 +128,9 @@
         console.warn("Failed to delete VM:", e);
       }
     });
-  </script>
+    </script>
+    
+
 
   <script src="../javascript/navLoader.js"></script>
   <script src="../javascript/footer.js"></script>
