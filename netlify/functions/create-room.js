@@ -1,13 +1,11 @@
-// netlify/functions/create-room.js
-
+// create-room.js
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
 
   if (!API_KEY) {
-    console.error("Missing HYPERBEAM_API_KEY in environment");
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY" }),
+      body: JSON.stringify({ error: "Missing Hyperbeam API key. Please set HYPERBEAM_API_KEY in environment." }),
     };
   }
 
@@ -19,12 +17,14 @@ export async function handler() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        // Basic configuration for the VM
+        // Improved VM configuration
+        memory: 2048,
+        cpu: 2,
         timeout: {
-          absolute: 3600, // 1 hour
-          inactive: 600,  // 10 minutes
-          offline: 3600,  // 1 hour
-          warning: 60,    // 1 minute before timeout
+          absolute: 3600,
+          inactive: 600,
+          offline: 3600,
+          warning: 60,
         },
       }),
     });
@@ -35,31 +35,28 @@ export async function handler() {
     try {
       data = JSON.parse(text);
     } catch {
-      console.error("Failed to parse JSON response:", text);
       return {
         statusCode: 500,
         body: JSON.stringify({
-          error: "Invalid JSON response from Hyperbeam",
+          error: "Hyperbeam returned invalid JSON",
           raw: text,
         }),
       };
     }
 
     if (!response.ok) {
-      console.error("Hyperbeam API error:", data);
       return {
         statusCode: response.status,
         body: JSON.stringify({ error: data }),
       };
     }
 
-    console.log("Hyperbeam room created successfully:", data);
+    // Return VM id and url so we can delete later
     return {
       statusCode: 200,
-      body: JSON.stringify(data),
+      body: JSON.stringify({ url: data.url, id: data.id }),
     };
   } catch (err) {
-    console.error("Function error:", err);
     return {
       statusCode: 500,
       body: JSON.stringify({ error: err.message }),

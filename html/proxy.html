@@ -6,8 +6,6 @@
   <title>Proxies | Nooby Games</title>
   <link href="../styles.css" rel="stylesheet" />
   <link rel="icon" href="../images/favicon/favicon.ico" />
-  <script src="../awsome-webdev/scripts/snowstorm.js"></script>
-  <script src="../javascript/loadingScreen.js"></script>
 </head>
 <body>
   <div class="box">
@@ -20,23 +18,19 @@
     <h2>NOTE: this is experimental and may not work properly.</h2>
   </div>
 
-  <!-- 🌐 Proxy Launcher -->
+  <!-- Proxy Launcher -->
   <div class="box" style="text-align:center;">
     <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
     
-    <div id="loading" style="display:none; font-weight:bold; color:rgb(86,72,72); margin-top:10px;">
-      Creating room... please wait.
-    </div>
+    <div id="loading" style="display:none; font-weight:bold; margin-top:10px;"></div>
 
     <div style="position:relative; width:100%; height:80vh; margin-top:15px;">
-      <!-- Placeholder iframe -->
       <iframe
         id="placeholder-frame"
         style="width:100%; height:100%; border-radius:20px; border:3px dashed gray; background:#f0f0f0;"
         srcdoc="<p style='text-align:center; margin-top:50%; font-size:1.5em;'>Loading room...</p>"
       ></iframe>
 
-      <!-- Real iframe -->
       <iframe 
         id="hb-frame"
         allow="camera; microphone; clipboard-read; clipboard-write; autoplay"
@@ -54,8 +48,9 @@
     const placeholder = document.getElementById("placeholder-frame");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
 
+    let vmId = null;
+
     async function createRoom() {
-      // Hide launch button and fullscreen until ready
       launchBtn.style.display = "none";
       fullscreenBtn.style.display = "none";
       loading.style.display = "block";
@@ -68,15 +63,14 @@
 
         if (!res.ok || !data.url) {
           loading.style.color = "red";
-          loading.innerHTML = `<b>Failed to create room:</b> ${JSON.stringify(data.error || data)}`;
-          launchBtn.style.display = "inline-block"; // Retry using the same button
+          loading.innerHTML = `<b>Error:</b> ${data.error || "Unknown error"}`;
+          launchBtn.style.display = "inline-block";
           return;
         }
 
-        // Set iframe source
+        vmId = data.id; // store id for deletion
         iframe.src = data.url;
 
-        // Fade-in animation when loaded
         iframe.onload = () => {
           iframe.style.opacity = 0;
           iframe.style.display = "block";
@@ -87,24 +81,39 @@
             if (opacity >= 1) clearInterval(fadeIn);
           }, 20);
 
-          loading.remove();
+          loading.style.display = "none";
           placeholder.style.display = "none";
-          fullscreenBtn.style.display = "inline-block"; // Show fullscreen button
+          fullscreenBtn.style.display = "inline-block";
         };
       } catch (err) {
         loading.style.color = "red";
         loading.innerHTML = `<b>Error:</b> ${err.message}`;
-        launchBtn.style.display = "inline-block"; // Retry using the same button
+        launchBtn.style.display = "inline-block";
       }
     }
 
-    // Button listeners
+    // Launch room
     launchBtn.addEventListener("click", createRoom);
 
+    // Fullscreen
     fullscreenBtn.addEventListener("click", () => {
       if (iframe.requestFullscreen) iframe.requestFullscreen();
       else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
       else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
+    });
+
+    // Delete VM when user leaves
+    window.addEventListener("beforeunload", async () => {
+      if (!vmId) return;
+      try {
+        await fetch("/.netlify/functions/delete-room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: vmId }),
+        });
+      } catch (e) {
+        console.warn("Failed to delete VM:", e);
+      }
     });
   </script>
 
