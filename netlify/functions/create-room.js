@@ -1,5 +1,8 @@
+import fetch from "node-fetch";
+
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
+
   if (!API_KEY) {
     return {
       statusCode: 500,
@@ -8,8 +11,7 @@ export async function handler() {
   }
 
   try {
-    // Create VM
-    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
+    const res = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${API_KEY}`,
@@ -17,19 +19,15 @@ export async function handler() {
       },
       body: JSON.stringify({
         timeout: {
-          absolute: 43200, // 12 hours
-          inactive: 1800,  // 30 minutes
-          offline: 3600,   // 1 hour offline window
-          warning: 60,     // warn before shutdown
-        },
-        metadata: {
-          created_at: Date.now(),
-          owner: "netlify-production",
+          absolute: 43200, // 12 hours total
+          inactive: 1800,  // 30 minutes idle
+          offline: 43200,  // 12 hours offline max
+          warning: 60
         },
       }),
     });
 
-    const text = await response.text();
+    const text = await res.text();
     let data;
 
     try {
@@ -37,14 +35,14 @@ export async function handler() {
     } catch {
       return {
         statusCode: 500,
-        body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: text }),
+        body: JSON.stringify({ error: "Invalid JSON response", raw: text }),
       };
     }
 
-    if (!response.ok) {
+    if (!res.ok) {
       return {
-        statusCode: response.status,
-        body: JSON.stringify({ error: data.error || data }),
+        statusCode: res.status,
+        body: JSON.stringify({ error: data }),
       };
     }
 

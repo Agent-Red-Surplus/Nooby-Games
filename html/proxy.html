@@ -1,81 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Proxy | Nooby Games</title>
-  <link href="../styles.css" rel="stylesheet" />
-  <link rel="icon" href="../images/favicon/favicon.ico" />
-  <style>
-    body { text-align: center; font-family: sans-serif; background: #f9f9f9; }
-    .buttons { margin: 10px; padding: 10px 20px; border: none; border-radius: 8px; background: #0078ff; color: white; cursor: pointer; }
-    .buttons:hover { background: #005ecc; }
-    iframe { width: 90%; height: 70vh; border-radius: 12px; display: none; margin-top: 10px; }
-    #loading { margin: 20px; font-size: 18px; color: #555; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxies | Nooby Games</title>
+<link href="../styles.css" rel="stylesheet">
+<link rel="icon" href="../images/favicon/favicon.ico">
 </head>
 <body>
-  <h1>Hyperbeam Proxy Launcher</h1>
+
+<div class="box"><h1 class="title">Proxies</h1></div>
+<div id="nav-container"></div>
+<div class="box"><h2>NOTE: this is experimental and may not work properly.</h2></div>
+
+<div class="box" style="text-align:center;">
   <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
-  <button id="fullscreenBtn" class="buttons" style="display:none;">⛶ Fullscreen</button>
-  <button id="reconnectBtn" class="buttons" style="display:none;">🔄 Reconnect</button>
-  <button id="cleanupBtn" class="buttons" style="display:none; background:#e02b2b;">🗑️ Delete All</button>
+  <div id="loading" style="display:none; font-weight:bold; margin-top:10px;"></div>
 
-  <div id="loading"></div>
-  <iframe id="hb-frame" allow="camera; microphone; clipboard-read; clipboard-write; autoplay"></iframe>
+  <div style="position:relative; width:100%; height:80vh; margin-top:15px;">
+    <iframe id="placeholder-frame"
+      style="width:100%; height:100%; border-radius:20px; border:3px dashed gray; background:#f0f0f0;"
+      srcdoc="<p style='text-align:center; margin-top:50%; font-size:1.5em;'>Loading room...</p>">
+    </iframe>
 
-  <script>
-    const launchBtn = document.getElementById("launchBtn");
-    const fullscreenBtn = document.getElementById("fullscreenBtn");
-    const reconnectBtn = document.getElementById("reconnectBtn");
-    const cleanupBtn = document.getElementById("cleanupBtn");
-    const iframe = document.getElementById("hb-frame");
-    const loading = document.getElementById("loading");
+    <iframe id="hb-frame" allow="camera; microphone; clipboard-read; clipboard-write; autoplay"
+      style="display:none; width:100%; height:100%; border-radius:20px; border:3px solid black; position:absolute; top:0; left:0;">
+    </iframe>
+  </div>
 
-    let vmId = null;
+  <button id="fullscreenBtn" class="buttons" style="display:none; margin-top:10px;">⛶ Fullscreen</button>
+  <button id="reconnectBtn" class="buttons" style="display:none; margin-top:10px;">🔁 Reconnect</button>
+</div>
 
-    async function createRoom() {
-      loading.innerText = "Creating virtual computer...";
-      launchBtn.style.display = "none";
-      reconnectBtn.style.display = "none";
-      cleanupBtn.style.display = "none";
+<script>
+const launchBtn = document.getElementById("launchBtn");
+const loading = document.getElementById("loading");
+const iframe = document.getElementById("hb-frame");
+const placeholder = document.getElementById("placeholder-frame");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+const reconnectBtn = document.getElementById("reconnectBtn");
 
-      try {
-        const res = await fetch("/.netlify/functions/create-room");
-        const data = await res.json();
-        if (!res.ok || !data.url) throw new Error(data.error || "Unknown error");
+let vmId = null;
+let lastActive = Date.now();
 
-        vmId = data.id;
-        iframe.src = data.url;
-        iframe.onload = () => {
-          iframe.style.display = "block";
-          loading.innerText = "";
-          fullscreenBtn.style.display = "inline-block";
-          cleanupBtn.style.display = "inline-block";
-        };
-      } catch (err) {
-        loading.innerHTML = `<b>Error:</b> ${err.message}`;
-        reconnectBtn.style.display = "inline-block";
-      }
+async function createRoom(reconnecting = false) {
+  launchBtn.style.display = "none";
+  fullscreenBtn.style.display = "none";
+  reconnectBtn.style.display = "none";
+  loading.style.display = "block";
+  loading.style.color = "black";
+  loading.innerHTML = reconnecting ? "Reconnecting..." : "Creating room... please wait.";
+
+  try {
+    const res = await fetch("/.netlify/functions/create-room");
+    const data = await res.json();
+
+    if (!res.ok || !data.url) {
+      loading.style.color = "red";
+      loading.innerHTML = `<b>Error:</b> ${data.error || "Unknown error"}`;
+      launchBtn.style.display = "inline-block";
+      return;
     }
 
-    launchBtn.addEventListener("click", createRoom);
-    reconnectBtn.addEventListener("click", createRoom);
-    fullscreenBtn.addEventListener("click", () => iframe.requestFullscreen());
-    cleanupBtn.addEventListener("click", async () => {
-      const res = await fetch("/.netlify/functions/cleanup-all?key=secure_cleanup_secret");
-      const data = await res.json();
-      alert(`Deleted ${data.deleted || 0} VMs`);
-    });
+    vmId = data.id;
+    iframe.src = data.url;
 
-    // Cleanup when user leaves
-    window.addEventListener("beforeunload", async () => {
-      if (!vmId) return;
-      await fetch("/.netlify/functions/delete-room", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: vmId }),
-      }).catch(() => {});
+    iframe.onload = () => {
+      iframe.style.opacity = 0;
+      iframe.style.display = "block";
+      let opacity = 0;
+      const fadeIn = setInterval(() => {
+        opacity += 0.05;
+        iframe.style.opacity = opacity;
+        if (opacity >= 1) clearInterval(fadeIn);
+      }, 20);
+
+      loading.style.display = "none";
+      placeholder.style.display = "none";
+      fullscreenBtn.style.display = "inline-block";
+    };
+  } catch (err) {
+    loading.style.color = "red";
+    loading.innerHTML = `<b>Error:</b> ${err.message}`;
+    launchBtn.style.display = "inline-block";
+  }
+}
+
+launchBtn.addEventListener("click", () => createRoom());
+reconnectBtn.addEventListener("click", () => createRoom(true));
+
+fullscreenBtn.addEventListener("click", () => {
+  if (iframe.requestFullscreen) iframe.requestFullscreen();
+  else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
+  else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
+});
+
+// Delete VM when leaving page
+window.addEventListener("beforeunload", async () => {
+  if (!vmId) return;
+  try {
+    await fetch("/.netlify/functions/delete-room", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: vmId }),
     });
-  </script>
+  } catch (e) {
+    console.warn("Failed to delete VM:", e);
+  }
+});
+
+// Monitor inactivity
+setInterval(() => {
+  const now = Date.now();
+  if (now - lastActive > 30 * 60 * 1000) { // 30 minutes
+    loading.style.color = "orange";
+    loading.innerHTML = "Session expired due to inactivity.";
+    iframe.style.display = "none";
+    reconnectBtn.style.display = "inline-block";
+  }
+}, 60 * 1000);
+
+window.addEventListener("mousemove", () => lastActive = Date.now());
+window.addEventListener("keydown", () => lastActive = Date.now());
+</script>
 </body>
 </html>
