@@ -44,7 +44,6 @@
       ></iframe>
     </div>
 
-    <button id="retryBtn" class="buttons" style="display:none; margin-top:10px;">🔄 Retry</button>
     <button id="fullscreenBtn" class="buttons" style="display:none; margin-top:10px;">⛶ Fullscreen</button>
   </div>
 
@@ -53,13 +52,11 @@
     const loading = document.getElementById("loading");
     const iframe = document.getElementById("hb-frame");
     const placeholder = document.getElementById("placeholder-frame");
-    const retryBtn = document.getElementById("retryBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
 
     async function createRoom() {
-      // Hide buttons and show loading
+      // Hide launch button and fullscreen until ready
       launchBtn.style.display = "none";
-      retryBtn.style.display = "none";
       fullscreenBtn.style.display = "none";
       loading.style.display = "block";
       loading.style.color = "black";
@@ -72,15 +69,14 @@
         if (!res.ok || !data.url) {
           loading.style.color = "red";
           loading.innerHTML = `<b>Failed to create room:</b> ${JSON.stringify(data.error || data)}`;
-          retryBtn.style.display = "inline-block";
-          launchBtn.style.display = "inline-block";
+          launchBtn.style.display = "inline-block"; // Retry using the same button
           return;
         }
 
         // Set iframe source
         iframe.src = data.url;
 
-        // Fade-in when loaded
+        // Fade-in animation when loaded
         iframe.onload = () => {
           iframe.style.opacity = 0;
           iframe.style.display = "block";
@@ -98,18 +94,12 @@
       } catch (err) {
         loading.style.color = "red";
         loading.innerHTML = `<b>Error:</b> ${err.message}`;
-        retryBtn.style.display = "inline-block";
-        launchBtn.style.display = "inline-block";
+        launchBtn.style.display = "inline-block"; // Retry using the same button
       }
     }
 
     // Button listeners
     launchBtn.addEventListener("click", createRoom);
-    retryBtn.addEventListener("click", () => {
-      placeholder.style.display = "block";
-      iframe.style.display = "none";
-      createRoom();
-    });
 
     fullscreenBtn.addEventListener("click", () => {
       if (iframe.requestFullscreen) iframe.requestFullscreen();
