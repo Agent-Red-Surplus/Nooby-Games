@@ -40,28 +40,47 @@
       const loading = document.getElementById("loading");
       const iframe = document.getElementById("hb-frame");
     
+      // Hide button and show loading text
       button.style.display = "none";
       loading.style.display = "block";
+      loading.style.color = "black";
+      loading.innerHTML = "Creating room... please wait.";
     
       try {
         const res = await fetch("/.netlify/functions/create-room");
-        if (!res.ok) throw new Error("Server error: " + res.status);
-    
         const data = await res.json();
+    
+        if (!res.ok) {
+          // Display API error nicely
+          loading.style.color = "red";
+          loading.innerHTML = `<b>Failed to create room:</b> ${JSON.stringify(data.error)}`;
+          button.style.display = "block";
+          return;
+        }
+    
         if (data.url) {
+          // Success: show iframe
           iframe.src = data.url;
           iframe.style.display = "block";
           loading.remove();
         } else {
-          loading.innerHTML = "<b>Failed to create room.</b><br>" + JSON.stringify(data);
+          // Unexpected response
+          loading.style.color = "red";
+          loading.innerHTML = `<b>Unexpected response:</b> ${JSON.stringify(data)}`;
+          button.style.display = "block";
         }
-      } catch (e) {
-        loading.innerHTML = "Error: " + e.message;
+      } catch (err) {
+        // Network or other errors
+        loading.style.color = "red";
+        loading.innerHTML = `<b>Error:</b> ${err.message}`;
+        button.style.display = "block";
       }
     }
     
+    // Attach event listener
     document.getElementById("launchBtn").addEventListener("click", createRoom);
     </script>
+    
     
   <script src="../javascript/navLoader.js"></script>
   <script src="../javascript/footer.js"></script>
