@@ -39,14 +39,14 @@
       const button = document.getElementById("launchBtn");
       const loading = document.getElementById("loading");
       const iframe = document.getElementById("hb-frame");
-
+    
       button.style.display = "none";
       loading.style.display = "block";
-
+    
       try {
         const res = await fetch("/.netlify/functions/create-room");
         if (!res.ok) throw new Error("Server error: " + res.status);
-
+    
         const data = await res.json();
         if (data.url) {
           iframe.src = data.url;
@@ -59,16 +59,10 @@
         loading.innerHTML = "Error: " + e.message;
       }
     }
-
+    
     document.getElementById("launchBtn").addEventListener("click", createRoom);
-
-    // Load navbar like your other pages
-    window.addEventListener("DOMContentLoaded", () => {
-      if (typeof loadNav === "function") loadNav();
-    });
-  </script>
-
-  <!-- Keep your other scripts -->
+    </script>
+    
   <script src="../javascript/navLoader.js"></script>
   <script src="../javascript/footer.js"></script>
   <script src="../javascript/404.js"></script>
