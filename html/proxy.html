@@ -23,65 +23,101 @@
   <!-- 🌐 Proxy Launcher -->
   <div class="box" style="text-align:center;">
     <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
+    
     <div id="loading" style="display:none; font-weight:bold; color:rgb(86,72,72); margin-top:10px;">
       Creating room... please wait.
     </div>
 
-    <iframe 
-      id="hb-frame"
-      allow="camera; microphone; clipboard-read; clipboard-write; autoplay"
-      style="display:none; width:100%; height:80vh; border-radius:20px; border:3px solid black; margin-top:15px;">
-    </iframe>
+    <div style="position:relative; width:100%; height:80vh; margin-top:15px;">
+      <!-- Placeholder iframe -->
+      <iframe
+        id="placeholder-frame"
+        style="width:100%; height:100%; border-radius:20px; border:3px dashed gray; background:#f0f0f0;"
+        srcdoc="<p style='text-align:center; margin-top:50%; font-size:1.5em;'>Loading room...</p>"
+      ></iframe>
+
+      <!-- Real iframe -->
+      <iframe 
+        id="hb-frame"
+        allow="camera; microphone; clipboard-read; clipboard-write; autoplay"
+        style="display:none; width:100%; height:100%; border-radius:20px; border:3px solid black; position:absolute; top:0; left:0;"
+      ></iframe>
+    </div>
+
+    <button id="retryBtn" class="buttons" style="display:none; margin-top:10px;">🔄 Retry</button>
+    <button id="fullscreenBtn" class="buttons" style="display:none; margin-top:10px;">⛶ Fullscreen</button>
   </div>
 
   <script>
+    const launchBtn = document.getElementById("launchBtn");
+    const loading = document.getElementById("loading");
+    const iframe = document.getElementById("hb-frame");
+    const placeholder = document.getElementById("placeholder-frame");
+    const retryBtn = document.getElementById("retryBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
     async function createRoom() {
-      const button = document.getElementById("launchBtn");
-      const loading = document.getElementById("loading");
-      const iframe = document.getElementById("hb-frame");
-    
-      // Hide button and show loading text
-      button.style.display = "none";
+      // Hide buttons and show loading
+      launchBtn.style.display = "none";
+      retryBtn.style.display = "none";
+      fullscreenBtn.style.display = "none";
       loading.style.display = "block";
       loading.style.color = "black";
       loading.innerHTML = "Creating room... please wait.";
-    
+
       try {
         const res = await fetch("/.netlify/functions/create-room");
         const data = await res.json();
-    
-        if (!res.ok) {
-          // Display API error nicely
+
+        if (!res.ok || !data.url) {
           loading.style.color = "red";
-          loading.innerHTML = `<b>Failed to create room:</b> ${JSON.stringify(data.error)}`;
-          button.style.display = "block";
+          loading.innerHTML = `<b>Failed to create room:</b> ${JSON.stringify(data.error || data)}`;
+          retryBtn.style.display = "inline-block";
+          launchBtn.style.display = "inline-block";
           return;
         }
-    
-        if (data.url) {
-          // Success: show iframe
-          iframe.src = data.url;
+
+        // Set iframe source
+        iframe.src = data.url;
+
+        // Fade-in when loaded
+        iframe.onload = () => {
+          iframe.style.opacity = 0;
           iframe.style.display = "block";
+          let opacity = 0;
+          const fadeIn = setInterval(() => {
+            opacity += 0.05;
+            iframe.style.opacity = opacity;
+            if (opacity >= 1) clearInterval(fadeIn);
+          }, 20);
+
           loading.remove();
-        } else {
-          // Unexpected response
-          loading.style.color = "red";
-          loading.innerHTML = `<b>Unexpected response:</b> ${JSON.stringify(data)}`;
-          button.style.display = "block";
-        }
+          placeholder.style.display = "none";
+          fullscreenBtn.style.display = "inline-block";
+        };
       } catch (err) {
-        // Network or other errors
         loading.style.color = "red";
         loading.innerHTML = `<b>Error:</b> ${err.message}`;
-        button.style.display = "block";
+        retryBtn.style.display = "inline-block";
+        launchBtn.style.display = "inline-block";
       }
     }
-    
-    // Attach event listener
-    document.getElementById("launchBtn").addEventListener("click", createRoom);
-    </script>
-    
-    
+
+    // Button listeners
+    launchBtn.addEventListener("click", createRoom);
+    retryBtn.addEventListener("click", () => {
+      placeholder.style.display = "block";
+      iframe.style.display = "none";
+      createRoom();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (iframe.requestFullscreen) iframe.requestFullscreen();
+      else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
+      else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
+    });
+  </script>
+
   <script src="../javascript/navLoader.js"></script>
   <script src="../javascript/footer.js"></script>
   <script src="../javascript/404.js"></script>

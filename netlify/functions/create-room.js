@@ -1,5 +1,3 @@
-// netlify/functions/create-room.js
-
 export async function handler() {
   console.log("create-room function invoked");
 
@@ -19,14 +17,14 @@ export async function handler() {
         "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({}), // You can pass config here if needed
+      body: JSON.stringify({}),
     });
 
     const text = await response.text();
     let data;
     try {
       data = JSON.parse(text);
-    } catch (err) {
+    } catch {
       console.error("Failed to parse JSON:", text);
       return {
         statusCode: response.status,
@@ -43,7 +41,6 @@ export async function handler() {
     }
 
     console.log("Hyperbeam room created:", data);
-
     return {
       statusCode: 200,
       body: JSON.stringify(data),
