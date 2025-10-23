@@ -12,19 +12,26 @@ export async function handler() {
   }
 
   try {
-    const response = await fetch("https://engine.hyperbeam.com/api/v0/vm", {
+    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({}), // Adjust body if Hyperbeam requires config
+      body: JSON.stringify({
+        // Basic configuration for the VM
+        timeout: {
+          absolute: 3600, // 1 hour
+          inactive: 600,  // 10 minutes
+          offline: 3600,  // 1 hour
+          warning: 60,    // 1 minute before timeout
+        },
+      }),
     });
 
     const text = await response.text();
     let data;
 
-    // Try parsing JSON, fallback if invalid
     try {
       data = JSON.parse(text);
     } catch {
