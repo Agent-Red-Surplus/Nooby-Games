@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="../styles.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proxies | Nooby Games</title>
+  <link href="../styles.css" rel="stylesheet" />
   <link rel="icon" href="../images/favicon/favicon.ico" />
-  <title>Proxies</title>
   <script src="../awsome-webdev/scripts/snowstorm.js"></script>
   <script src="../javascript/loadingScreen.js"></script>
 </head>
@@ -13,27 +13,41 @@
   <div class="box">
     <h1 class="title">Proxies</h1>
   </div>
+
   <div id="nav-container"></div>
 
-  <h2>NOTE: this is experiemntal and may not work properly.</h2>
-  <!-- 🌐 Hyperbeam dynamic room -->
-  <div class="box" style="text-align:center;">
-    <h2>Live Proxy Room</h2>
-    <div id="loading">Creating room...</div>
-    <iframe id="hb-frame" allow="camera; microphone; clipboard-read; clipboard-write; autoplay" style="display:none; width:100%; height:80vh; border-radius:20px; border:2px solid #2e2e2e;"></iframe>
+  <div class="box">
+    <h2>NOTE: this is experimental and may not work properly.</h2>
   </div>
 
-  <!-- ✅ All required JavaScript -->
+  <!-- 🌐 Proxy Launcher -->
+  <div class="box" style="text-align:center;">
+    <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
+    <div id="loading" style="display:none; font-weight:bold; color:rgb(86,72,72); margin-top:10px;">
+      Creating room... please wait.
+    </div>
+
+    <iframe 
+      id="hb-frame"
+      allow="camera; microphone; clipboard-read; clipboard-write; autoplay"
+      style="display:none; width:100%; height:80vh; border-radius:20px; border:3px solid black; margin-top:15px;">
+    </iframe>
+  </div>
+
   <script>
     async function createRoom() {
+      const button = document.getElementById("launchBtn");
+      const loading = document.getElementById("loading");
+      const iframe = document.getElementById("hb-frame");
+
+      button.style.display = "none";
+      loading.style.display = "block";
+
       try {
         const res = await fetch("/.netlify/functions/create-room");
         if (!res.ok) throw new Error("Server error: " + res.status);
+
         const data = await res.json();
-
-        const iframe = document.getElementById("hb-frame");
-        const loading = document.getElementById("loading");
-
         if (data.url) {
           iframe.src = data.url;
           iframe.style.display = "block";
@@ -42,14 +56,14 @@
           loading.innerHTML = "<b>Failed to create room.</b><br>" + JSON.stringify(data);
         }
       } catch (e) {
-        document.getElementById("loading").innerHTML = "Error: " + e.message;
+        loading.innerHTML = "Error: " + e.message;
       }
     }
 
-    // Load nav and footer like your theme normally does
+    document.getElementById("launchBtn").addEventListener("click", createRoom);
+
+    // Load navbar like your other pages
     window.addEventListener("DOMContentLoaded", () => {
-      createRoom();
-      // Existing scripts from your site
       if (typeof loadNav === "function") loadNav();
     });
   </script>
@@ -63,7 +77,3 @@
   <script src="../awsome-webdev/scripts/proxy.js"></script>
 </body>
 </html>
-
-<style>
-  .proxlink:hover { cursor: pointer; }
-</style>
