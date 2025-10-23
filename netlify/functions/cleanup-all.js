@@ -3,59 +3,73 @@ export async function handler(event) {
     const API_KEY = process.env.HYPERBEAM_API_KEY;
     const ADMIN_SECRET = process.env.ADMIN_SECRET || "renzocole12132009!";
   
-    // Check password header
     const provided = event?.headers["x-admin-secret"];
     if (provided !== ADMIN_SECRET) {
-      return { statusCode: 403, body: JSON.stringify({ error: "Unauthorized" }) };
-    }
-  
-    if (!API_KEY) {
-      return { statusCode: 500, body: JSON.stringify({ error: "Missing Hyperbeam API key." }) };
+      return { 
+        statusCode: 403, 
+        body: JSON.stringify({ 
+          error: "Unauthorized", 
+          suggestion: "Incorrect admin password." 
+        }) 
+      };
     }
   
     try {
-      // Get all VMs from Hyperbeam
       const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
         headers: { "Authorization": `Bearer ${API_KEY}` },
       });
   
       if (!res.ok) {
-        const text = await res.text();
-        return { statusCode: res.status, body: JSON.stringify({ error: text }) };
+        return {
+          statusCode: res.status,
+          body: JSON.stringify({
+            error: "Failed to fetch VMs.",
+            suggestion: "Try again later or check Hyperbeam status."
+          })
+        };
       }
   
       const data = await res.json();
-      const now = Date.now();
+      if (!data.vms?.length) {
+        return { 
+          statusCode: 200, 
+          body: JSON.stringify({ cleaned: [], message: "No VMs to delete." }) 
+        };
+      }
   
-      // Filter VMs that need deletion
-      const toDelete = data.vms.filter(vm => {
+      const now = Date.now();
+      const deleteVMs = data.vms.filter(vm => {
         const created = new Date(vm.createdAt).getTime();
         const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
-        return now - created > 43200000 || now - lastUsed > 1800000; // 12h created or 30min idle
+        return now - created > 43200000 || now - lastUsed > 1800000;
       });
   
-      const cleaned = [];
       const failed = [];
-  
-      for (const vm of toDelete) {
+      for (const vm of deleteVMs) {
         try {
-          const del = await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
+          const dres = await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
             method: "DELETE",
             headers: { "Authorization": `Bearer ${API_KEY}` },
           });
-          if (del.ok) cleaned.push(vm.id);
-          else failed.push(vm.id);
-        } catch (err) {
+          if (!dres.ok) failed.push(vm.id);
+        } catch {
           failed.push(vm.id);
         }
       }
   
-      return {
-        statusCode: 200,
-        body: JSON.stringify({ cleaned, failed }),
+      return { 
+        statusCode: 200, 
+        body: JSON.stringify({ cleaned: deleteVMs.map(vm => vm.id).filter(id => !failed.includes(id)), failed }) 
       };
     } catch (err) {
-      return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+      return { 
+        statusCode: 500, 
+        body: JSON.stringify({ 
+          error: "Server error during cleanup.", 
+          suggestion: "Try again later.", 
+          details: err.message 
+        }) 
+      };
     }
   }
   
