@@ -9,27 +9,51 @@ export async function handler(event) {
       return { statusCode: 403, body: JSON.stringify({ error: "Unauthorized" }) };
     }
   
+    if (!API_KEY) {
+      return { statusCode: 500, body: JSON.stringify({ error: "Missing Hyperbeam API key." }) };
+    }
+  
     try {
+      // Get all VMs from Hyperbeam
       const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
         headers: { "Authorization": `Bearer ${API_KEY}` },
       });
-      const data = await res.json();
   
-      const now = Date.now();
-      const deleteVMs = data.vms.filter(vm => {
-        const created = new Date(vm.createdAt).getTime();
-        const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
-        return now - created > 43200000 || now - lastUsed > 1800000; // 12h or 30min
-      });
-  
-      for (const vm of deleteVMs) {
-        await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
-          method: "DELETE",
-          headers: { "Authorization": `Bearer ${API_KEY}` },
-        });
+      if (!res.ok) {
+        const text = await res.text();
+        return { statusCode: res.status, body: JSON.stringify({ error: text }) };
       }
   
-      return { statusCode: 200, body: JSON.stringify({ cleaned: deleteVMs.map(vm => vm.id) }) };
+      const data = await res.json();
+      const now = Date.now();
+  
+      // Filter VMs that need deletion
+      const toDelete = data.vms.filter(vm => {
+        const created = new Date(vm.createdAt).getTime();
+        const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
+        return now - created > 43200000 || now - lastUsed > 1800000; // 12h created or 30min idle
+      });
+  
+      const cleaned = [];
+      const failed = [];
+  
+      for (const vm of toDelete) {
+        try {
+          const del = await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
+            method: "DELETE",
+            headers: { "Authorization": `Bearer ${API_KEY}` },
+          });
+          if (del.ok) cleaned.push(vm.id);
+          else failed.push(vm.id);
+        } catch (err) {
+          failed.push(vm.id);
+        }
+      }
+  
+      return {
+        statusCode: 200,
+        body: JSON.stringify({ cleaned, failed }),
+      };
     } catch (err) {
       return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
     }

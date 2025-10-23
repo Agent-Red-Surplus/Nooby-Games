@@ -10,7 +10,7 @@
 <body>
   <div class="box">
     <h1 class="title">
-      Pro<span id="admin-e" style="cursor:pointer;">e</span>xies
+      Pr<span id="admin-e" style="cursor:pointer;">o</span>xies
     </h1>
   </div>
   
@@ -47,6 +47,7 @@
   </div>
 
   <script>
+    
     const launchBtn = document.getElementById("launchBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
     const reconnectBtn = document.getElementById("reconnectBtn");
@@ -125,27 +126,36 @@
     </script>
     
     <script>
+      
       const adminE = document.getElementById("admin-e");
+
+adminE.addEventListener("click", async () => {
+  const pwd = prompt("Enter admin password:");
+  if (pwd !== "renzocole12132009!") {
+    alert("Incorrect password.");
+    return;
+  }
+
+  if (!confirm("Are you sure? This will delete all idle VMs!")) return;
+
+  try {
+    const res = await fetch("/.netlify/functions/cleanup-all", {
+      headers: { "x-admin-secret": "renzocole12132009!" }
+    });
+    const data = await res.json();
+
+    let msg = "";
+    if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
+    if (data.failed?.length) msg += `Failed: ${data.failed.join(", ")}`;
+    if (!msg) msg = "No VMs to delete.";
+
+    alert(msg);
+  } catch (err) {
+    alert("Cleanup failed: " + err.message);
+  }
+});
+
       
-      adminE.addEventListener("click", async () => {
-        const pwd = prompt("Enter admin password:");
-        if (pwd !== "renzocole12132009!") {
-          alert("Incorrect password.");
-          return;
-        }
-      
-        if (!confirm("Are you sure? This will delete all VMs!")) return;
-      
-        try {
-          const res = await fetch("/.netlify/functions/cleanup-all", {
-            headers: { "x-admin-secret": "renzocole12132009!" }
-          });
-          const data = await res.json();
-          alert(`Deleted VMs: ${data.cleaned?.join(", ") || "None"}`);
-        } catch (err) {
-          alert("Cleanup failed: " + err.message);
-        }
-      });
       </script>
       
 
