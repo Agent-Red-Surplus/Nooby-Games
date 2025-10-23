@@ -1,4 +1,4 @@
-// netlify/functions/create-room.js
+// create-room.js
 import fetch from "node-fetch";
 
 export async function handler() {
@@ -12,26 +12,22 @@ export async function handler() {
   }
 
   try {
-    // Create VM
+    // Minimal compatible VM creation body
+    const requestBody = {}; // start minimal, Hyperbeam may add defaults
+
+    console.log("Sending request to Hyperbeam:", JSON.stringify(requestBody));
+
     const res = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        memory: 2048,
-        cpu: 2,
-        timeout: {
-          absolute: 3600,
-          inactive: 600,
-          offline: 3600,
-          warning: 60,
-        },
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     const text = await res.text();
+    console.log("Hyperbeam response:", text);
 
     let data;
     try {
@@ -39,10 +35,7 @@ export async function handler() {
     } catch {
       return {
         statusCode: 500,
-        body: JSON.stringify({
-          error: "Hyperbeam returned invalid JSON",
-          raw: text,
-        }),
+        body: JSON.stringify({ error: "Hyperbeam returned invalid JSON", raw: text }),
       };
     }
 
@@ -53,7 +46,6 @@ export async function handler() {
       };
     }
 
-    // Return URL and VM ID for deletion
     return {
       statusCode: 200,
       body: JSON.stringify({ url: data.url, id: data.id }),

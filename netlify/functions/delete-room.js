@@ -1,4 +1,4 @@
-// netlify/functions/delete-room.js
+// delete-room.js
 import fetch from "node-fetch";
 
 export async function handler(event) {

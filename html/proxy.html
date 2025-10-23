@@ -8,6 +8,7 @@
 <link rel="icon" href="../images/favicon/favicon.ico">
 </head>
 <body>
+
 <div class="box"><h1 class="title">Proxies</h1></div>
 <div id="nav-container"></div>
 <div class="box"><h2>NOTE: this is experimental and may not work properly.</h2></div>
@@ -89,6 +90,7 @@ fullscreenBtn.addEventListener("click", () => {
   else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
 });
 
+// Delete VM when leaving page
 window.addEventListener("beforeunload", async () => {
   if (!vmId) return;
   try {
