@@ -1,12 +1,13 @@
-export async function handler() {
-  console.log("create-room function invoked");
+// netlify/functions/create-room.js
 
+export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
+
   if (!API_KEY) {
-    console.error("Missing HYPERBEAM_API_KEY");
+    console.error("Missing HYPERBEAM_API_KEY in environment");
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY in environment" }),
+      body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY" }),
     };
   }
 
@@ -17,30 +18,35 @@ export async function handler() {
         "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({}),
+      body: JSON.stringify({}), // Adjust body if Hyperbeam requires config
     });
 
     const text = await response.text();
     let data;
+
+    // Try parsing JSON, fallback if invalid
     try {
       data = JSON.parse(text);
     } catch {
-      console.error("Failed to parse JSON:", text);
+      console.error("Failed to parse JSON response:", text);
       return {
-        statusCode: response.status,
-        body: JSON.stringify({ error: "Invalid JSON response", raw: text }),
+        statusCode: 500,
+        body: JSON.stringify({
+          error: "Invalid JSON response from Hyperbeam",
+          raw: text,
+        }),
       };
     }
 
     if (!response.ok) {
-      console.error("Error from Hyperbeam API:", data);
+      console.error("Hyperbeam API error:", data);
       return {
         statusCode: response.status,
         body: JSON.stringify({ error: data }),
       };
     }
 
-    console.log("Hyperbeam room created:", data);
+    console.log("Hyperbeam room created successfully:", data);
     return {
       statusCode: 200,
       body: JSON.stringify(data),
