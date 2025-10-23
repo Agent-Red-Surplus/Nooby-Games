@@ -2,6 +2,13 @@ import fetch from "node-fetch";
 
 export async function handler() {
   try {
+    if (!process.env.HYPERBEAM_API_KEY) {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY in environment" }),
+      };
+    }
+
     const res = await fetch("https://engine.hyperbeam.com/api/v0/vm", {
       method: "POST",
       headers: {
@@ -11,7 +18,16 @@ export async function handler() {
       body: JSON.stringify({}),
     });
 
-    const data = await res.json();
+    const text = await res.text(); // get raw text
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return {
+        statusCode: res.status,
+        body: JSON.stringify({ error: "Invalid JSON response", raw: text }),
+      };
+    }
 
     if (!res.ok) {
       return {
@@ -23,7 +39,6 @@ export async function handler() {
     return {
       statusCode: 200,
       body: JSON.stringify(data),
-      headers: { "Content-Type": "application/json" },
     };
   } catch (err) {
     return {
