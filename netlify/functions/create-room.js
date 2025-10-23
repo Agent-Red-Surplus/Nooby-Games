@@ -1,23 +1,25 @@
-// create-room.js
+// netlify/functions/create-room.js
+import fetch from "node-fetch";
+
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
 
   if (!API_KEY) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Missing Hyperbeam API key. Please set HYPERBEAM_API_KEY in environment." }),
+      body: JSON.stringify({ error: "Missing Hyperbeam API key in environment." }),
     };
   }
 
   try {
-    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
+    // Create VM
+    const res = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        // Improved VM configuration
         memory: 2048,
         cpu: 2,
         timeout: {
@@ -29,9 +31,9 @@ export async function handler() {
       }),
     });
 
-    const text = await response.text();
-    let data;
+    const text = await res.text();
 
+    let data;
     try {
       data = JSON.parse(text);
     } catch {
@@ -44,14 +46,14 @@ export async function handler() {
       };
     }
 
-    if (!response.ok) {
+    if (!res.ok) {
       return {
-        statusCode: response.status,
+        statusCode: res.status,
         body: JSON.stringify({ error: data }),
       };
     }
 
-    // Return VM id and url so we can delete later
+    // Return URL and VM ID for deletion
     return {
       statusCode: 200,
       body: JSON.stringify({ url: data.url, id: data.id }),
