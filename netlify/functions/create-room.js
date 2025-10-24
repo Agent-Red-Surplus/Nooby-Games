@@ -3,6 +3,7 @@ import fetch from "node-fetch";
 
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
+
   if (!API_KEY) {
     return {
       statusCode: 500,
@@ -17,15 +18,15 @@ export async function handler() {
     const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${API_KEY}`,
+        "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         memory: 2048,
         cpu: 2,
         timeout: {
-          absolute: 43200,
-          inactive: 1800,
+          absolute: 43200, // 12h
+          inactive: 1800,  // 30min
           offline: 43200,
           warning: 60
         }
@@ -34,15 +35,11 @@ export async function handler() {
 
     const text = await response.text();
     let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
+    try { data = JSON.parse(text); } 
+    catch { 
       return {
         statusCode: 500,
-        body: JSON.stringify({
-          error: "Invalid JSON from Hyperbeam",
-          raw: text
-        }),
+        body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: text })
       };
     }
 
@@ -50,8 +47,7 @@ export async function handler() {
       return {
         statusCode: response.status,
         body: JSON.stringify({
-          error: data?.error?.message || data?.error || "Hyperbeam API failed",
-          raw: text,
+          error: data?.error?.message || data?.error || "Hyperbeam authorization failed.",
           suggestion: "Check your HYPERBEAM_API_KEY in Netlify settings."
         }),
       };
@@ -59,12 +55,16 @@ export async function handler() {
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ url: data.url, id: data.id, raw: data })
+      body: JSON.stringify({ url: data.url, id: data.id }),
     };
+
   } catch (err) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: err.message, suggestion: "Check network or API key" })
+      body: JSON.stringify({
+        error: err.message,
+        suggestion: "Check your internet connection or API key.",
+      }),
     };
   }
 }

@@ -1,9 +1,9 @@
 // netlify/functions/cleanup-all.js
 import fetch from "node-fetch";
 
-export async function handler(event) {
+export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-  const ADMIN_SECRET = process.env.ADMIN_SECRET;
+  const ADMIN_SECRET = process.env.ADMIN_SECRET; // fixed password from env
 
   if (!ADMIN_SECRET) {
     return {
@@ -11,22 +11,6 @@ export async function handler(event) {
       body: JSON.stringify({
         error: "Server misconfiguration: ADMIN_SECRET not set in environment.",
         suggestion: "Add ADMIN_SECRET in Netlify site settings and redeploy."
-      })
-    };
-  }
-
-  // normalize headers to lowercase keys
-  const headers = Object.fromEntries(
-    Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v])
-  );
-  const provided = headers["x-admin-secret"];
-
-  if (!provided || provided !== ADMIN_SECRET) {
-    return {
-      statusCode: 403,
-      body: JSON.stringify({
-        error: "Unauthorized",
-        suggestion: "Incorrect admin password or missing ADMIN_SECRET in environment variables."
       })
     };
   }
@@ -42,6 +26,7 @@ export async function handler(event) {
   }
 
   try {
+    // fetch all VMs
     const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
       headers: { Authorization: `Bearer ${API_KEY}` },
     });
@@ -52,7 +37,7 @@ export async function handler(event) {
         statusCode: res.status,
         body: JSON.stringify({
           error: "Failed to fetch VMs from Hyperbeam.",
-          details: text
+          details: text || "No details provided"
         })
       };
     }
@@ -91,7 +76,8 @@ export async function handler(event) {
       statusCode: 200,
       body: JSON.stringify({
         cleaned: deleteVMs.map(vm => vm.id).filter(id => !failed.includes(id)),
-        failed
+        failed,
+        message: failed.length ? "Some VMs failed to delete." : "Cleanup successful."
       })
     };
 
