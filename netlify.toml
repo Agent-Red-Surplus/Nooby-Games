@@ -7,7 +7,3 @@
   to = "/.netlify/functions/:splat"
   status = 200
   force = true
-  
-[[scheduled]]
-  cron = "0 * * * *"
-  command = "netlify/functions/cleanup-scheduled.js"

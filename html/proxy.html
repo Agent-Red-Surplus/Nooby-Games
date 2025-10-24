@@ -59,7 +59,6 @@
       loading.innerHTML = "Creating room... please wait.";
 
       try {
-        // ✅ Updated function call
         const res = await fetch("/functions/create-room");
         const data = await res.json();
 
@@ -102,7 +101,6 @@
       else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
     });
 
-    // Delete VM when leaving page
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
@@ -125,11 +123,9 @@
     adminE.addEventListener("click", async () => {
       const pwd = prompt("Enter admin password:");
       if (!pwd) return;
-
       if (!confirm("Are you sure? This will delete all idle VMs!")) return;
 
       try {
-        // ✅ Updated function call
         const res = await fetch("/functions/cleanup-all", {
           headers: { "x-admin-secret": pwd }
         });
