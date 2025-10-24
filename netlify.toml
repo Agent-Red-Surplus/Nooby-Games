@@ -1,15 +1,14 @@
 [build]
-  publish = "."                # Root build folder (so index.html works)
+  publish = "."
   functions = "netlify/functions"
 
-# ✅ Redirect functions (this is valid and safe)
+cannot start with /.netlify in `from`
 [[redirects]]
   from = "/functions/*"
   to = "/.netlify/functions/:splat"
   status = 200
   force = true
-
-# ✅ Optional: cleanup schedule
+=scheduled cleanup (only runs on Netlify Premium or Team plans)
 [[scheduled]]
   cron = "0 * * * *"
   command = "netlify/functions/cleanup-scheduled.js"
