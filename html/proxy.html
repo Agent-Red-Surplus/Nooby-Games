@@ -50,57 +50,47 @@
     const iframe = document.getElementById("hb-frame");
     const placeholder = document.getElementById("placeholder-frame");
     let vmId = null;
-
+    
     async function createRoom() {
       launchBtn.style.display = "none";
       fullscreenBtn.style.display = "none";
       loading.style.display = "block";
       loading.style.color = "black";
       loading.innerHTML = "Creating room... please wait.";
-
+    
       try {
-        // FIX: use /.netlify/functions/ path so Netlify routes correctly
+        // Always POST to serverless function
         const res = await fetch("/.netlify/functions/create-room", {
+          method: "POST",
           headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
         });
-
-        const headers = Object.fromEntries(res.headers.entries());
+    
         const text = await res.text();
-
         let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = { error: "Invalid JSON response", raw: text };
-        }
-
+    
+        try { data = JSON.parse(text); } 
+        catch { data = { error: "Invalid JSON response from server", raw: text }; }
+    
         if (!res.ok || !data.url) {
           let errorMsg = `<b>Error:</b> ${data.error || res.statusText || "Unknown error"}<br>`;
-
+    
           // Detailed diagnostics
-          if (res.status === 404) {
-            errorMsg += `<i>404 Not Found — make sure your function exists and path starts with /.netlify/functions/</i>`;
-          } else if (res.status === 500) {
-            errorMsg += `<i>500 Internal Server Error — check Hyperbeam API key or server function logs.</i>`;
-          } else if (res.status === 403) {
-            errorMsg += `<i>403 Forbidden — invalid or missing API key.</i>`;
-          } else if (headers["cache-status"]?.includes("Durable")) {
-            errorMsg += `<i>Netlify Durable cache may have interfered. Retrying might help.</i>`;
-          } else if (headers["age"] === "0" || headers["cache-control"]?.includes("no-cache")) {
-            errorMsg += `<i>Cache bypassed (age: ${headers["age"] || "unknown"}). Response is fresh.</i>`;
-          } else if (!text) {
-            errorMsg += `<i>No response body — possibly CORS or timeout.</i>`;
-          }
-
+          if (res.status === 404) errorMsg += `<i>404 Not Found — ensure your function exists at /.netlify/functions/create-room</i>`;
+          else if (res.status === 500) errorMsg += `<i>500 Internal Server Error — check Hyperbeam API key in Netlify function logs</i>`;
+          else if (res.status === 403) errorMsg += `<i>403 Forbidden — invalid or missing API key</i>`;
+          else if (!text) errorMsg += `<i>No response body — possibly CORS, network, or function crash</i>`;
+          else if (data.raw) errorMsg += `<i>Raw response: ${data.raw}</i>`;
+    
           loading.style.color = "red";
           loading.innerHTML = errorMsg;
           launchBtn.style.display = "inline-block";
           return;
         }
-
+    
+        // Success — show iframe
         vmId = data.id;
         iframe.src = data.url;
-
+    
         iframe.onload = () => {
           iframe.style.opacity = 0;
           iframe.style.display = "block";
@@ -110,26 +100,27 @@
             iframe.style.opacity = opacity;
             if (opacity >= 1) clearInterval(fadeIn);
           }, 20);
-
+    
           loading.style.display = "none";
           placeholder.style.display = "none";
           fullscreenBtn.style.display = "inline-block";
         };
+    
       } catch (err) {
         loading.style.color = "red";
-        loading.innerHTML = `<b>Error:</b> ${err.message}<br><i>Check your connection or try again later.</i>`;
+        loading.innerHTML = `<b>Error:</b> ${err.message}<br><i>Check your network or Netlify logs.</i>`;
         launchBtn.style.display = "inline-block";
       }
     }
-
+    
     launchBtn.addEventListener("click", createRoom);
-
+    
     fullscreenBtn.addEventListener("click", () => {
       if (iframe.requestFullscreen) iframe.requestFullscreen();
       else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
       else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
     });
-
+    
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
@@ -142,8 +133,8 @@
         console.warn("Failed to delete VM:", e);
       }
     });
-  </script>
-
+    </script>
+    
   <!-- Admin cleanup button -->
   <script>
     const adminE = document.getElementById("admin-e");

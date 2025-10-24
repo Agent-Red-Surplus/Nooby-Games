@@ -1,57 +1,66 @@
-async function createRoom() {
-  launchBtn.style.display = "none";
-  fullscreenBtn.style.display = "none";
-  loading.style.display = "block";
-  loading.style.color = "black";
-  loading.innerHTML = "Creating room... please wait.";
+import fetch from "node-fetch";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+
+const TRUNCATE = (s, n = 2000) =>
+  typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated ${s.length - n}]` : s;
+
+export async function handler(event) {
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers: CORS_HEADERS };
+  }
+
+  const API_KEY = process.env.HYPERBEAM_API_KEY;
+  if (!API_KEY) {
+    return {
+      statusCode: 500,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: "Missing Hyperbeam API key. Make sure it’s set in Netlify environment variables (NOT in client-side code)." }),
+    };
+  }
 
   try {
-    // Make a POST request to your Netlify function
-    const res = await fetch("/.netlify/functions/create-room", {
-      method: "POST", // ✅ must be POST
-      headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${API_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        memory: 2048,
+        cpu: 2,
+        timeout: { absolute: 43200, inactive: 1800, offline: 43200, warning: 60 },
+      }),
     });
 
-    const text = await res.text();
+    const text = await response.text();
+
+    if (!text) {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Empty response from Hyperbeam. Check API key and body." }) };
+    }
 
     let data;
     try { data = JSON.parse(text); } 
-    catch { data = { error: "Invalid JSON response", raw: text }; }
-
-    if (!res.ok || !data.url) {
-      let errorMsg = `<b>Error:</b> ${data.error || res.statusText || "Unknown error"}<br>`;
-
-      if (res.status === 404) errorMsg += `<i>404 Not Found — make sure your function exists and path starts with /.netlify/functions/</i>`;
-      else if (res.status === 500) errorMsg += `<i>500 Internal Server Error — check Hyperbeam API key in Netlify environment variables.</i>`;
-      else if (res.status === 403) errorMsg += `<i>403 Forbidden — invalid or missing API key.</i>`;
-      else if (!text) errorMsg += `<i>No response body — possibly CORS or timeout.</i>`;
-
-      loading.style.color = "red";
-      loading.innerHTML = errorMsg;
-      launchBtn.style.display = "inline-block";
-      return;
+    catch { 
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: TRUNCATE(text) }) };
     }
 
-    vmId = data.id;
-    iframe.src = data.url;
+    if (!response.ok) {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: data?.error?.message || "Hyperbeam returned an error", raw: TRUNCATE(text) }) };
+    }
 
-    iframe.onload = () => {
-      iframe.style.opacity = 0;
-      iframe.style.display = "block";
-      let opacity = 0;
-      const fadeIn = setInterval(() => {
-        opacity += 0.05;
-        iframe.style.opacity = opacity;
-        if (opacity >= 1) clearInterval(fadeIn);
-      }, 20);
+    if (!data.id || !data.url) {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing ID or URL from Hyperbeam response", raw: TRUNCATE(text) }) };
+    }
 
-      loading.style.display = "none";
-      placeholder.style.display = "none";
-      fullscreenBtn.style.display = "inline-block";
-    };
+    return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ id: data.id, url: data.url }) };
+
   } catch (err) {
-    loading.style.color = "red";
-    loading.innerHTML = `<b>Error:</b> ${err.message}<br><i>Check your connection or try again later.</i>`;
-    launchBtn.style.display = "inline-block";
+    return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Network error creating room", details: err.message }) };
   }
 }

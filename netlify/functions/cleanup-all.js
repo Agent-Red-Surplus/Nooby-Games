@@ -1,56 +1,91 @@
 import fetch from "node-fetch";
 
-const TRUNCATE = (s, n = 2000) =>
-  typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated ${s.length - n}]` : s;
-
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
+const TRUNCATE = (s, n = 2000) =>
+  typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated ${s.length - n}]` : s;
+
 export async function handler(event) {
-  if (event.httpMethod === "OPTIONS") return { statusCode: 204, headers: CORS_HEADERS };
+  // Handle CORS preflight
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers: CORS_HEADERS };
+  }
+
+  // Only allow POST
+  if (event.httpMethod !== "POST") {
+    return {
+      statusCode: 405,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: "Method not allowed. Use POST." }),
+    };
+  }
 
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-  if (!API_KEY) return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ cleaned: [], failed: [], totalVMs: 0, message: "Missing Hyperbeam API key." }) };
+  if (!API_KEY) {
+    return {
+      statusCode: 500,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({
+        error: "Missing Hyperbeam API key. Make sure HYPERBEAM_API_KEY is set in Netlify environment variables.",
+      }),
+    };
+  }
 
-  let vms = [];
   try {
-    const listRes = await fetch("https://engine.hyperbeam.com/v0/vms", {
-      headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" }
+    // Create VM on Hyperbeam
+    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${API_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        memory: 2048,
+        cpu: 2,
+        timeout: { absolute: 43200, inactive: 1800, offline: 43200, warning: 60 },
+      }),
     });
-    const rawText = await listRes.text();
 
-    if (!rawText) return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ cleaned: [], failed: [], totalVMs: 0, message: "Empty response from Hyperbeam." }) };
+    const text = await response.text();
 
-    try { 
-      const data = JSON.parse(rawText); 
-      vms = Array.isArray(data.vms) ? data.vms : data.vms ? Object.values(data.vms) : [];
-    } catch {
-      return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ cleaned: [], failed: [], totalVMs: 0, message: "Invalid JSON from Hyperbeam", rawResponse: TRUNCATE(rawText) }) };
+    if (!text) {
+      return {
+        statusCode: 500,
+        headers: CORS_HEADERS,
+        body: JSON.stringify({ error: "Empty response from Hyperbeam. Check API key and parameters." }),
+      };
     }
 
+    let data;
+    try { data = JSON.parse(text); } 
+    catch {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: TRUNCATE(text) }) };
+    }
+
+    if (!response.ok) {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: data?.error?.message || "Hyperbeam returned an error", raw: TRUNCATE(text) }) };
+    }
+
+    if (!data.id || !data.url) {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing ID or URL from Hyperbeam response", raw: TRUNCATE(text) }) };
+    }
+
+    return {
+      statusCode: 200,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ id: data.id, url: data.url }),
+    };
+
   } catch (err) {
-    return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ cleaned: [], failed: [], totalVMs: 0, message: "Network error fetching VMs: " + err.message }) };
+    return {
+      statusCode: 500,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: "Network error creating room", details: err.message }),
+    };
   }
-
-  const now = Date.now();
-  const deleteVMs = vms.filter(vm => now - new Date(vm.createdAt).getTime() > 43200000 || now - new Date(vm.lastActiveAt).getTime() > 1800000);
-  const cleaned = [];
-  const failed = [];
-
-  for (const vm of deleteVMs) {
-    const id = vm.id;
-    if (!id) { failed.push({ id: null, reason: "Missing id" }); continue; }
-
-    try {
-      const delRes = await fetch(`https://engine.hyperbeam.com/v0/vm/${encodeURIComponent(id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${API_KEY}` } });
-      const dtext = await delRes.text();
-      if (!delRes.ok) failed.push({ id, reason: TRUNCATE(dtext) || `HTTP ${delRes.status}` });
-      else cleaned.push(id);
-    } catch (err) { failed.push({ id, reason: err.message }); }
-  }
-
-  return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ totalVMs: vms.length, deleteAttempted: deleteVMs.length, cleaned, failed, message: cleaned.length ? `Deleted ${cleaned.length} VM(s)` : "No VMs deleted." }) };
 }
