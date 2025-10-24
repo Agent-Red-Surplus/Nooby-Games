@@ -50,47 +50,42 @@
     const iframe = document.getElementById("hb-frame");
     const placeholder = document.getElementById("placeholder-frame");
     let vmId = null;
-    
+
     async function createRoom() {
       launchBtn.style.display = "none";
       fullscreenBtn.style.display = "none";
       loading.style.display = "block";
       loading.style.color = "black";
       loading.innerHTML = "Creating room... please wait.";
-    
+
       try {
-        // Always POST to serverless function
         const res = await fetch("/.netlify/functions/create-room", {
           method: "POST",
           headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
         });
-    
+
         const text = await res.text();
         let data;
-    
         try { data = JSON.parse(text); } 
-        catch { data = { error: "Invalid JSON response from server", raw: text }; }
-    
+        catch { data = { error: "Invalid JSON response", raw: text }; }
+
         if (!res.ok || !data.url) {
           let errorMsg = `<b>Error:</b> ${data.error || res.statusText || "Unknown error"}<br>`;
-    
-          // Detailed diagnostics
-          if (res.status === 404) errorMsg += `<i>404 Not Found — ensure your function exists at /.netlify/functions/create-room</i>`;
-          else if (res.status === 500) errorMsg += `<i>500 Internal Server Error — check Hyperbeam API key in Netlify function logs</i>`;
-          else if (res.status === 403) errorMsg += `<i>403 Forbidden — invalid or missing API key</i>`;
-          else if (!text) errorMsg += `<i>No response body — possibly CORS, network, or function crash</i>`;
-          else if (data.raw) errorMsg += `<i>Raw response: ${data.raw}</i>`;
-    
+
+          if (res.status === 404) errorMsg += `<i>404 Not Found — make sure your function exists and path starts with /.netlify/functions/</i>`;
+          else if (res.status === 500) errorMsg += `<i>500 Internal Server Error — check Hyperbeam API key or server function logs.</i>`;
+          else if (res.status === 403) errorMsg += `<i>403 Forbidden — invalid or missing API key.</i>`;
+          else if (!text) errorMsg += `<i>No response body — possibly CORS or timeout.</i>`;
+
           loading.style.color = "red";
           loading.innerHTML = errorMsg;
           launchBtn.style.display = "inline-block";
           return;
         }
-    
-        // Success — show iframe
+
         vmId = data.id;
         iframe.src = data.url;
-    
+
         iframe.onload = () => {
           iframe.style.opacity = 0;
           iframe.style.display = "block";
@@ -100,27 +95,26 @@
             iframe.style.opacity = opacity;
             if (opacity >= 1) clearInterval(fadeIn);
           }, 20);
-    
+
           loading.style.display = "none";
           placeholder.style.display = "none";
           fullscreenBtn.style.display = "inline-block";
         };
-    
       } catch (err) {
         loading.style.color = "red";
-        loading.innerHTML = `<b>Error:</b> ${err.message}<br><i>Check your network or Netlify logs.</i>`;
+        loading.innerHTML = `<b>Error:</b> ${err.message}<br><i>Check your connection or try again later.</i>`;
         launchBtn.style.display = "inline-block";
       }
     }
-    
+
     launchBtn.addEventListener("click", createRoom);
-    
+
     fullscreenBtn.addEventListener("click", () => {
       if (iframe.requestFullscreen) iframe.requestFullscreen();
       else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
       else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
     });
-    
+
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
@@ -129,12 +123,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: vmId }),
         });
-      } catch (e) {
-        console.warn("Failed to delete VM:", e);
-      }
+      } catch (e) { console.warn("Failed to delete VM:", e); }
     });
-    </script>
-    
+  </script>
+
   <!-- Admin cleanup button -->
   <script>
     const adminE = document.getElementById("admin-e");
@@ -150,14 +142,11 @@
         });
 
         const data = await res.json();
-
         let msg = "";
         if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
         if (data.failed?.length) {
           msg += "Failed deletions:\n";
-          data.failed.forEach(f => {
-            msg += `VM ${f.id}: ${f.reason || "Unknown reason"}\n`;
-          });
+          data.failed.forEach(f => { msg += `VM ${f.id}: ${f.reason || "Unknown reason"}\n`; });
         }
         if (data.error) msg += `Error: ${data.error}\n<i>${data.suggestion || ""}</i>`;
         if (!msg) msg = data.message || "No VMs to delete.";
