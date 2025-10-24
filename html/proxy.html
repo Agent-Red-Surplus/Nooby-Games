@@ -23,6 +23,7 @@
   <!-- Proxy Launcher -->
   <div class="box" style="text-align:center;">
     <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
+    
     <div id="loading" style="display:none; font-weight:bold; margin-top:10px;"></div>
 
     <div style="position:relative; width:100%; height:80vh; margin-top:15px;">
@@ -100,6 +101,7 @@
       else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
     });
 
+    // Delete VM when leaving page
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
@@ -116,7 +118,6 @@
     });
   </script>
 
-  <!-- ✅ Admin cleanup section fixed -->
   <script>
     const adminE = document.getElementById("admin-e");
 
@@ -128,7 +129,10 @@
 
       try {
         const res = await fetch("/.netlify/functions/cleanup-all", {
-          headers: { "x-admin-secret": pwd },
+          method: "GET",
+          headers: {
+            "x-admin-secret": pwd
+          }
         });
 
         const data = await res.json();
@@ -142,7 +146,6 @@
         if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
         if (data.failed?.length) msg += `Failed: ${data.failed.join(", ")}\n`;
         if (data.message) msg += data.message + "\n";
-        if (data.error) msg += `Error: ${data.error}\n${data.suggestion || ""}`;
         if (!msg) msg = "No VMs to delete.";
 
         alert(msg);

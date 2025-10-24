@@ -1,19 +1,43 @@
+// netlify/functions/cleanup-all.js
+import fetch from "node-fetch";
+
 export async function handler(event) {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-  const ADMIN_SECRET = process.env.ADMIN_SECRET || "renzocole12132009!";
+  const ADMIN_SECRET = process.env.ADMIN_SECRET; // must be provided via Netlify env
 
+  if (!ADMIN_SECRET) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        error: "Server misconfiguration: ADMIN_SECRET not set in environment.",
+        suggestion: "Add ADMIN_SECRET in Netlify site settings and redeploy."
+      })
+    };
+  }
+
+  // normalize headers to lowercase keys
   const headers = Object.fromEntries(
     Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v])
   );
   const provided = headers["x-admin-secret"];
 
-  if (provided !== ADMIN_SECRET) {
+  if (!provided || provided !== ADMIN_SECRET) {
     return {
       statusCode: 403,
       body: JSON.stringify({
         error: "Unauthorized",
         suggestion: "Incorrect admin password or missing ADMIN_SECRET in environment variables."
-      }),
+      })
+    };
+  }
+
+  if (!API_KEY) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        error: "Server misconfiguration: HYPERBEAM_API_KEY not set.",
+        suggestion: "Add HYPERBEAM_API_KEY in Netlify site settings and redeploy."
+      })
     };
   }
 
@@ -23,17 +47,20 @@ export async function handler(event) {
     });
 
     if (!res.ok) {
+      const text = await res.text();
       return {
         statusCode: res.status,
         body: JSON.stringify({
-          error: "Failed to fetch VMs.",
-          suggestion: "Try again later or check Hyperbeam status."
-        }),
+          error: "Failed to fetch VMs from Hyperbeam.",
+          details: text
+        })
       };
     }
 
     const data = await res.json();
-    if (!data.vms?.length) {
+    const vms = data.vms || [];
+
+    if (!vms.length) {
       return {
         statusCode: 200,
         body: JSON.stringify({ cleaned: [], message: "No VMs to delete." })
@@ -41,9 +68,10 @@ export async function handler(event) {
     }
 
     const now = Date.now();
-    const deleteVMs = data.vms.filter(vm => {
+    const deleteVMs = vms.filter(vm => {
       const created = new Date(vm.createdAt).getTime();
       const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
+      // delete if older than 12 hours or idle > 30 minutes
       return now - created > 43200000 || now - lastUsed > 1800000;
     });
 
@@ -55,7 +83,7 @@ export async function handler(event) {
           headers: { Authorization: `Bearer ${API_KEY}` },
         });
         if (!dres.ok) failed.push(vm.id);
-      } catch {
+      } catch (e) {
         failed.push(vm.id);
       }
     }
@@ -65,16 +93,16 @@ export async function handler(event) {
       body: JSON.stringify({
         cleaned: deleteVMs.map(vm => vm.id).filter(id => !failed.includes(id)),
         failed
-      }),
+      })
     };
+
   } catch (err) {
     return {
       statusCode: 500,
       body: JSON.stringify({
         error: "Server error during cleanup.",
-        suggestion: "Try again later.",
         details: err.message
-      }),
+      })
     };
   }
 }
