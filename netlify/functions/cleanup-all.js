@@ -1,12 +1,12 @@
 // netlify/functions/cleanup-all.js
 import fetch from "node-fetch";
 
-// Helper to truncate long strings for logging
 const TRUNCATE = (s, n = 2000) =>
   typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated ${s.length - n}]` : s;
 
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
+
   if (!API_KEY) {
     return {
       statusCode: 200,
@@ -20,26 +20,40 @@ export async function handler() {
   }
 
   let vms = [];
+  let rawText = "";
+
   try {
     const listRes = await fetch("https://engine.hyperbeam.com/v0/vms", {
       method: "GET",
       headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" },
     });
 
-    const rawText = await listRes.text();
+    rawText = await listRes.text();
 
-    try {
-      const data = JSON.parse(rawText);
-      vms = Array.isArray(data.vms) ? data.vms : data.vms ? Object.values(data.vms) : [];
-    } catch {
-      // If JSON parsing fails, treat as no VMs
+    if (!rawText) {
       return {
         statusCode: 200,
         body: JSON.stringify({
           cleaned: [],
           failed: [],
           totalVMs: 0,
-          message: "Failed to parse Hyperbeam response. Raw response: " + TRUNCATE(rawText)
+          message: "Hyperbeam returned empty response when listing VMs."
+        })
+      };
+    }
+
+    try {
+      const data = JSON.parse(rawText);
+      vms = Array.isArray(data.vms) ? data.vms : data.vms ? Object.values(data.vms) : [];
+    } catch {
+      return {
+        statusCode: 200,
+        body: JSON.stringify({
+          cleaned: [],
+          failed: [],
+          totalVMs: 0,
+          message: "Failed to parse Hyperbeam response as JSON.",
+          rawResponse: TRUNCATE(rawText)
         })
       };
     }
@@ -92,7 +106,7 @@ export async function handler() {
       });
 
       const dtext = await delRes.text();
-      if (!delRes.ok) failed.push({ id, reason: TRUNCATE(dtext) });
+      if (!delRes.ok) failed.push({ id, reason: TRUNCATE(dtext) || `HTTP ${delRes.status}` });
       else cleaned.push(id);
 
     } catch (err) {
