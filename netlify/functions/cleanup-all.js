@@ -7,30 +7,19 @@ const CORS_HEADERS = {
 };
 
 const TRUNCATE = (s, n = 2000) =>
-  typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated ${s.length - n}]` : s;
+  typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated]` : s;
 
-exports.handler = async (event) => {
+exports.handler = async function(event) {
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers: CORS_HEADERS };
   }
-
   if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers: CORS_HEADERS,
-      body: JSON.stringify({ error: "Method not allowed. Use POST." })
-    };
+    return { statusCode: 405, headers: CORS_HEADERS, body: JSON.stringify({ error: "Method not allowed. Use POST." }) };
   }
 
   const API_KEY = process.env.HYPERBEAM_API_KEY;
   if (!API_KEY) {
-    return {
-      statusCode: 500,
-      headers: CORS_HEADERS,
-      body: JSON.stringify({
-        error: "Missing Hyperbeam API key. Make sure HYPERBEAM_API_KEY is set in Netlify environment variables."
-      })
-    };
+    return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing Hyperbeam API key." }) };
   }
 
   try {
@@ -50,39 +39,21 @@ exports.handler = async (event) => {
 
     const text = await response.text();
 
-    if (!text) {
-      return {
-        statusCode: 500,
-        headers: CORS_HEADERS,
-        body: JSON.stringify({ error: "Empty response from Hyperbeam. Check API key and parameters." })
-      };
-    }
+    if (!text) return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Empty response from Hyperbeam." }) };
 
     let data;
-    try { data = JSON.parse(text); }
-    catch {
+    try {
+      data = JSON.parse(text);
+    } catch {
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: TRUNCATE(text) }) };
     }
 
-    if (!response.ok) {
-      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: data?.error?.message || "Hyperbeam returned an error", raw: TRUNCATE(text) }) };
-    }
+    if (!response.ok) return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: data?.error?.message || "Hyperbeam error", raw: TRUNCATE(text) }) };
 
-    if (!data.id || !data.url) {
-      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing ID or URL from Hyperbeam response", raw: TRUNCATE(text) }) };
-    }
+    if (!data.id || !data.url) return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing ID or URL from Hyperbeam", raw: TRUNCATE(text) }) };
 
-    return {
-      statusCode: 200,
-      headers: CORS_HEADERS,
-      body: JSON.stringify({ id: data.id, url: data.url })
-    };
-
+    return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ id: data.id, url: data.url }) };
   } catch (err) {
-    return {
-      statusCode: 500,
-      headers: CORS_HEADERS,
-      body: JSON.stringify({ error: "Network error creating room", details: err.message })
-    };
+    return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Network error creating room", details: err.message }) };
   }
 };
