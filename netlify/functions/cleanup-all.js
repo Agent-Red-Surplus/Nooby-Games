@@ -1,14 +1,13 @@
-// netlify/functions/cleanup-all.js
-import fetch from "node-fetch";
-
 export async function handler(event) {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
   const ADMIN_SECRET = process.env.ADMIN_SECRET || "renzocole12132009!";
 
-  const provided =
-    event?.headers["x-admin-secret"] ||
-    event?.headers["X-Admin-Secret"] ||
-    event?.headers["x-admin_secret"];
+  // Normalize headers
+  const headers = Object.fromEntries(
+    Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v])
+  );
+
+  const provided = headers["x-admin-secret"];
 
   if (provided !== ADMIN_SECRET) {
     return {

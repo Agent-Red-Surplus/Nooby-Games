@@ -1,61 +1,55 @@
-// netlify/functions/create-room.js
 import fetch from "node-fetch";
 
-export async function handler() {
-  const API_KEY = process.env.HYPERBEAM_API_KEY;
+export async function handler(event) {
+  const ADMIN_SECRET = process.env.ADMIN_SECRET;
+  const provided = event.headers["x-admin-secret"];
 
-  if (!API_KEY) {
+  if (!provided || provided !== ADMIN_SECRET) {
     return {
-      statusCode: 500,
+      statusCode: 403,
       body: JSON.stringify({
-        error: "Missing Hyperbeam API key.",
-        suggestion: "Contact the site admin.",
+        error: "Unauthorized — incorrect password.",
+        suggestion: "If you are the admin, verify your ADMIN_SECRET in Netlify environment variables.",
       }),
     };
   }
 
+  const API_KEY = process.env.HYPERBEAM_API_KEY;
+  if (!API_KEY) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: "Missing Hyperbeam API key" }),
+    };
+  }
+
   try {
-    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        memory: 2048,
-        cpu: 2,
-        timeout: {
-          absolute: 43200,
-          inactive: 1800,
-          offline: 43200,
-          warning: 60,
-        },
-      }),
+    const list = await fetch("https://engine.hyperbeam.com/v0/vm", {
+      headers: { Authorization: `Bearer ${API_KEY}` },
     });
 
-    const text = await response.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: text }),
-      };
+    if (!list.ok) {
+      const text = await list.text();
+      return { statusCode: list.status, body: text };
     }
 
-    if (!response.ok) {
-      const msg =
-        response.status === 403
-          ? "Invalid or unauthorized Hyperbeam API key."
-          : response.status === 429
-          ? "Too many requests — please wait a bit before trying again."
-          : JSON.stringify(data);
-      return { statusCode: response.status, body: JSON.stringify({ error: msg }) };
-    }
+    const { vms } = await list.json();
+    const deletions = await Promise.all(
+      vms.map(vm =>
+        fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${API_KEY}` },
+        })
+      )
+    );
 
-    return { statusCode: 200, body: JSON.stringify({ url: data.url, id: data.id }) };
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ message: `Cleaned up ${deletions.length} proxies.` }),
+    };
   } catch (err) {
-    return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: err.message }),
+    };
   }
 }

@@ -20,6 +20,7 @@
     <h2>NOTE: this is experimental and may not work properly.</h2>
   </div>
 
+  <!-- Proxy Launcher -->
   <div class="box" style="text-align:center;">
     <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
     <div id="loading" style="display:none; font-weight:bold; margin-top:10px;"></div>
@@ -62,17 +63,7 @@
 
         if (!res.ok || !data.url) {
           loading.style.color = "red";
-          let msg = "";
-
-          if (res.status === 403) {
-            msg = "Forbidden: The server rejected your request.<br><i>Check API permissions or contact the admin.</i>";
-          } else if (res.status === 429) {
-            msg = "Too many requests.<br><i>Please wait a minute before trying again.</i>";
-          } else {
-            msg = `${data.error || "Unknown error"}<br><i>${data.suggestion || ""}</i>`;
-          }
-
-          loading.innerHTML = `<b>Error:</b> ${msg}`;
+          loading.innerHTML = `<b>Error:</b> ${data.error || "Unknown error"}<br><i>${data.suggestion || ""}</i>`;
           launchBtn.style.display = "inline-block";
           return;
         }
@@ -101,12 +92,7 @@
       }
     }
 
-    // throttle clicks
-    launchBtn.addEventListener("click", async () => {
-      launchBtn.disabled = true;
-      await createRoom();
-      setTimeout(() => (launchBtn.disabled = false), 3000);
-    });
+    launchBtn.addEventListener("click", createRoom);
 
     fullscreenBtn.addEventListener("click", () => {
       if (iframe.requestFullscreen) iframe.requestFullscreen();
@@ -117,25 +103,26 @@
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
-        await fetch("/.netlify/functions/delete-room", {
+        const res = await fetch("/.netlify/functions/delete-room", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: vmId }),
         });
-      } catch {}
+        const data = await res.json();
+        if (!res.ok) console.warn("Failed to delete VM:", data.error);
+      } catch (e) {
+        console.warn("Failed to delete VM:", e);
+      }
     });
   </script>
 
+  <!-- ✅ Admin cleanup section fixed -->
   <script>
     const adminE = document.getElementById("admin-e");
+
     adminE.addEventListener("click", async () => {
       const pwd = prompt("Enter admin password:");
       if (!pwd) return;
-
-      if (pwd !== "renzocole12132009!") {
-        alert("Incorrect password.");
-        return;
-      }
 
       if (!confirm("Are you sure? This will delete all idle VMs!")) return;
 
@@ -143,13 +130,21 @@
         const res = await fetch("/.netlify/functions/cleanup-all", {
           headers: { "x-admin-secret": pwd },
         });
+
         const data = await res.json();
+
+        if (!res.ok) {
+          alert(`Error: ${data.error || "Unknown error"}\n${data.suggestion || ""}`);
+          return;
+        }
 
         let msg = "";
         if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
         if (data.failed?.length) msg += `Failed: ${data.failed.join(", ")}\n`;
+        if (data.message) msg += data.message + "\n";
         if (data.error) msg += `Error: ${data.error}\n${data.suggestion || ""}`;
         if (!msg) msg = "No VMs to delete.";
+
         alert(msg);
       } catch (err) {
         alert("Cleanup failed: " + err.message);
