@@ -59,7 +59,8 @@
       loading.innerHTML = "Creating room... please wait.";
 
       try {
-        const res = await fetch("/.netlify/functions/create-room");
+        // ✅ updated to /functions/ path
+        const res = await fetch("/functions/create-room");
         const data = await res.json();
 
         if (!res.ok || !data.url) {
@@ -105,7 +106,8 @@
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
-        const res = await fetch("/.netlify/functions/delete-room", {
+        // ✅ updated to /functions/ path
+        const res = await fetch("/functions/delete-room", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: vmId }),
@@ -128,7 +130,8 @@
       if (!confirm("Are you sure? This will delete all idle VMs!")) return;
 
       try {
-        const res = await fetch("/.netlify/functions/cleanup-all", {
+        // ✅ updated to /functions/ path
+        const res = await fetch("/functions/cleanup-all", {
           method: "GET",
           headers: {
             "x-admin-secret": pwd
