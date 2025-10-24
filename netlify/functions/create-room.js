@@ -38,7 +38,6 @@ exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers: CORS_HEADERS };
   }
-
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
@@ -46,18 +45,15 @@ exports.handler = async (event) => {
       body: JSON.stringify({ error: "Only POST allowed" })
     };
   }
-
   try {
     const API_KEY = process.env.HYPERBEAM_API_KEY;
     if (!API_KEY) {
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing Hyperbeam API key" }) };
     }
-
     let attempt = await createVM(API_KEY, 2048, 2);
     if (attempt.error || attempt.response.status === 500 || !attempt.raw) {
       attempt = await createVM(API_KEY, 1024, 1);
     }
-
     if (attempt.error || attempt.response.status === 500 || !attempt.raw) {
       return {
         statusCode: 500,
@@ -70,7 +66,6 @@ exports.handler = async (event) => {
         })
       };
     }
-
     const data = attempt.data;
     if (!data?.id || !data?.url) {
       return {

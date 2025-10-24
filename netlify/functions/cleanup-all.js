@@ -1,26 +1,24 @@
-import fetch from "node-fetch";
+const fetch = require('node-fetch');
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
 };
 
 const TRUNCATE = (s, n = 2000) =>
   typeof s === "string" && s.length > n ? s.slice(0, n) + `...[truncated ${s.length - n}]` : s;
 
-export async function handler(event) {
-  // Handle CORS preflight
+exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers: CORS_HEADERS };
   }
 
-  // Only allow POST
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ error: "Method not allowed. Use POST." }),
+      body: JSON.stringify({ error: "Method not allowed. Use POST." })
     };
   }
 
@@ -30,25 +28,24 @@ export async function handler(event) {
       statusCode: 500,
       headers: CORS_HEADERS,
       body: JSON.stringify({
-        error: "Missing Hyperbeam API key. Make sure HYPERBEAM_API_KEY is set in Netlify environment variables.",
-      }),
+        error: "Missing Hyperbeam API key. Make sure HYPERBEAM_API_KEY is set in Netlify environment variables."
+      })
     };
   }
 
   try {
-    // Create VM on Hyperbeam
     const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
-        Accept: "application/json",
+        Accept: "application/json"
       },
       body: JSON.stringify({
         memory: 2048,
         cpu: 2,
-        timeout: { absolute: 43200, inactive: 1800, offline: 43200, warning: 60 },
-      }),
+        timeout: { absolute: 43200, inactive: 1800, offline: 43200, warning: 60 }
+      })
     });
 
     const text = await response.text();
@@ -57,12 +54,12 @@ export async function handler(event) {
       return {
         statusCode: 500,
         headers: CORS_HEADERS,
-        body: JSON.stringify({ error: "Empty response from Hyperbeam. Check API key and parameters." }),
+        body: JSON.stringify({ error: "Empty response from Hyperbeam. Check API key and parameters." })
       };
     }
 
     let data;
-    try { data = JSON.parse(text); } 
+    try { data = JSON.parse(text); }
     catch {
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: TRUNCATE(text) }) };
     }
@@ -78,14 +75,14 @@ export async function handler(event) {
     return {
       statusCode: 200,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ id: data.id, url: data.url }),
+      body: JSON.stringify({ id: data.id, url: data.url })
     };
 
   } catch (err) {
     return {
       statusCode: 500,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ error: "Network error creating room", details: err.message }),
+      body: JSON.stringify({ error: "Network error creating room", details: err.message })
     };
   }
-}
+};
