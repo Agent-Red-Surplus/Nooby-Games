@@ -15,15 +15,11 @@ export async function handler(event) {
   }
 
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-
   if (!API_KEY) {
     return {
       statusCode: 500,
       headers: CORS_HEADERS,
-      body: JSON.stringify({
-        error: "Missing Hyperbeam API key.",
-        suggestion: "Set HYPERBEAM_API_KEY in Netlify environment variables."
-      }),
+      body: JSON.stringify({ error: "Missing Hyperbeam API key. Make sure it’s set in Netlify environment variables (NOT in client-side code)." }),
     };
   }
 
@@ -31,7 +27,7 @@ export async function handler(event) {
     const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${API_KEY}`,
+        Authorization: `Bearer ${API_KEY}`,
         "Content-Type": "application/json",
         Accept: "application/json",
       },
@@ -45,16 +41,12 @@ export async function handler(event) {
     const text = await response.text();
 
     if (!text) {
-      return {
-        statusCode: 500,
-        headers: CORS_HEADERS,
-        body: JSON.stringify({ error: "Empty response from Hyperbeam", suggestion: "Check API key and parameters." }),
-      };
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Empty response from Hyperbeam. Check API key and body." }) };
     }
 
     let data;
     try { data = JSON.parse(text); } 
-    catch {
+    catch { 
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: TRUNCATE(text) }) };
     }
 
@@ -62,11 +54,11 @@ export async function handler(event) {
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: data?.error?.message || "Hyperbeam returned an error", raw: TRUNCATE(text) }) };
     }
 
-    if (!data.url || !data.id) {
-      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing URL or ID in Hyperbeam response", raw: TRUNCATE(text) }) };
+    if (!data.id || !data.url) {
+      return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Missing ID or URL from Hyperbeam response", raw: TRUNCATE(text) }) };
     }
 
-    return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ url: data.url, id: data.id }) };
+    return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ id: data.id, url: data.url }) };
 
   } catch (err) {
     return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: "Network error creating room", details: err.message }) };
