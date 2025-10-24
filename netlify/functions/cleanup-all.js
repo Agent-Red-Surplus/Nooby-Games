@@ -19,9 +19,15 @@ export async function handler() {
 
   try {
     // Fetch all VMs
-    const res = await fetch("https://engine.hyperbeam.com/api/v0/vms", {
-      headers: { Authorization: `Bearer ${API_KEY}` },
+    const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
+      headers: { 
+        Authorization: `Bearer ${API_KEY}`,
+        "Content-Type": "application/json"
+      },
     });
+
+    console.info("Fetch status:", res.status);
+    console.info("Fetch headers:", JSON.stringify([...res.headers]));
 
     const text = await res.text();
 
@@ -30,8 +36,20 @@ export async function handler() {
       return {
         statusCode: res.status,
         body: JSON.stringify({
+          error: "Failed to fetch VMs from Hyperbeam.",
+          details: text || "No response body",
+          status: res.status,
+        })
+      };
+    }
+
+    if (!text) {
+      console.error("Empty response body from Hyperbeam");
+      return {
+        statusCode: 500,
+        body: JSON.stringify({
           error: "Failed to fetch VMs from Hyperbeam",
-          details: text || "No response body"
+          details: "No response body returned",
         })
       };
     }
@@ -52,7 +70,10 @@ export async function handler() {
 
     const vms = data.vms || [];
     if (!vms.length) {
-      return { statusCode: 200, body: JSON.stringify({ cleaned: [], message: "No VMs to delete." }) };
+      return { 
+        statusCode: 200, 
+        body: JSON.stringify({ cleaned: [], message: "No VMs to delete." }) 
+      };
     }
 
     const now = Date.now();
@@ -67,7 +88,7 @@ export async function handler() {
 
     for (const vm of deleteVMs) {
       try {
-        const dres = await fetch(`https://engine.hyperbeam.com/api/v0/vm/${vm.id}`, {
+        const dres = await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${API_KEY}` },
         });
