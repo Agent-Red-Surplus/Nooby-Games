@@ -26,7 +26,8 @@
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
     "netlify-plugin-cloudinary": "^1.17.0",
-    "servor": "^4.0.2"
+    "servor": "^4.0.2",
+    "node-fetch": "^3.3.2"
   },
   "devDependencies": {
     "netlify-plugin-cecil-cache": "^0.3.4",
