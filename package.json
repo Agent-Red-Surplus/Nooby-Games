@@ -23,6 +23,7 @@
     "url": "https://github.com/nooby-games/Nooby/issues"
   },
   "homepage": "https://github.com/nooby-games/Nooby#readme",
+  "type": "module",
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
     "netlify-plugin-cloudinary": "^1.17.0",
