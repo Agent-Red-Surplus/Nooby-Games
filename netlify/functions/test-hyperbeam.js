@@ -6,7 +6,7 @@ export async function handler() {
     if (!apiKey) {
       return {
         statusCode: 500,
-        body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY in environment" })
+        body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY in environment" }),
       };
     }
 
@@ -18,16 +18,27 @@ export async function handler() {
         Accept: "application/json",
       },
       body: JSON.stringify({
-        memory: 512,
+        memory: 1024,
         cpu: 1,
-        timeout: { absolute: 3600, inactive: 600 },
+        timeout: {
+          absolute: 43200,
+          inactive: 1800,
+          offline: 43200,
+          warning: 60,
+        },
       }),
     });
 
     const text = await res.text();
+
     return {
       statusCode: res.status,
-      body: text || "(empty)",
+      body: JSON.stringify({
+        status: res.status,
+        ok: res.ok,
+        headers: Object.fromEntries(res.headers.entries()),
+        response: text,
+      }, null, 2),
     };
   } catch (err) {
     return {
