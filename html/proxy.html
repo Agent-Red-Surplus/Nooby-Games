@@ -3,151 +3,159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nooby Proxy Launcher</title>
-  <style>
-    body {
-      background: #0e0e10;
-      color: #fff;
-      font-family: system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-    }
-    h1 {
-      font-size: 1.8rem;
-      margin-bottom: 0.5rem;
-    }
-    button {
-      background: #1e90ff;
-      border: none;
-      color: white;
-      padding: 12px 25px;
-      border-radius: 10px;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: background 0.3s;
-      margin-top: 1rem;
-    }
-    button:hover {
-      background: #1c7ed6;
-    }
-    #status {
-      margin-top: 1.5rem;
-      text-align: center;
-      width: 80%;
-      max-width: 500px;
-      line-height: 1.4;
-      word-wrap: break-word;
-    }
-    .error {
-      color: #ff6b6b;
-    }
-    .success {
-      color: #51cf66;
-    }
-  </style>
+  <title>Proxies | Nooby Games</title>
+  <link href="../styles.css" rel="stylesheet" />
+  <link rel="icon" href="../images/favicon/favicon.ico" />
 </head>
 <body>
-  <h1>Nooby Proxy Launcher</h1>
-  <p>Press “Launch Proxy” to start your session.</p>
-  <button id="launchBtn">Launch Proxy</button>
-  <div id="status"></div>
+  <div class="box">
+    <h1 class="title">
+      Pr<span id="admin-e" style="cursor:pointer;">o</span>xies
+    </h1>
+  </div>
+
+  <div id="nav-container"></div>
+
+  <div class="box">
+    <h2>NOTE: this is experimental and may not work properly.</h2>
+  </div>
+
+  <!-- Proxy Launcher -->
+  <div class="box" style="text-align:center;">
+    <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
+
+    <div id="loading" style="display:none; font-weight:bold; margin-top:10px;"></div>
+
+    <div style="position:relative; width:100%; height:80vh; margin-top:15px;">
+      <iframe
+        id="placeholder-frame"
+        style="width:100%; height:100%; border-radius:20px; border:3px dashed gray; background:#f0f0f0;"
+        srcdoc="<p style='text-align:center; margin-top:50%; font-size:1.5em;'>Loading room...</p>"
+      ></iframe>
+
+      <iframe 
+        id="hb-frame"
+        allow="camera; microphone; clipboard-read; clipboard-write; autoplay"
+        style="display:none; width:100%; height:100%; border-radius:20px; border:3px solid black; position:absolute; top:0; left:0;"
+      ></iframe>
+    </div>
+
+    <button id="fullscreenBtn" class="buttons" style="display:none; margin-top:10px;">⛶ Fullscreen</button>
+  </div>
 
   <script>
-    const statusBox = document.getElementById("status");
     const launchBtn = document.getElementById("launchBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const loading = document.getElementById("loading");
+    const iframe = document.getElementById("hb-frame");
+    const placeholder = document.getElementById("placeholder-frame");
+    let vmId = null;
 
-    const showMessage = (msg, type = "") => {
-      statusBox.innerHTML = `<p class="${type}">${msg}</p>`;
-    };
-
-    const explainError = (res, text, headers) => {
-      const cacheStatus = headers.get("cache-status");
-      const age = headers.get("age");
-      const contentType = headers.get("content-type");
-      const date = headers.get("date");
-
-      if (res.status === 500) {
-        return `Internal Server Error (500): This likely means your API key is invalid, expired, or the Hyperbeam API is down.`;
-      }
-      if (res.status === 404) {
-        return `Error 404: Could not find the function endpoint. Check that the Netlify function is deployed at /functions/create-room.`;
-      }
-      if (res.status === 403) {
-        return `Error 403: Unauthorized — your Hyperbeam API key may be missing or incorrect.`;
-      }
-
-      if (cacheStatus && cacheStatus.includes("Durable")) {
-        return `Cache Warning: Netlify Durable cache may have served stale or blocked content. Try again — cache invalidation is automatic.`;
-      }
-      if (age === "0" || headers.get("cache-control")?.includes("no-cache")) {
-        return `Network Note: Response was uncached or recently invalidated (age: ${age}). This is normal for fresh fetches.`;
-      }
-
-      if (!text) {
-        return `No response body returned — possibly a CORS or network error.`;
-      }
-
-      return `Unexpected response: ${res.status} (${res.statusText})<br>Headers: ${JSON.stringify(Object.fromEntries(headers.entries()), null, 2)}`;
-    };
-
-    async function launchProxy(retry = false) {
-      showMessage("Starting your proxy session...", "info");
-      launchBtn.disabled = true;
+    async function createRoom() {
+      launchBtn.style.display = "none";
+      fullscreenBtn.style.display = "none";
+      loading.style.display = "block";
+      loading.style.color = "black";
+      loading.innerHTML = "Creating room... please wait.";
 
       try {
-        const res = await fetch("/.netlify/functions/create-room", {
-          method: "GET",
-          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" }
-        });
+        const res = await fetch("/functions/create-room");
+        const data = await res.json();
 
-        const text = await res.text();
-        const headers = res.headers;
-
-        if (!res.ok) {
-          const explanation = explainError(res, text, headers);
-          showMessage(explanation, "error");
-          launchBtn.textContent = "Retry Launch";
-          launchBtn.disabled = false;
+        if (!res.ok || !data.url) {
+          loading.style.color = "red";
+          loading.innerHTML = `<b>Error:</b> ${data.error || "Unknown error"}<br><i>${data.suggestion || ""}</i>`;
+          launchBtn.style.display = "inline-block";
           return;
         }
 
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
-          showMessage("Failed to parse response from server. Raw output:<br><code>" + text + "</code>", "error");
-          launchBtn.disabled = false;
-          return;
-        }
+        vmId = data.id;
+        iframe.src = data.url;
 
-        if (!data?.url) {
-          showMessage("No launch URL returned by backend. Check your server logs.", "error");
-          launchBtn.disabled = false;
-          return;
-        }
+        iframe.onload = () => {
+          iframe.style.opacity = 0;
+          iframe.style.display = "block";
+          let opacity = 0;
+          const fadeIn = setInterval(() => {
+            opacity += 0.05;
+            iframe.style.opacity = opacity;
+            if (opacity >= 1) clearInterval(fadeIn);
+          }, 20);
 
-        showMessage("Session created successfully! Redirecting...", "success");
-        setTimeout(() => (window.location.href = data.url), 1000);
-
+          loading.style.display = "none";
+          placeholder.style.display = "none";
+          fullscreenBtn.style.display = "inline-block";
+        };
       } catch (err) {
-        if (!retry) {
-          showMessage("Network error: " + err.message + "<br>Retrying once...", "error");
-          setTimeout(() => launchProxy(true), 1500);
-        } else {
-          showMessage("Repeated failure: " + err.message, "error");
-          launchBtn.textContent = "Retry Launch";
-          launchBtn.disabled = false;
-        }
+        loading.style.color = "red";
+        loading.innerHTML = `<b>Error:</b> ${err.message}<br><i>Check your connection or try again later.</i>`;
+        launchBtn.style.display = "inline-block";
       }
     }
 
-    launchBtn.addEventListener("click", () => {
-      launchProxy();
+    launchBtn.addEventListener("click", createRoom);
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (iframe.requestFullscreen) iframe.requestFullscreen();
+      else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
+      else if (iframe.msRequestFullscreen) iframe.msRequestFullscreen();
+    });
+
+    window.addEventListener("beforeunload", async () => {
+      if (!vmId) return;
+      try {
+        const res = await fetch("/functions/delete-room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: vmId }),
+        });
+        const data = await res.json();
+        if (!res.ok) console.warn("Failed to delete VM:", data.error);
+      } catch (e) {
+        console.warn("Failed to delete VM:", e);
+      }
     });
   </script>
+
+  <!-- Admin cleanup button -->
+  <script>
+    const adminE = document.getElementById("admin-e");
+
+    adminE.addEventListener("click", async () => {
+      if (!confirm("Are you sure? This will delete all idle VMs!")) return;
+
+      try {
+        const res = await fetch("/functions/cleanup-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({})
+        });
+
+        const data = await res.json();
+
+        let msg = "";
+        if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
+        if (data.failed?.length) {
+          msg += "Failed deletions:\n";
+          data.failed.forEach(f => {
+            msg += `VM ${f.id}: ${f.reason || "Unknown reason"}\n`;
+          });
+        }
+        if (data.error) msg += `Error: ${data.error}\n<i>${data.suggestion || ""}</i>`;
+        if (!msg) msg = data.message || "No VMs to delete.";
+
+        alert(msg);
+      } catch (err) {
+        alert("Cleanup failed: " + err.message);
+      }
+    });
+  </script>
+
+  <script src="../javascript/navLoader.js"></script>
+  <script src="../javascript/footer.js"></script>
+  <script src="../javascript/404.js"></script>
+  <script src="../javascript/script.js"></script>
+  <script src="../javascript/announcement.js"></script>
+  <script src="../awsome-webdev/scripts/proxy.js"></script>
 </body>
 </html>
