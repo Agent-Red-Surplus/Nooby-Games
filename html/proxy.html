@@ -59,12 +59,41 @@
       loading.innerHTML = "Creating room... please wait.";
 
       try {
-        const res = await fetch("/functions/create-room");
-        const data = await res.json();
+        // FIX: use /.netlify/functions/ path so Netlify routes correctly
+        const res = await fetch("/.netlify/functions/create-room", {
+          headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+        });
+
+        const headers = Object.fromEntries(res.headers.entries());
+        const text = await res.text();
+
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = { error: "Invalid JSON response", raw: text };
+        }
 
         if (!res.ok || !data.url) {
+          let errorMsg = `<b>Error:</b> ${data.error || res.statusText || "Unknown error"}<br>`;
+
+          // Detailed diagnostics
+          if (res.status === 404) {
+            errorMsg += `<i>404 Not Found — make sure your function exists and path starts with /.netlify/functions/</i>`;
+          } else if (res.status === 500) {
+            errorMsg += `<i>500 Internal Server Error — check Hyperbeam API key or server function logs.</i>`;
+          } else if (res.status === 403) {
+            errorMsg += `<i>403 Forbidden — invalid or missing API key.</i>`;
+          } else if (headers["cache-status"]?.includes("Durable")) {
+            errorMsg += `<i>Netlify Durable cache may have interfered. Retrying might help.</i>`;
+          } else if (headers["age"] === "0" || headers["cache-control"]?.includes("no-cache")) {
+            errorMsg += `<i>Cache bypassed (age: ${headers["age"] || "unknown"}). Response is fresh.</i>`;
+          } else if (!text) {
+            errorMsg += `<i>No response body — possibly CORS or timeout.</i>`;
+          }
+
           loading.style.color = "red";
-          loading.innerHTML = `<b>Error:</b> ${data.error || "Unknown error"}<br><i>${data.suggestion || ""}</i>`;
+          loading.innerHTML = errorMsg;
           launchBtn.style.display = "inline-block";
           return;
         }
@@ -104,13 +133,11 @@
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
-        const res = await fetch("/functions/delete-room", {
+        await fetch("/.netlify/functions/delete-room", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: vmId }),
         });
-        const data = await res.json();
-        if (!res.ok) console.warn("Failed to delete VM:", data.error);
       } catch (e) {
         console.warn("Failed to delete VM:", e);
       }
@@ -125,7 +152,7 @@
       if (!confirm("Are you sure? This will delete all idle VMs!")) return;
 
       try {
-        const res = await fetch("/functions/cleanup-all", {
+        const res = await fetch("/.netlify/functions/cleanup-all", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({})
