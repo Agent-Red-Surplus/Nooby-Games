@@ -2,7 +2,6 @@
   publish = "."
   functions = "netlify/functions"
 
-cannot start with /.netlify in `from`
 [[redirects]]
   from = "/functions/*"
   to = "/.netlify/functions/:splat"
