@@ -1,4 +1,6 @@
 // netlify/functions/create-room.js
+import fetch from "node-fetch";
+
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
   if (!API_KEY) {
@@ -32,19 +34,37 @@ export async function handler() {
 
     const text = await response.text();
     let data;
-    try { data = JSON.parse(text); } catch {
-      return { statusCode: 500, body: JSON.stringify({ error: "Invalid JSON from Hyperbeam", raw: text }) };
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({
+          error: "Invalid JSON from Hyperbeam",
+          raw: text
+        }),
+      };
     }
 
     if (!response.ok) {
       return {
         statusCode: response.status,
-        body: JSON.stringify({ error: data?.error?.message || data?.error || "Hyperbeam authorization failed.", suggestion: "Check your HYPERBEAM_API_KEY." })
+        body: JSON.stringify({
+          error: data?.error?.message || data?.error || "Hyperbeam API failed",
+          raw: text,
+          suggestion: "Check your HYPERBEAM_API_KEY in Netlify settings."
+        }),
       };
     }
 
-    return { statusCode: 200, body: JSON.stringify({ url: data.url, id: data.id }) };
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ url: data.url, id: data.id, raw: data })
+    };
   } catch (err) {
-    return { statusCode: 500, body: JSON.stringify({ error: err.message, suggestion: "Check connection or API key." }) };
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: err.message, suggestion: "Check network or API key" })
+    };
   }
 }
