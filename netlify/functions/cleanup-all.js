@@ -1,4 +1,3 @@
-// netlify/functions/cleanup-all.js
 import fetch from "node-fetch";
 
 const TRUNCATE = (s, n = 2000) =>
@@ -6,122 +5,55 @@ const TRUNCATE = (s, n = 2000) =>
 
 export async function handler() {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-
-  if (!API_KEY) {
+  if (!API_KEY)
     return {
-      statusCode: 200,
-      body: JSON.stringify({
-        cleaned: [],
-        failed: [],
-        totalVMs: 0,
-        message: "Hyperbeam API key missing. Set HYPERBEAM_API_KEY in Netlify environment."
-      })
+      statusCode: 500,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+      body: JSON.stringify({ message: "Missing HYPERBEAM_API_KEY in environment." })
     };
-  }
 
   let vms = [];
-  let rawText = "";
-
   try {
-    const listRes = await fetch("https://engine.hyperbeam.com/v0/vms", {
-      method: "GET",
-      headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" },
+    const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
+      headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" }
     });
 
-    rawText = await listRes.text();
+    const text = await res.text();
+    if (!text) throw new Error("Empty response from Hyperbeam when listing VMs.");
+    const data = JSON.parse(text);
+    vms = Array.isArray(data.vms) ? data.vms : Object.values(data.vms || {});
 
-    if (!rawText) {
-      return {
-        statusCode: 200,
-        body: JSON.stringify({
-          cleaned: [],
-          failed: [],
-          totalVMs: 0,
-          message: "Hyperbeam returned empty response when listing VMs."
-        })
-      };
+    const now = Date.now();
+    const expired = vms.filter(vm => {
+      const created = new Date(vm.createdAt || 0).getTime();
+      const last = new Date(vm.lastActiveAt || created).getTime();
+      return now - last > 1800000 || now - created > 43200000;
+    });
+
+    const cleaned = [], failed = [];
+    for (const vm of expired) {
+      try {
+        const del = await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${API_KEY}` }
+        });
+        if (del.ok) cleaned.push(vm.id);
+        else failed.push({ id: vm.id, reason: await del.text() });
+      } catch (err) {
+        failed.push({ id: vm.id, reason: err.message });
+      }
     }
 
-    try {
-      const data = JSON.parse(rawText);
-      vms = Array.isArray(data.vms) ? data.vms : data.vms ? Object.values(data.vms) : [];
-    } catch {
-      return {
-        statusCode: 200,
-        body: JSON.stringify({
-          cleaned: [],
-          failed: [],
-          totalVMs: 0,
-          message: "Failed to parse Hyperbeam response as JSON.",
-          rawResponse: TRUNCATE(rawText)
-        })
-      };
-    }
-
-    if (!listRes.ok) {
-      return {
-        statusCode: 200,
-        body: JSON.stringify({
-          cleaned: [],
-          failed: [],
-          totalVMs: vms.length,
-          message: `Failed to fetch VMs. HTTP status: ${listRes.status}`
-        })
-      };
-    }
-
-  } catch (err) {
     return {
       statusCode: 200,
-      body: JSON.stringify({
-        cleaned: [],
-        failed: [],
-        totalVMs: 0,
-        message: "Network error when fetching VMs: " + err.message
-      })
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+      body: JSON.stringify({ totalVMs: vms.length, cleaned, failed })
+    };
+  } catch (err) {
+    return {
+      statusCode: 500,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+      body: JSON.stringify({ error: err.message })
     };
   }
-
-  const now = Date.now();
-  const deleteVMs = vms.filter(vm => {
-    const created = vm.createdAt ? new Date(vm.createdAt).getTime() : 0;
-    const lastActive = vm.lastActiveAt ? new Date(vm.lastActiveAt).getTime() : created;
-    return now - created > 43200000 || now - lastActive > 1800000;
-  });
-
-  const cleaned = [];
-  const failed = [];
-
-  for (const vm of deleteVMs) {
-    const id = vm.id;
-    if (!id) {
-      failed.push({ id: null, reason: "Missing id field" });
-      continue;
-    }
-
-    try {
-      const delRes = await fetch(`https://engine.hyperbeam.com/v0/vm/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" }
-      });
-
-      const dtext = await delRes.text();
-      if (!delRes.ok) failed.push({ id, reason: TRUNCATE(dtext) || `HTTP ${delRes.status}` });
-      else cleaned.push(id);
-
-    } catch (err) {
-      failed.push({ id, reason: err.message });
-    }
-  }
-
-  return {
-    statusCode: 200,
-    body: JSON.stringify({
-      totalVMs: vms.length,
-      deleteAttempted: deleteVMs.length,
-      cleaned,
-      failed,
-      message: cleaned.length ? `Deleted ${cleaned.length} VM(s).` : "No VMs deleted."
-    })
-  };
 }

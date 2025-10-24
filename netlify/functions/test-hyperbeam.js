@@ -2,48 +2,31 @@ import fetch from "node-fetch";
 
 export async function handler() {
   try {
-    const apiKey = process.env.HYPERBEAM_API_KEY;
-    if (!apiKey) {
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: "Missing HYPERBEAM_API_KEY in environment" }),
-      };
-    }
+    const key = process.env.HYPERBEAM_API_KEY;
+    if (!key) return { statusCode: 500, body: JSON.stringify({ error: "Missing API key." }) };
 
     const res = await fetch("https://engine.hyperbeam.com/v0/vm", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
-        Accept: "application/json",
+        Accept: "application/json"
       },
-      body: JSON.stringify({
-        memory: 1024,
-        cpu: 1,
-        timeout: {
-          absolute: 43200,
-          inactive: 1800,
-          offline: 43200,
-          warning: 60,
-        },
-      }),
+      body: JSON.stringify({ memory: 1024, cpu: 1 })
     });
 
     const text = await res.text();
-
     return {
       statusCode: res.status,
+      headers: { "Cache-Control": "no-cache" },
       body: JSON.stringify({
-        status: res.status,
         ok: res.ok,
+        status: res.status,
         headers: Object.fromEntries(res.headers.entries()),
-        response: text,
-      }, null, 2),
+        body: text
+      }, null, 2)
     };
   } catch (err) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: err.message }),
-    };
+    return { statusCode: 500, headers: { "Cache-Control": "no-cache" }, body: JSON.stringify({ error: err.message }) };
   }
 }

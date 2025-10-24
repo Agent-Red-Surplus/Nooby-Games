@@ -1,9 +1,10 @@
 [build]
-  publish = "."
   functions = "netlify/functions"
+  publish = "."
 
-[[redirects]]
-  from = "/functions/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
-  force = true
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Pragma = "no-cache"
+    Expires = "0"
