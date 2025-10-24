@@ -2,7 +2,6 @@
   "name": "nooby",
   "version": "0.6.6",
   "description": "The noob themed game website!",
-  "type": "module",
   "main": "script.js",
   "scripts": {
     "start": "servor --reload"
@@ -28,7 +27,7 @@
     "@vercel/analytics": "^1.4.1",
     "netlify-plugin-cloudinary": "^1.17.0",
     "servor": "^4.0.2",
-    "node-fetch": "^3.3.2"
+    "node-fetch": "^2.6.9"
   },
   "devDependencies": {
     "netlify-plugin-cecil-cache": "^0.3.4",
