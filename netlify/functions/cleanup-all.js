@@ -45,7 +45,6 @@ export async function handler(event) {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        // no body for GET
       });
     } catch (err) {
       fetchError = err;
@@ -81,7 +80,6 @@ export async function handler(event) {
     console.debug("Fetch raw body (truncated):", truncated || "<empty>");
 
     if (!res.ok) {
-      // include status and body to help debugging (403/401/404/500 etc)
       console.error("Failed to fetch VMs from Hyperbeam:", `status=${res.status}`);
       return {
         statusCode: res.status === 404 ? 502 : res.status,
@@ -133,7 +131,6 @@ export async function handler(event) {
     const deleteVMs = vms.filter(vm => {
       const created = vm.createdAt ? new Date(vm.createdAt).getTime() : 0;
       const lastActive = vm.lastActiveAt ? new Date(vm.lastActiveAt).getTime() : created;
-      // If created missing, keep conservative (do not delete)
       if (!created) return false;
       return now - created > 43200000 || now - lastActive > 1800000;
     });
@@ -188,7 +185,6 @@ export async function handler(event) {
       console.debug(`Delete VM ${id} raw response (truncated):`, dtrunc || "<empty>");
 
       if (!dres.ok) {
-        // include the response body (truncated) where available
         console.error(`Failed to delete VM ${id}: status=${dres.status}`);
         failed.push({ id, reason: dtrunc || `HTTP ${dres.status}` });
       } else {
