@@ -2,6 +2,7 @@
   "name": "nooby",
   "version": "0.6.6",
   "description": "The noob themed game website!",
+  "type": "module",
   "main": "script.js",
   "scripts": {
     "start": "servor --reload"
