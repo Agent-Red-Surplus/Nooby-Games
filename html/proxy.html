@@ -117,34 +117,39 @@
     });
   </script>
 
-<script>
-  const adminE = document.getElementById("admin-e");
-  
-  adminE.addEventListener("click", async () => {
-    if (!confirm("Are you sure? This will delete all idle VMs!")) return;
-  
-    try {
-      const res = await fetch("/functions/cleanup-all", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}) // no password needed
-      });
-  
-      const data = await res.json();
-  
-      let msg = "";
-      if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
-      if (data.failed?.length) msg += `Failed: ${data.failed.join(", ")}\n`;
-      if (data.error) msg += `Error: ${data.error}\n<i>${data.suggestion || ""}</i>`;
-      if (!msg) msg = data.message || "No VMs to delete.";
-  
-      alert(msg);
-    } catch (err) {
-      alert("Cleanup failed: " + err.message);
-    }
-  });
+  <!-- Admin cleanup button -->
+  <script>
+    const adminE = document.getElementById("admin-e");
+
+    adminE.addEventListener("click", async () => {
+      if (!confirm("Are you sure? This will delete all idle VMs!")) return;
+
+      try {
+        const res = await fetch("/functions/cleanup-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({})
+        });
+
+        const data = await res.json();
+
+        let msg = "";
+        if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
+        if (data.failed?.length) {
+          msg += "Failed deletions:\n";
+          data.failed.forEach(f => {
+            msg += `VM ${f.id}: ${f.reason || "Unknown reason"}\n`;
+          });
+        }
+        if (data.error) msg += `Error: ${data.error}\n<i>${data.suggestion || ""}</i>`;
+        if (!msg) msg = data.message || "No VMs to delete.";
+
+        alert(msg);
+      } catch (err) {
+        alert("Cleanup failed: " + err.message);
+      }
+    });
   </script>
-  
 
   <script src="../javascript/navLoader.js"></script>
   <script src="../javascript/footer.js"></script>

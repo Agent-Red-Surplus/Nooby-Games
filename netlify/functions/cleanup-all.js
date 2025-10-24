@@ -1,19 +1,11 @@
 // netlify/functions/cleanup-all.js
 import fetch from "node-fetch";
 
-export async function handler() {
+export async function handler(event) {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-  const ADMIN_SECRET = process.env.ADMIN_SECRET; // fixed password from env
+  const ADMIN_SECRET = process.env.ADMIN_SECRET; // server-side only
 
-  if (!ADMIN_SECRET) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({
-        error: "Server misconfiguration: ADMIN_SECRET not set in environment.",
-        suggestion: "Add ADMIN_SECRET in Netlify site settings and redeploy."
-      })
-    };
-  }
+  console.log("ADMIN_SECRET from environment:", ADMIN_SECRET);
 
   if (!API_KEY) {
     return {
@@ -26,18 +18,18 @@ export async function handler() {
   }
 
   try {
-    // fetch all VMs
     const res = await fetch("https://engine.hyperbeam.com/v0/vms", {
       headers: { Authorization: `Bearer ${API_KEY}` },
     });
 
     if (!res.ok) {
       const text = await res.text();
+      console.error("Failed to fetch VMs from Hyperbeam:", text);
       return {
         statusCode: res.status,
         body: JSON.stringify({
-          error: "Failed to fetch VMs from Hyperbeam.",
-          details: text || "No details provided"
+          error: "Failed to fetch VMs from Hyperbeam",
+          details: text
         })
       };
     }
@@ -56,36 +48,44 @@ export async function handler() {
     const deleteVMs = vms.filter(vm => {
       const created = new Date(vm.createdAt).getTime();
       const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
-      return now - created > 43200000 || now - lastUsed > 1800000; // 12h or idle >30min
+      // delete if older than 12 hours or idle > 30 minutes
+      return now - created > 43200000 || now - lastUsed > 1800000;
     });
 
+    const cleaned = [];
     const failed = [];
+
     for (const vm of deleteVMs) {
       try {
         const dres = await fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${API_KEY}` },
         });
-        if (!dres.ok) failed.push(vm.id);
+
+        if (!dres.ok) {
+          const errText = await dres.text();
+          console.error(`Failed to delete VM ${vm.id}:`, errText);
+          failed.push({ id: vm.id, reason: errText });
+        } else {
+          cleaned.push(vm.id);
+        }
       } catch (e) {
-        failed.push(vm.id);
+        console.error(`Exception deleting VM ${vm.id}:`, e.message);
+        failed.push({ id: vm.id, reason: e.message });
       }
     }
 
     return {
       statusCode: 200,
-      body: JSON.stringify({
-        cleaned: deleteVMs.map(vm => vm.id).filter(id => !failed.includes(id)),
-        failed,
-        message: failed.length ? "Some VMs failed to delete." : "Cleanup successful."
-      })
+      body: JSON.stringify({ cleaned, failed })
     };
 
   } catch (err) {
+    console.error("Server error during cleanup:", err.message);
     return {
       statusCode: 500,
       body: JSON.stringify({
-        error: "Server error during cleanup.",
+        error: "Server error during cleanup",
         details: err.message
       })
     };
