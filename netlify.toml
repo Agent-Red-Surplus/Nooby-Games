@@ -2,20 +2,13 @@
   publish = "."
   functions = "netlify/functions"
 
-# ✅ Make sure all function routes are accessible
+# Fixes your redirect syntax
 [[redirects]]
-  from = "/.netlify/functions/*"
+  from = "/functions/*"
   to = "/.netlify/functions/:splat"
   status = 200
 
-# ✅ Optional: redirect all non-function requests to your homepage (if desired)
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-  force = true
-
-# ✅ Scheduled cleanup function (runs every hour)
+# Optional scheduled cleanup
 [[scheduled]]
-  cron = "0 * * * *"
+  cron = "0 * * * *" # every hour
   command = "netlify/functions/cleanup-scheduled.js"
