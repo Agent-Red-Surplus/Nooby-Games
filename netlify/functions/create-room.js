@@ -1,55 +1,71 @@
-import fetch from "node-fetch";
+export async function handler() {
+  const API_KEY = process.env.HYPERBEAM_API_KEY;
 
-export async function handler(event) {
-  const ADMIN_SECRET = process.env.ADMIN_SECRET;
-  const provided = event.headers["x-admin-secret"];
-
-  if (!provided || provided !== ADMIN_SECRET) {
+  if (!API_KEY) {
     return {
-      statusCode: 403,
+      statusCode: 500,
       body: JSON.stringify({
-        error: "Unauthorized — incorrect password.",
-        suggestion: "If you are the admin, verify your ADMIN_SECRET in Netlify environment variables.",
+        error: "Missing Hyperbeam API key.",
+        suggestion: "Set HYPERBEAM_API_KEY in Netlify environment variables."
       }),
     };
   }
 
-  const API_KEY = process.env.HYPERBEAM_API_KEY;
-  if (!API_KEY) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Missing Hyperbeam API key" }),
-    };
-  }
-
   try {
-    const list = await fetch("https://engine.hyperbeam.com/v0/vm", {
-      headers: { Authorization: `Bearer ${API_KEY}` },
+    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        memory: 2048,
+        cpu: 2,
+        timeout: {
+          absolute: 43200, // 12h
+          inactive: 1800,  // 30min
+          offline: 43200,
+          warning: 60
+        }
+      }),
     });
 
-    if (!list.ok) {
-      const text = await list.text();
-      return { statusCode: list.status, body: text };
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return {
+        statusCode: 500,
+        body: JSON.stringify({
+          error: "Invalid JSON from Hyperbeam",
+          raw: text
+        }),
+      };
     }
 
-    const { vms } = await list.json();
-    const deletions = await Promise.all(
-      vms.map(vm =>
-        fetch(`https://engine.hyperbeam.com/v0/vm/${vm.id}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${API_KEY}` },
-        })
-      )
-    );
+    if (!response.ok) {
+      // Pass through Hyperbeam’s actual error message
+      return {
+        statusCode: response.status,
+        body: JSON.stringify({
+          error: data?.error?.message || data?.error || "Hyperbeam authorization failed.",
+          suggestion: "Check your HYPERBEAM_API_KEY in Netlify settings."
+        }),
+      };
+    }
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ message: `Cleaned up ${deletions.length} proxies.` }),
+      body: JSON.stringify({ url: data.url, id: data.id }),
     };
   } catch (err) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: err.message }),
+      body: JSON.stringify({
+        error: err.message,
+        suggestion: "Check your internet connection or API key.",
+      }),
     };
   }
 }
