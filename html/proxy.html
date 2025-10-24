@@ -13,7 +13,7 @@
       Pr<span id="admin-e" style="cursor:pointer;">o</span>xies
     </h1>
   </div>
-
+  
   <div id="nav-container"></div>
 
   <div class="box">
@@ -23,7 +23,6 @@
   <!-- Proxy Launcher -->
   <div class="box" style="text-align:center;">
     <button id="launchBtn" class="buttons">🚀 Launch Proxy</button>
-    
     <div id="loading" style="display:none; font-weight:bold; margin-top:10px;"></div>
 
     <div style="position:relative; width:100%; height:80vh; margin-top:15px;">
@@ -59,7 +58,6 @@
       loading.innerHTML = "Creating room... please wait.";
 
       try {
-        // ✅ updated to /functions/ path
         const res = await fetch("/functions/create-room");
         const data = await res.json();
 
@@ -106,7 +104,6 @@
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
-        // ✅ updated to /functions/ path
         const res = await fetch("/functions/delete-room", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -125,30 +122,23 @@
 
     adminE.addEventListener("click", async () => {
       const pwd = prompt("Enter admin password:");
-      if (!pwd) return;
+      if (pwd !== "renzocole12132009!") {
+        alert("Incorrect password.");
+        return;
+      }
 
       if (!confirm("Are you sure? This will delete all idle VMs!")) return;
 
       try {
-        // ✅ updated to /functions/ path
         const res = await fetch("/functions/cleanup-all", {
-          method: "GET",
-          headers: {
-            "x-admin-secret": pwd
-          }
+          headers: { "x-admin-secret": "renzocole12132009!" }
         });
-
         const data = await res.json();
-
-        if (!res.ok) {
-          alert(`Error: ${data.error || "Unknown error"}\n${data.suggestion || ""}`);
-          return;
-        }
 
         let msg = "";
         if (data.cleaned?.length) msg += `Deleted: ${data.cleaned.join(", ")}\n`;
         if (data.failed?.length) msg += `Failed: ${data.failed.join(", ")}\n`;
-        if (data.message) msg += data.message + "\n";
+        if (data.error) msg += `Error: ${data.error}\n<i>${data.suggestion || ""}</i>`;
         if (!msg) msg = "No VMs to delete.";
 
         alert(msg);
