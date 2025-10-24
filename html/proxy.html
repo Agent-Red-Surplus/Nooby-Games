@@ -104,11 +104,13 @@
     window.addEventListener("beforeunload", async () => {
       if (!vmId) return;
       try {
-        await fetch("/functions/delete-room", {
+        const res = await fetch("/functions/delete-room", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: vmId }),
         });
+        const data = await res.json();
+        if (!res.ok) console.warn("Failed to delete VM:", data.error);
       } catch (e) {
         console.warn("Failed to delete VM:", e);
       }
@@ -116,13 +118,25 @@
   </script>
 
   <script>
+    // Admin cleanup
     const adminE = document.getElementById("admin-e");
 
     adminE.addEventListener("click", async () => {
+      const pwd = prompt("Enter admin password:");
+      if (!pwd) return;
+
       if (!confirm("Are you sure? This will delete all idle VMs!")) return;
 
       try {
-        const res = await fetch("/functions/cleanup-all"); // auto uses ADMIN_SECRET env
+        const res = await fetch("/functions/cleanup-all", {
+          method: "POST",
+          headers: {
+            "x-admin-secret": pwd,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({})
+        });
+
         const data = await res.json();
 
         let msg = "";
@@ -138,7 +152,6 @@
     });
   </script>
 
-  <!-- External scripts -->
   <script src="../javascript/navLoader.js"></script>
   <script src="../javascript/footer.js"></script>
   <script src="../javascript/404.js"></script>

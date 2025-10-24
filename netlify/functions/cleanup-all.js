@@ -3,11 +3,7 @@ import fetch from "node-fetch";
 
 export async function handler(event) {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-  const ADMIN_SECRET = process.env.ADMIN_SECRET; // must be provided via Netlify env
-
-  // Debug logs
-  console.log("ADMIN_SECRET from environment:", ADMIN_SECRET);
-  console.log("Incoming headers:", event.headers);
+  const ADMIN_SECRET = process.env.ADMIN_SECRET;
 
   if (!ADMIN_SECRET) {
     return {
@@ -24,7 +20,6 @@ export async function handler(event) {
     Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v])
   );
   const provided = headers["x-admin-secret"];
-  console.log("Provided x-admin-secret:", provided);
 
   if (!provided || provided !== ADMIN_SECRET) {
     return {
@@ -76,8 +71,7 @@ export async function handler(event) {
     const deleteVMs = vms.filter(vm => {
       const created = new Date(vm.createdAt).getTime();
       const lastUsed = new Date(vm.lastActiveAt || vm.createdAt).getTime();
-      // delete if older than 12 hours or idle > 30 minutes
-      return now - created > 43200000 || now - lastUsed > 1800000;
+      return now - created > 43200000 || now - lastUsed > 1800000; // 12h or idle >30min
     });
 
     const failed = [];
