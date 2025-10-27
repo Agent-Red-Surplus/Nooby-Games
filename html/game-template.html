@@ -14,10 +14,9 @@
     <script type="text/javascript" src="../javascript/emulatorjs/data/loader.js"></script>
 
     <style>
-        /* --- Styles from your HTML --- */
+        /* --- Styles from your HTML (Keep non-conflicting ones) --- */
         .game-container {
             position: relative;
-          
         }
         #loadingScreen {
             position: absolute;
@@ -25,10 +24,10 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: url('./images/loading-screen.png') no-repeat center center;
+            background: url('./images/loading-screen.png') no-repeat center center; /* Assuming this image exists */
             background-size: cover;
             z-index: 1000;
-            border-radius: 10px;
+            border-radius: 10px; /* Match frame border-radius */
             display: none;
         }
         .popup-overlay {
@@ -164,7 +163,7 @@
         .comment-form-container label {
             font-size: 1em;
             font-weight: bold;
-            color: rgb(86, 72, 72);
+            color: rgb(86, 72, 72); /* Label color seems off, should maybe be white? */
         }
         .comment-form-container input,
         .comment-form-container textarea {
@@ -185,14 +184,15 @@
         .comment-form-container button {
             border-radius: 50px;       
             border: none;      
-            background-color: #176baa;       
-            color: white;       
+            background-color: rgb(244,204,67); /* Changed to gold to match other elements */      
+            color: rgb(86, 72, 72); /* Changed text color for contrast */    
             font-size: 24px;      
             font-weight: bold;       
             transition: transform 0.5s;     
             padding: 10px 20px;
             display: inline-block;
             position: relative;
+            cursor: pointer; /* Added cursor pointer */
         }
         .comment-form-container button:hover {
             background-color: white;       
@@ -200,47 +200,41 @@
             border: black 5px solid;
             color:rgb(86, 72, 72);
             box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-            cursor: pointer;
         }
 
-        /* --- NEW STYLES --- */
-
-        /* This container will hold the iframe, Ruffle, or EmulatorJS */
+        /* --- Game Player Container Styles --- */
+        /* REMOVED sizing/positioning rules - Rely on .frame class from styles.css */
         #game-player-container {
-            width: 100%;
-            /* 16:9 aspect ratio padding-bottom */
-            padding-bottom: 56.25%; 
-            position: relative;
-            background: #000;
-            border-radius: 10px;
-            overflow: hidden; /* Ensures children are contained */
+            /* Add any specific styles here if needed, like a background */
+             background: #000; /* Black background for emulators */
         }
-        
-        /* This makes the child element fill the container */
+
+        /* This rule positions the actual game content (iframe/embed/div) INSIDE the container */
+        /* It needs to stay to ensure the content fills the frame correctly */
         #game-player-container > * {
-            position: absolute;
+            position: absolute; /* Needed if .frame doesn't use flex/grid for centering */
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            border: 0; /* Remove border from iframe/embed */
-            border-radius: 10px;
+            border: 0;
+            border-radius: 10px; /* Match parent container's radius from .frame */
         }
 
-        /* Save Manager Styles */
+        /* --- Save Manager Styles --- */
         #save-manager {
             display: flex;
             gap: 10px;
             justify-content: center;
             margin-top: 15px;
         }
-
         #save-manager-info {
             text-align: center;
             margin-top: 10px;
             padding: 10px;
             background: rgba(0,0,0,0.1);
             border-radius: 5px;
+            font-size: 0.8em; /* Make info text slightly smaller */
         }
     </style>
 </head>
@@ -248,28 +242,19 @@
     <div class='box'>
         <h1 class='title' id="gameTitle">Game Title</h1>
     </div>
-    <div id="nav-container"></div>
+    <div id="nav-container">
+        </div>
     <div class='box'>
         <div class="game-container">
             <div class="rating-buttons-container">
-                <div class="rating-group like-button" id="likeButton">
-                    <img src="../images/like-icon.png" alt="Like Icon" class="rating-icon like-icon">
-                    <span class="rating-count" id="likeCount">0</span>
-                </div>
-                <div class="rating-group dislike-button" id="dislikeButton">
-                    <img src="../images/like-icon.png" alt="Dislike Icon" class="rating-icon dislike-icon">
-                    <span class="rating-count" id="dislikeCount">0</span>
-                </div>
-                <div class="rating-group favorite-button" id="favoriteButton">
-                    <img src="../images/heart-icon.png" alt="Favorite Icon" class="rating-icon heart-icon">
-                </div>
-                <div class="rating-group comment-button" id="commentButton">
-                    <button class="allButton">Comment</button>
-                </div>
+                 <div class="rating-group like-button" id="likeButton"><img src="../images/like-icon.png" alt="Like Icon" class="rating-icon like-icon"><span class="rating-count" id="likeCount">0</span></div>
+                 <div class="rating-group dislike-button" id="dislikeButton"><img src="../images/like-icon.png" alt="Dislike Icon" class="rating-icon dislike-icon"><span class="rating-count" id="dislikeCount">0</span></div>
+                 <div class="rating-group favorite-button" id="favoriteButton"><img src="../images/heart-icon.png" alt="Favorite Icon" class="rating-icon heart-icon"></div>
+                 <div class="rating-group comment-button" id="commentButton"><button class="allButton">Comment</button></div>
             </div>
             
             <div id="auth-buttons-container" class="auth-buttons-container">
-                <button id="auth-button" class="allButton">Sign in to rate</button>
+                 <button id="auth-button" class="allButton">Sign in to rate</button>
             </div>
             
             <div id="loadingScreen"></div>
@@ -287,11 +272,9 @@
                 <button class="allButton" id="exportSaveButton">Export Save State</button>
                 <button class="allButton" id="importSaveButton">Import Save State</button>
             </div>
-            <input type="file" id="importFileInput" style="display: none;" accept=".state" />
-            <p id="save-manager-info"></p>
+            <input type="file" id="importFileInput" style="display: none;" accept=".state,.sav" /> <p id="save-manager-info"></p>
         </div>
-
-        </div>
+    </div>
 
     <div id="auth-popup" class="popup-overlay">
         <div class="popup-content">
@@ -317,7 +300,7 @@
     
     <div class='box' id="gameInfo">
         <h2>Controls and Info</h2>
-    </div>
+        </div>
 
     <div class="box comment-section-container" id="commentArea">
         <h3>Comments</h3>
@@ -353,9 +336,7 @@
     <script src="../javascript/navLoader.js"></script>
     <script src='../javascript/footer.js'></script>
     <script src="../javascript/404.js"></script>
-    <!--
-    <script src="../javascript/ratingSystem.js"></script>
--->
+
     <script src='../javascript/gameData.js'></script>
     <script src='../javascript/saveManager.js'></script> <script src='../javascript/gameLoader.js'></script> <script src='../javascript/script.js'></script>
 </body>
