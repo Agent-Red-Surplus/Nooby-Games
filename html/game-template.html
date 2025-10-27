@@ -204,23 +204,7 @@
 
         /* --- Game Player Container Styles --- */
         /* REMOVED sizing/positioning rules - Rely on .frame class from styles.css */
-        #game-player-container {
-            /* Add any specific styles here if needed, like a background */
-             background: #000; /* Black background for emulators */
-        }
-
-        /* This rule positions the actual game content (iframe/embed/div) INSIDE the container */
-        /* It needs to stay to ensure the content fills the frame correctly */
-        #game-player-container > * {
-            position: absolute; /* Needed if .frame doesn't use flex/grid for centering */
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-            border-radius: 10px; /* Match parent container's radius from .frame */
-        }
-
+       
         /* --- Save Manager Styles --- */
         #save-manager {
             display: flex;
@@ -254,7 +238,7 @@
             </div>
             
             <div id="auth-buttons-container" class="auth-buttons-container">
-                 <button id="auth-button" class="allButton">Sign in to rate</button>
+                 <button id="auth-button" class="allButton" style="display: none;">Sign in to rate</button>
             </div>
             
             <div id="loadingScreen"></div>
