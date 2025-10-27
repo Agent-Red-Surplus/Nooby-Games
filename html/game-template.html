@@ -9,7 +9,12 @@
     <script src="../javascript/loadingScreen.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
+    <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+
+    <script type="text/javascript" src="../javascript/emulatorjs/data/loader.js"></script>
+
     <style>
+        /* --- Styles from your HTML --- */
         .game-container {
             position: relative;
             width: 100%;
@@ -27,8 +32,6 @@
             border-radius: 10px;
             display: none;
         }
-
-        /* --- New styles for the auth pop-up --- */
         .popup-overlay {
             position: fixed;
             top: 0;
@@ -83,31 +86,26 @@
             gap: 10px;
             margin: 20px 0;
         }
-
-        /* New and improved CSS for the comment section, matching the provided theme */
         .comment-section-container {
-            background-color: rgb(165,188,80); /* Changed to green for a more distinct 'box' look */
+            background-color: rgb(165,188,80);
             border-radius: 10px;
             padding: 20px;
             margin: 10px;
             box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
         }
-
         .comment-card {
-            background-color: rgb(244,204,67); /* Changed to gold for a card effect */
+            background-color: rgb(244,204,67);
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 15px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); /* Stronger shadow for depth */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
             border: 2px solid black;
             color: rgb(86, 72, 72);
             transition: transform 0.2s ease-in-out;
         }
-        
         .comment-card:hover {
-            transform: scale(1.01); /* Subtle hover effect */
+            transform: scale(1.01);
         }
-
         .comment-header {
             display: flex;
             justify-content: space-between;
@@ -116,35 +114,30 @@
             padding-bottom: 8px;
             margin-bottom: 8px;
         }
-
         .comment-username {
             font-weight: bold;
-            font-size: 1.3em; /* Slightly larger username */
+            font-size: 1.3em;
             color: rgb(23,107,170);
         }
-
         .comment-timestamp {
             font-size: 0.8em;
             color: rgb(86, 72, 72);
         }
-
         .comment-text {
             color: rgb(86, 72, 72);
             line-height: 1.5;
         }
-
         #comments-container {
             max-height: 400px;
             overflow-y: auto;
             padding: 10px;
             border-radius: 10px;
         }
-        
         #comments-container::-webkit-scrollbar {
             width: 12px;
         }
         #comments-container::-webkit-scrollbar-track {
-            background: rgb(165,188,80); /* Matches the container color */
+            background: rgb(165,188,80);
             border-radius: 10px;
         }
         #comments-container::-webkit-scrollbar-thumb {
@@ -152,33 +145,28 @@
             border-radius: 10px;
             border: 2px solid rgb(165,188,80);
         }
-
         .comment-form-container {
-            background-color: #176baa; /* Changed to gold for contrast */
+            background-color: #176baa;
             padding: 20px;
             border-radius: 10px;
             margin-top: 20px;
             box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
         }
-
         .comment-form-container h4 {
             color: white;
             font-size: 1.5em;
             margin-bottom: 15px;
         }
-
         .comment-form-container form {
             display: flex;
             flex-direction: column;
             gap: 15px;
         }
-
         .comment-form-container label {
             font-size: 1em;
             font-weight: bold;
             color: rgb(86, 72, 72);
         }
-
         .comment-form-container input,
         .comment-form-container textarea {
             padding: 10px;
@@ -190,13 +178,11 @@
             color: black;
             transition: box-shadow 0.2s;
         }
-
         .comment-form-container input:focus,
         .comment-form-container textarea:focus {
             outline: none;
-            box-shadow: 0 0 0 3px rgba(23, 107, 170, 0.5); /* Blue focus ring */
+            box-shadow: 0 0 0 3px rgba(23, 107, 170, 0.5);
         }
-        
         .comment-form-container button {
             border-radius: 50px;       
             border: none;      
@@ -209,7 +195,6 @@
             display: inline-block;
             position: relative;
         }
-
         .comment-form-container button:hover {
             background-color: white;       
             transform: translateY(-5px);       
@@ -217,6 +202,46 @@
             color:rgb(86, 72, 72);
             box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
             cursor: pointer;
+        }
+
+        /* --- NEW STYLES --- */
+
+        /* This container will hold the iframe, Ruffle, or EmulatorJS */
+        #game-player-container {
+            width: 100%;
+            /* 16:9 aspect ratio padding-bottom */
+            padding-bottom: 56.25%; 
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden; /* Ensures children are contained */
+        }
+        
+        /* This makes the child element fill the container */
+        #game-player-container > * {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0; /* Remove border from iframe/embed */
+            border-radius: 10px;
+        }
+
+        /* Save Manager Styles */
+        #save-manager {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        #save-manager-info {
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 5px;
         }
     </style>
 </head>
@@ -236,11 +261,9 @@
                     <img src="../images/like-icon.png" alt="Dislike Icon" class="rating-icon dislike-icon">
                     <span class="rating-count" id="dislikeCount">0</span>
                 </div>
-                
                 <div class="rating-group favorite-button" id="favoriteButton">
                     <img src="../images/heart-icon.png" alt="Favorite Icon" class="rating-icon heart-icon">
                 </div>
-
                 <div class="rating-group comment-button" id="commentButton">
                     <button class="allButton">Comment</button>
                 </div>
@@ -251,36 +274,43 @@
             </div>
             
             <div id="loadingScreen"></div>
-            <iframe class='frame' src="" id="gameFrame" title="Game Frame" allowfullscreen></iframe>
+            
+            <div id="game-player-container" class='frame'>
+                </div>
         </div>
         
         <hr>
         <button class="allButton" id="fullscreenButton">Play in Fullscreen!</button>
         <hr>
-        <a id="gameLink" href="" target="_blank"><button class='allButton'>Link to the game</button></a>
-    </div>
+        
+        <div id="save-manager-container" style="display: none;"> <h3>Save Management</h3>
+            <div id="save-manager">
+                <button class="allButton" id="exportSaveButton">Export Save State</button>
+                <button class="allButton" id="importSaveButton">Import Save State</button>
+            </div>
+            <input type="file" id="importFileInput" style="display: none;" accept=".state" />
+            <p id="save-manager-info"></p>
+        </div>
+
+        </div>
 
     <div id="auth-popup" class="popup-overlay">
         <div class="popup-content">
             <span id="close-popup" class="close-button">&times;</span>
             <h3 id="popup-title">Sign in to rate</h3>
             <div id="auth-message"></div>
-
             <form id="email-auth-form" class="auth-form">
                 <input type="email" id="email-input" placeholder="Email" required>
                 <input type="password" id="password-input" placeholder="Password" required>
                 <button type="submit" id="submit-auth-button" class="allButton">Sign In</button>
                 <a href="#" id="forgot-password-link">Forgot Password?</a>
             </form>
-            
             <p>or</p>
-            
             <div class="oauth-buttons-container">
                 <button id="google-signin-button" class="allButton">Sign in with Google</button>
                 <button id="github-signin-button" class="allButton">Sign in with GitHub</button>
                 <button id="gitlab-signin-button" class="allButton">Sign in with GitLab</button>
             </div>
-            
             <p id="auth-toggle">Don't have an account? <a href="#" id="toggle-link" style="color: black;">Sign Up/in</a></p>
             <a href="#" id="resend-email-link" style="display: none;">Resend confirmation email?</a>
         </div>
@@ -294,7 +324,6 @@
         <h3>Comments</h3>
         <div id="comments-container">
             </div>
-    
         <div class="comment-form-container">
             <h4>Leave a Comment</h4>
             <form id="comment-form">
@@ -325,11 +354,8 @@
     <script src="../javascript/navLoader.js"></script>
     <script src='../javascript/footer.js'></script>
     <script src="../javascript/404.js"></script>
+    <script src="../javascript/ratingSystem.js"></script>
     <script src='../javascript/gameData.js'></script>
-    <script src='../javascript/gameLoader.js'></script>
-    <!--
-    <script src='../javascript/ratingSystem.js'></script>
--->
-    <script src='../javascript/script.js'></script>
+    <script src='../javascript/saveManager.js'></script> <script src='../javascript/gameLoader.js'></script> <script src='../javascript/script.js'></script>
 </body>
 </html>
