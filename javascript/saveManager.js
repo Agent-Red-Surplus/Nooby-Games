@@ -19,28 +19,49 @@ function initializeSaveManager(game) {
 
         // --- EXPORT LOGIC ---
         exportButton.addEventListener('click', async () => {
-            if (typeof window.EJS_game === 'undefined') {
-                alert("Error: Emulator is not running.");
+            // Check if the emulator instance exists
+            if (typeof window.EJS_game === 'undefined' || !window.EJS_game) {
+                alert("Error: Emulator is not running or hasn't fully loaded yet.");
+                console.error("EJS_game object not found for export.");
                 return;
             }
+            // Check if the saveState function exists
+             if (typeof window.EJS_game.saveState !== 'function') {
+                alert("Error: The saveState function is not available on the emulator object.");
+                console.error("EJS_game.saveState is not a function:", window.EJS_game);
+                return;
+            }
+
             try {
-                console.log("Saving state...");
-                const saveData = await window.EJS_game.saveState();
+                console.log("Attempting to save state...");
+                const saveData = await window.EJS_game.saveState(); // Calls the EmulatorJS save function
+
+                if (!saveData || saveData.byteLength === 0) {
+                     alert("Error: Failed to generate save data. The emulator might not support it or an internal error occurred.");
+                     console.error("saveState() returned empty or invalid data.");
+                     return;
+                }
+
+                console.log(`Save data size: ${saveData.byteLength} bytes`);
                 const blob = new Blob([saveData], { type: 'application/octet-stream' });
                 const url = URL.createObjectURL(blob);
                 
                 const a = document.createElement('a');
+                a.style.display = 'none'; // Hide the link
                 a.href = url;
                 a.download = getRomName(game.originalUrl) + ".state"; // e.g., "super-metroid.state"
                 document.body.appendChild(a);
-                a.click();
+                a.click(); // Trigger the download
+                
+                // Clean up the temporary link and URL object
+                window.URL.revokeObjectURL(url);
                 document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                console.log("Save successful.");
+                
+                console.log("Save state exported successfully.");
 
             } catch (error) {
                 console.error("Error exporting save state:", error);
-                alert("Error exporting save. See console for details.");
+                alert("Error exporting save state. Check the browser console for more details.");
             }
         });
 
@@ -53,34 +74,56 @@ function initializeSaveManager(game) {
             const file = event.target.files[0];
             if (!file) return;
 
-            if (typeof window.EJS_game === 'undefined') {
-                alert("Error: Emulator is not running. Start the game first.");
+            // Check if the emulator instance exists
+             if (typeof window.EJS_game === 'undefined' || !window.EJS_game) {
+                alert("Error: Emulator is not running. Start the game before importing.");
+                console.error("EJS_game object not found for import.");
+                event.target.value = null; // Reset file input
                 return;
+            }
+             // Check if the loadState function exists
+            if (typeof window.EJS_game.loadState !== 'function') {
+                 alert("Error: The loadState function is not available on the emulator object.");
+                 console.error("EJS_game.loadState is not a function:", window.EJS_game);
+                 event.target.value = null; // Reset file input
+                 return;
             }
 
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
-                    console.log("Loading state...");
+                    console.log("Attempting to load state...");
                     const data = new Uint8Array(e.target.result);
-                    window.EJS_game.loadState(data);
-                    console.log("Load successful.");
-                    alert("Save state loaded!");
+
+                    if (data.byteLength === 0) {
+                         alert("Error: The selected file is empty or invalid.");
+                         console.error("Import file data is empty.");
+                         return;
+                    }
+                    
+                    await window.EJS_game.loadState(data); // Calls the EmulatorJS load function
+                    console.log("Load state successful.");
+                    alert("Save state loaded successfully!");
+
                 } catch (error) {
                     console.error("Error importing save state:", error);
-                    alert("Error importing save. The file might be corrupt or for a different game. See console for details.");
+                    alert("Error importing save state. The file might be corrupt, for a different game/emulator, or an internal error occurred. Check console for details.");
                 }
+            };
+            reader.onerror = (e) => {
+                console.error("Error reading file:", e);
+                alert("Error reading the selected save file.");
             };
             reader.readAsArrayBuffer(file);
             
-            // Reset file input so the user can load the same file again
+            // Reset file input so the user can load the same file again if needed
             event.target.value = null;
         });
 
     } else if (game.gameType === 'html5') {
         // For HTML5 games, show a helpful message
         saveContainer.style.display = 'block';
-        saveInfo.innerHTML = 'This game saves automatically in your browser (using <code>localStorage</code>). There is no manual import/export for this game type.';
+        saveInfo.innerHTML = 'This game saves automatically in your browser (using <code>localStorage</code> or <code>indexedDB</code>). There is no manual import/export for this type.';
         exportButton.style.display = 'none';
         importButton.style.display = 'none';
 
@@ -98,9 +141,20 @@ function initializeSaveManager(game) {
  * e.g., "../Games/roms/super-metroid.sfc" -> "super-metroid"
  */
 function getRomName(url) {
-    const parts = url.split('/');
-    const filename = parts[parts.length - 1]; // "super-metroid.sfc"
-    const nameParts = filename.split('.');
-    nameParts.pop(); // Remove extension
-    return nameParts.join('.'); // "super-metroid"
+    if (!url) return 'emulator_save'; // Default filename
+    try {
+        // Use URL constructor for more robust parsing
+        const pathname = new URL(url, window.location.origin).pathname;
+        const parts = pathname.split('/');
+        const filename = parts[parts.length - 1]; // "super-metroid.sfc"
+        const nameParts = filename.split('.');
+        if (nameParts.length > 1) {
+             nameParts.pop(); // Remove extension only if one exists
+        }
+        // Replace spaces or special characters that might cause issues in filenames
+        return nameParts.join('.').replace(/[^a-zA-Z0-9_-]/g, '_') || 'emulator_save';
+    } catch (e) {
+        console.warn("Could not parse ROM name from URL:", url, e);
+        return 'emulator_save'; // Fallback filename
+    }
 }
