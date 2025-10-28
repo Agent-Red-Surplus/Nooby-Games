@@ -1421,5 +1421,18 @@ const games = {
         likes: 0,
         dislikes: 0,
     }
+    megaman2:{
+        title: "Megaman 2",
+        url: "game-template.html?id=megaman2",
+        image: "../Games/html5-games/bobtherobber2/splash.jpeg",
+        alt: "The title screen for Bob the Robber 2, showing the main character, Bob, sneaking through a building.",
+        originalUrl: "../Games/html5-games/megaman2/Megaman2.nes",
+        category: "arcade",
+        description: "An old game from the SNES (Super Nintendo Entertainment System!",
+        type: "folder",
+        ratings: [],
+        likes: 0,
+        dislikes: 0,
+    }
 
 }
