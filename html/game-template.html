@@ -4,17 +4,23 @@
     <meta charset="UTF-8">
     <link rel='icon' href="../images/favicon/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="pageTitle">Game Title</title>
-    <link type='text/css' href="../styles.css" rel="stylesheet">
-    <script src="../javascript/loadingScreen.js"></script> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title id="pageTitle">Game Title</title> <link type='text/css' href="../styles.css" rel="stylesheet">
+    <script src="../javascript/loadingScreen.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
 
     <script type="text/javascript" src="../javascript/emulatorjs/data/loader.js"></script>
 
     <style>
-        /* Keep ONLY non-conflicting styles if needed */
-        /* Popups, Comments, Auth, Save Manager styles are fine */
+        /* --- Restored Original .game-container Style --- */
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- Other Internal Styles --- */
          .popup-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.7); display: none; justify-content: center;
@@ -28,7 +34,7 @@
          .close-button {
             position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer;
          }
-         .auth-buttons-container { margin-top: 10px; text-align: center; }
+         /* Removed .auth-buttons-container style from here as it's now inline */
          .auth-form { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
          .auth-form input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
          .auth-form button { cursor: pointer; }
@@ -78,15 +84,12 @@
         }
 
         /* --- Minimal Game Player Container Styles --- */
-        /* REMOVED sizing/positioning/background rules. */
-        /* These styles will now come ONLY from the .frame class in styles.css */
         #game-player-container {
              /* NO width, height, padding-bottom, position, background, overflow here */
-             /* The background color will come from the .frame rule in styles.css */
+             /* Styling comes from .frame class in styles.css */
         }
 
         /* This rule positions the actual game content INSIDE the frame */
-        /* It's needed to make the iframe/embed fill the .frame div */
          #game-player-container > *:not(#loadingScreen) { /* Target game elements, exclude loading screen */
             position: absolute;
             top: 0;
@@ -125,15 +128,15 @@
             display: none; /* Initially hidden, shown by JS */
             pointer-events: none; /* Allow clicks to pass through if needed */
         }
-         .game-container { /* Ensure game-container allows overlay */
-             position: relative; /* Keep this if needed for layout */
-         }
+         /* Removed .game-container rule with position relative, let the one above take precedence */
+
     </style>
 
 </head>
 <body>
     <div class='box'>
-        <h1 class='title' id="pageTitle">Game Title</h1> </div>
+        <h1 class='title' id="gameTitle">Game Title</h1>
+    </div>
     <div id="nav-container">
         </div>
     <div class='box'>
@@ -145,13 +148,12 @@
                  <div class="rating-group comment-button" id="commentButton"><button class="allButton">Comment</button></div>
             </div>
 
-            <div id="auth-buttons-container" class="auth-buttons-container">
+            <div id="auth-buttons-container" class="auth-buttons-container" style="display: none;">
                  <button id="auth-button" class="allButton">Sign in to rate</button>
             </div>
 
             <div id="game-player-container" class='frame'>
-                 <div id="loadingScreen"></div>
-                </div>
+                 <div id="loadingScreen"></div> </div>
         </div>
 
         <hr>
