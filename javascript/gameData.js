@@ -1420,7 +1420,7 @@ const games = {
         ratings: [],
         likes: 0,
         dislikes: 0,
-    }
+    },
     megaman2:{
         title: "Megaman 2",
         url: "game-template.html?id=megaman2",
