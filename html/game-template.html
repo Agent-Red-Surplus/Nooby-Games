@@ -14,8 +14,12 @@
     <script type="text/javascript" src="../javascript/emulatorjs/data/loader.js"></script>
 
     <style>
-        /* --- Styles from your HTML (Keep non-conflicting ones) --- */
-        /* Popups, Comments, Auth, Save Manager styles are fine */
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
          .popup-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.7); display: none; justify-content: center;
@@ -147,7 +151,7 @@
             </div>
 
             <div id="auth-buttons-container" class="auth-buttons-container">
-                 <button id="auth-button" class="allButton">Sign in to rate</button>
+                 <button id="auth-button" class="allButton" style="display: none;">Sign in to rate</button>
             </div>
 
             <div id="game-player-container" class='frame'>
