@@ -6,20 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Game Title</title>
     <link type='text/css' href="../styles.css" rel="stylesheet">
-    <script src="../javascript/loadingScreen.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../javascript/loadingScreen.js"></script> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
 
     <script type="text/javascript" src="../javascript/emulatorjs/data/loader.js"></script>
 
     <style>
-        .game-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-
+        /* Keep ONLY non-conflicting styles if needed */
+        /* Popups, Comments, Auth, Save Manager styles are fine */
          .popup-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.7); display: none; justify-content: center;
@@ -92,7 +87,7 @@
 
         /* This rule positions the actual game content INSIDE the frame */
         /* It's needed to make the iframe/embed fill the .frame div */
-         #game-player-container > * {
+         #game-player-container > *:not(#loadingScreen) { /* Target game elements, exclude loading screen */
             position: absolute;
             top: 0;
             left: 0;
@@ -125,20 +120,20 @@
             height: 100%;
             background: url('./images/loading-screen.png') no-repeat center center; /* Ensure this image exists */
             background-size: cover;
-            z-index: 1000;
+            z-index: 1000; /* Ensure it's above game elements initially */
             border-radius: 10px; /* Match frame border-radius */
-            display: none;
+            display: none; /* Initially hidden, shown by JS */
+            pointer-events: none; /* Allow clicks to pass through if needed */
         }
          .game-container { /* Ensure game-container allows overlay */
-             position: relative; /* Changed from removed style on #game-player-container */
+             position: relative; /* Keep this if needed for layout */
          }
     </style>
 
 </head>
 <body>
     <div class='box'>
-        <h1 class='title' id="gameTitle">Game Title</h1>
-    </div>
+        <h1 class='title' id="pageTitle">Game Title</h1> </div>
     <div id="nav-container">
         </div>
     <div class='box'>
@@ -151,11 +146,12 @@
             </div>
 
             <div id="auth-buttons-container" class="auth-buttons-container">
-                 <button id="auth-button" class="allButton" style="display: none;">Sign in to rate</button>
+                 <button id="auth-button" class="allButton">Sign in to rate</button>
             </div>
 
             <div id="game-player-container" class='frame'>
-                 <div id="loadingScreen"></div> </div>
+                 <div id="loadingScreen"></div>
+                </div>
         </div>
 
         <hr>
