@@ -1,111 +1,104 @@
-const fetch = require('node-fetch');
+// =========================
+// create-room.js
+// =========================
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// ✅ use dynamic import for node-fetch if native fetch is missing
+const getFetch = async () => {
+  if (typeof fetch === "undefined") {
+    const { default: nodeFetch } = await import("node-fetch");
+    return nodeFetch;
+  }
+  return fetch;
 };
 
-const TRUNCATE = (str, n = 2000) =>
-  typeof str === "string" && str.length > n ? str.slice(0, n) + '...[truncated]' : str;
-
-async function createVM(API_KEY, memory, cpu) {
-  console.log(`[createVM] Creating VM with memory=${memory}, cpu=${cpu}`);
-  try {
-    const response = await fetch("https://engine.hyperbeam.com/v0/vm", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${API_KEY}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        memory,
-        cpu,
-        timeout: { absolute: 43200, inactive: 1800, offline: 43200, warning: 60 },
-      }),
-    });
-
-    const text = await response.text();
-    console.log(`[createVM] Status: ${response.status}, Body: ${TRUNCATE(text)}`);
-
-    let data;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch (e) {
-      console.error('[createVM] JSON parse error:', e.message);
-      return { error: "Invalid JSON from Hyperbeam", raw: text, parseError: e.message, status: response.status };
-    }
-    return { data, status: response.status, raw: text };
-  } catch (error) {
-    console.error('[createVM] Fetch error:', error.message);
-    return { error: error.message };
-  }
-}
-
-exports.handler = async function(event) {
-  console.log(`[handler] Method: ${event.httpMethod}`);
-
-  if (event.httpMethod === "OPTIONS") {
-    return {
-      statusCode: 204,
-      headers: CORS_HEADERS,
-      body: "",
-    };
-  }
+// Main handler
+exports.handler = async (event, context) => {
+  console.log("=== create-room function called ===");
+  console.log("HTTP Method:", event.httpMethod);
 
   if (event.httpMethod !== "POST") {
+    console.warn("Method not allowed:", event.httpMethod);
     return {
       statusCode: 405,
-      headers: CORS_HEADERS,
       body: JSON.stringify({ error: "Only POST allowed" }),
     };
   }
 
   const API_KEY = process.env.HYPERBEAM_API_KEY;
-  console.log("[handler] API key present:", Boolean(API_KEY));
   if (!API_KEY) {
+    console.error("Missing Hyperbeam API key!");
     return {
       statusCode: 500,
-      headers: CORS_HEADERS,
-      body: JSON.stringify({ error: "Missing Hyperbeam API key" }),
+      body: JSON.stringify({ error: "Server misconfigured (missing API key)" }),
     };
   }
 
-  let attempt = await createVM(API_KEY, 2048, 2);
-  if (attempt.error || attempt.status === 500) {
-    console.warn("[handler] Primary attempt failed, retrying with smaller VM specs");
-    attempt = await createVM(API_KEY, 1024, 1);
-  }
+  console.log("API_KEY present:", true);
+  const fetchFn = await getFetch();
 
-  if (attempt.error || attempt.status === 500) {
-    console.error("[handler] Both attempts failed", attempt.error || "");
+  // Build the request payload
+  const payload = {
+    url: "https://example.com", // ✅ default starting URL
+    config: { video: true, audio: true },
+  };
+
+  // Logging to catch edge cases
+  console.log("Attempting VM creation with payload:", JSON.stringify(payload));
+
+  // Perform the request to Hyperbeam
+  let response;
+  try {
+    response = await fetchFn("https://engine.hyperbeam.com/v0/vm", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    console.error("Network error while creating VM:", err);
     return {
       statusCode: 500,
-      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: "Network error contacting Hyperbeam" }),
+    };
+  }
+
+  console.log("Hyperbeam response status:", response.status);
+
+  let data;
+  try {
+    data = await response.json();
+  } catch (err) {
+    console.error("Error parsing Hyperbeam response JSON:", err);
+    const text = await response.text().catch(() => "No response text");
+    console.error("Raw response text:", text);
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: "Invalid response from Hyperbeam" }),
+    };
+  }
+
+  if (!response.ok || !data || !data.room_url) {
+    console.error("Unexpected Hyperbeam response:", data);
+    return {
+      statusCode: 500,
       body: JSON.stringify({
-        error: "Failed to create VM on Hyperbeam",
-        details: attempt.error || "Empty or 500 response",
-        rawResponse: attempt.raw,
-        parseError: attempt.parseError || null,
+        error: "Failed to create Hyperbeam VM",
+        details: data || {},
       }),
     };
   }
 
-  const data = attempt.data;
-  if (!data?.id || !data?.url) {
-    console.error("[handler] Response missing ID or URL");
-    return {
-      statusCode: 500,
-      headers: CORS_HEADERS,
-      body: JSON.stringify({ error: "Missing id or url in Hyperbeam response", rawResponse: attempt.raw }),
-    };
-  }
+  console.log("✅ Room created successfully:", data.room_url);
 
-  console.log("[handler] VM created:", data.id, data.url);
   return {
     statusCode: 200,
-    headers: CORS_HEADERS,
-    body: JSON.stringify({ id: data.id, url: data.url }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      success: true,
+      room_url: data.room_url,
+      message: "Hyperbeam VM created successfully.",
+    }),
   };
 };
