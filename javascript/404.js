@@ -1,3 +1,7 @@
+// Robust search widget for root and /html/ pages.
+// Runs everywhere except on pages that have their own local search/loader
+// (games, movies, apps, single game/movie/app pages).
+
 const SEARCH_PAGES = [
   'index.html', 'games.html', 'movies.html', 'proxy.html',
   'hacks.html', 'credits.html', 'update-log.html', 'projects.html', 'apps.html'
@@ -91,12 +95,22 @@ async function performSearch() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // LEAST-DESTRUCTIVE GUARD:
-  // If we're on the games page (which has its own local search logic and #game-container),
-  // skip installing the global site-wide search so the two don't conflict.
-  if (document.getElementById('game-container')) {
-    // console.log('Global search skipped on games page to avoid conflict with local game search.');
-    return;
+ // If the page has a local app/game/movie UI, skip global search to avoid conflicts.
+  const localSearchIndicators = [
+    'game-container',         // games list page
+    'game-player-container',  // single game page
+    'movie-container',        // movies list page
+    'movieFrame',             // single movie page
+    'app-container',          // apps list page
+    'appFrame'                // single app page
+  ];
+
+  for (const id of localSearchIndicators) {
+    if (document.getElementById(id)) {
+      // Skip global site search on this page
+      // console.log(`Global search skipped due to presence of #${id}`);
+      return;
+    }
   }
 
   const input = getElementByAnyId(INPUT_IDS);
