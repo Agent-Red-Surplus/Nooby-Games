@@ -1,101 +1,99 @@
-// Array of all pages to search
-const pages = [
-    'index.html', 'games.html', 'movies.html', 'proxies.html',
-    'hacks.html', 'credits.html', 'update-log.html', 'privateBrowser.html'
-  ];
-  
-  // IDs and classes to search within
-  const searchableElements = ['#content', '#gameTitle', '#movieTitle', '.hack-name'];
-  
-  // Function to fetch and parse HTML files
-  async function fetchAndParse(url) {
-    try {
-      const response = await fetch(url);
-      const html = await response.text();
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      return doc;
-    } catch (error) {
-      console.error(`Error fetching ${url}:`, error);
-      return null;
-    }
+
+const SEARCH_PAGES = [
+  'index.html', 'games.html', 'movies.html', 'proxy.html',
+  'hacks.html', 'credits.html', 'update-log.html', 'projects.html', 'apps.html'
+];
+
+const RESULT_IDS = ['search-results', 'searchResults'];
+const INPUT_IDS = ['query', 'searchInput'];
+
+// Detect basePath depending on current page (pages in /html/ use ../)
+const basePath = window.location.pathname.includes('/html/') ? '../' : '';
+
+async function fetchAndParse(url) {
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const txt = await res.text();
+    return new DOMParser().parseFromString(txt, 'text/html');
+  } catch (e) {
+    console.error('fetch error', url, e);
+    return null;
   }
-  
-  // Function to search through all pages
-  async function searchSite(query) {
-    const results = [];
-  
-    for (const page of pages) {
-      const doc = await fetchAndParse(page);
-      if (doc) {
-        for (const selector of searchableElements) {
-          const elements = doc.querySelectorAll(selector);
-          elements.forEach(element => {
-            const content = element.textContent;
-            if (content.toLowerCase().includes(query.toLowerCase())) {
-              results.push({
-                url: `${page}#${element.id || ''}`,
-                title: page.replace('.html', ''),
-                snippet: content.trim().substring(0, 100) + '...'
-              });
-            }
-          });
-        }
+}
+
+async function searchSite(query) {
+  const results = [];
+  if (!query) return results;
+  const q = query.toLowerCase();
+
+  for (const p of SEARCH_PAGES) {
+    const doc = await fetchAndParse(basePath + p);
+    if (!doc) continue;
+
+    // Search useful textual elements
+    const candidates = Array.from(doc.querySelectorAll('h1,h2,h3,h4,p,li,a'));
+    for (const el of candidates) {
+      const text = (el.textContent || '').trim();
+      if (text && text.toLowerCase().includes(q)) {
+        results.push({
+          url: basePath + p + (el.id ? `#${el.id}` : ''),
+          title: p.replace('.html', ''),
+          snippet: text.substring(0, 160) + (text.length > 160 ? '...' : '')
+        });
       }
     }
-  
-    return results;
   }
-  
-  // Function to display search results
-  function displayResults(results) {
-    const resultsDiv = document.getElementById('searchResults');
-    resultsDiv.innerHTML = '';
-  
-    if (results.length === 0) {
-      resultsDiv.innerHTML = '<p>No matching results found.</p>';
-    } else {
-      const ul = document.createElement('ul');
-      results.forEach(result => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = result.url;
-        a.textContent = result.title;
-        li.appendChild(a);
-        li.appendChild(document.createElement('br'));
-        li.appendChild(document.createTextNode(result.snippet));
-        ul.appendChild(li);
-      });
-      resultsDiv.appendChild(ul);
-    }
+  return results;
+}
+
+function getElementByAnyId(ids) {
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el) return el;
   }
-  
-  // Main search function
-  async function performSearch() {
-    const query = document.getElementById('searchInput').value;
-    if (query.trim() === '') {
-      displayResults([]);
-      return;
-    }
-    const results = await searchSite(query);
-    displayResults(results);
+  return null;
+}
+
+function displayResults(results) {
+  const container = getElementByAnyId(RESULT_IDS);
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (!results.length) {
+    container.innerHTML = '<div class="no-results">No matching results found.</div>';
+    return;
   }
-  
-  // Add event listener to search button
-  document.addEventListener('DOMContentLoaded', () => {
-    const searchButton = document.querySelector('.search.allButton');
-    if (searchButton) {
-      searchButton.addEventListener('click', performSearch);
-    }
-  
-    // Optional: Add event listener for 'Enter' key in search input
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-      searchInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-          performSearch();
-        }
-      });
-    }
+
+  const ul = document.createElement('ul');
+  results.forEach(r => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = r.url;
+    a.textContent = r.title;
+    a.style.fontWeight = 'bold';
+    li.appendChild(a);
+    li.appendChild(document.createTextNode(' — ' + r.snippet));
+    ul.appendChild(li);
   });
-  
+  container.appendChild(ul);
+}
+
+async function performSearch() {
+  const input = getElementByAnyId(INPUT_IDS);
+  if (!input) return;
+  const q = input.value.trim();
+  if (!q) {
+    displayResults([]);
+    return;
+  }
+  const results = await searchSite(q);
+  displayResults(results);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const input = getElementByAnyId(INPUT_IDS);
+  if (!input) return;
+  input.addEventListener('input', () => { performSearch(); });
+  input.addEventListener('keypress', (e) => { if (e.key === 'Enter') performSearch(); });
+});
