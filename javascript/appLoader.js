@@ -1,166 +1,129 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const gameListContainer = document.getElementById('game-container');
-    const singleGameBox = document.querySelector('body > .box .game-container');
-  
-    if (gameListContainer) {
-      generateGameElements();
-      return;
-    }
-  
-    if (!singleGameBox) return;
-  
+  const appListContainer = document.getElementById('app-container');
+  const appFrame = document.getElementById('appFrame'); // present in app-template.html
+  const appTitleEl = document.getElementById('appTitle');
+  const pageTitleEl = document.getElementById('pageTitle');
+  const appInfoEl = document.getElementById('appInfo');
+  const fullscreenButton = document.getElementById('fullscreenButton');
+  const loadingScreen = document.getElementById('loadingScreen');
+  const appLink = document.getElementById('appLink');
+
+  // --- APPS LIST PAGE ---
+  if (appListContainer) {
+    generateAppElements();
+    return;
+  }
+
+  // --- SINGLE APP PAGE (app-template.html) ---
+  if (appFrame) {
     const urlParams = new URLSearchParams(window.location.search);
-    const gameId = urlParams.get('id');
-  
-    const pageTitle = document.getElementById('pageTitle');
-    const gameTitle = document.getElementById('gameTitle');
-    const container = document.getElementById('game-player-container');
-    const gameInfo = document.getElementById('gameInfo');
-    const fullscreenButton = document.getElementById('fullscreenButton');
-    const loadingScreen = document.getElementById('loadingScreen');
-  
-    if (!gameId || typeof games === 'undefined' || !games[gameId]) {
-      console.error(`Game ID '${gameId}' not found`);
-      if (typeof handle404 === 'function') handle404();
+    const appId = urlParams.get('id');
+
+    if (!appId) {
+      console.error("No app id provided in URL (expected ?id=<appId>)");
+      if (pageTitleEl) pageTitleEl.textContent = 'App Not Found';
       return;
     }
-  
-    const game = games[gameId];
-    getGameInfoFromUrl(game);
-  
-    pageTitle.textContent = game.title;
-    gameTitle.textContent = game.title;
-  
+
+    if (typeof apps === 'undefined' || !apps[appId]) {
+      console.error(`App data for ID '${appId}' not found.`);
+      if (pageTitleEl) pageTitleEl.textContent = 'App Not Found';
+      return;
+    }
+
+    const app = apps[appId];
+
+    if (pageTitleEl) pageTitleEl.textContent = app.title || 'App';
+    if (appTitleEl) appTitleEl.textContent = app.title || 'App';
+
+    // Show loadingScreen if present
     if (loadingScreen) loadingScreen.style.display = 'block';
-  
-    switch (game.gameType) {
-      case 'html5':
-        loadHtml5Game(game, container, loadingScreen);
-        break;
-      case 'ruffle':
-        loadRuffleGame(game, container, loadingScreen);
-        break;
-      case 'emulatorjs':
-        loadEmulatorJSGame(game, container, loadingScreen);
-        break;
-      default:
-        container.innerHTML = `<p style="color:white;text-align:center;">Unsupported file type.</p>`;
-        if (loadingScreen) loadingScreen.style.display = 'none';
-    }
-  
-    if (gameInfo) {
-      gameInfo.innerHTML = `<h2>Controls & Info</h2>${
-        game.controls ? `<p>${game.controls}</p>` : `<p>No info available.</p>`
-      }`;
-    }
-  
-    fullscreenButton?.addEventListener('click', () => {
-      const gameElement = container.querySelector('iframe, embed, #game');
-      if (gameElement?.requestFullscreen) {
-        gameElement.requestFullscreen();
-      } else {
-        console.error('Fullscreen not supported.');
-      }
-    });
-  
-    if (typeof initializeSaveManager === 'function') initializeSaveManager(game);
-  });
-  
-  function getGameInfoFromUrl(game) {
-    const url = game.originalUrl.toLowerCase();
-    if (url.endsWith('.swf')) return (game.gameType = 'ruffle');
-  
-    if (url.endsWith('.html') || url.endsWith('/')) return (game.gameType = 'html5');
-  
-    const cores = {
-      snes: ['.sfc', '.smc'],
-      nes: ['.nes'],
-      gba: ['.gba'],
-      gbc: ['.gbc'],
-      gb: ['.gb'],
-      n64: ['.n64', '.z64'],
-      psx: ['.cue', '.bin', '.pbp'],
-      genesis: ['.gen', '.md', '.smd'],
-    };
-  
-    for (const [core, exts] of Object.entries(cores)) {
-      if (exts.some(e => url.endsWith(e))) {
-        game.gameType = 'emulatorjs';
-        game.core = core === 'gbc' || core === 'gb' ? 'gba' : core;
-        return;
-      }
-    }
-    game.gameType = 'unknown';
-  }
-  
-  function loadHtml5Game(game, container, loadingScreen) {
-    const iframe = document.createElement('iframe');
-    iframe.src = game.originalUrl;
-    iframe.allowFullscreen = true;
-    iframe.style = 'width:100%;height:100%;border:0;';
-    container.innerHTML = '';
-    container.appendChild(iframe);
-  
-    iframe.onload = () => loadingScreen && (loadingScreen.style.display = 'none');
-    setTimeout(() => (loadingScreen.style.display = 'none'), 5000);
-  }
-  
-  function loadRuffleGame(game, container, loadingScreen) {
-    container.innerHTML = '';
-    const embed = document.createElement('embed');
-    embed.src = game.originalUrl;
-    embed.type = 'application/x-shockwave-flash';
-    embed.style = 'width:100%;height:100%;';
-    container.appendChild(embed);
-    setTimeout(() => (loadingScreen.style.display = 'none'), 1500);
-  }
-  
-  function loadEmulatorJSGame(game, container, loadingScreen) {
-    console.log('Launching EmulatorJS:', game.title, game.core);
-  
-    if (typeof EJS_start === 'undefined') {
-      container.innerHTML = `<p style="color:red;text-align:center;">Error: EmulatorJS loader not found.</p>`;
-      if (loadingScreen) loadingScreen.style.display = 'none';
-      return;
-    }
-  
-    const gameDiv = document.createElement('div');
-    gameDiv.id = 'game';
-    container.appendChild(gameDiv);
-  
-    window.EJS_player = '#game';
-    window.EJS_core = game.core;
-    window.EJS_gameUrl = game.originalUrl;
-    window.EJS_pathtodata = '../javascript/emulatorjs/data/';
-    window.EJS_biosUrl = '';
-  
-    window.EJS_onGameStart = () => {
-      console.log('EmulatorJS started successfully.');
+
+    // Load iframe
+    appFrame.src = app.originalUrl || app.url || '';
+    appFrame.style.width = '100%';
+    appFrame.style.height = '80vh';
+    appFrame.style.border = '0';
+    appFrame.title = app.title || 'App Frame';
+    appFrame.onload = () => {
       if (loadingScreen) loadingScreen.style.display = 'none';
     };
-  
-    try {
-      EJS_start();
-    } catch (err) {
-      console.error('EJS_start() failed:', err);
-      container.innerHTML = `<p style="color:red;text-align:center;">Error starting emulator.</p>`;
-      if (loadingScreen) loadingScreen.style.display = 'none';
+    // Fallback to hide loader after timeout (in case load doesn't fire due to cross-origin)
+    setTimeout(() => { if (loadingScreen) loadingScreen.style.display = 'none'; }, 5000);
+
+    // app link
+    if (appLink) {
+      const target = app.originalUrl || app.url || '#';
+      appLink.href = target;
+      appLink.setAttribute('target', '_blank');
+      appLink.setAttribute('rel', 'noopener noreferrer');
     }
+
+    // fullscreen button
+    if (fullscreenButton) {
+      fullscreenButton.addEventListener('click', () => {
+        const targetEl = appFrame;
+        if (!targetEl) {
+          console.error('No app iframe found to fullscreen.');
+          return;
+        }
+        if (targetEl.requestFullscreen) targetEl.requestFullscreen().catch(e => console.error(e));
+        else if (targetEl.webkitRequestFullscreen) targetEl.webkitRequestFullscreen();
+        else if (targetEl.msRequestFullscreen) targetEl.msRequestFullscreen();
+        else console.warn('Fullscreen API not supported in this browser.');
+      });
+    }
+
+    // Optional: display app metadata if available
+    if (appInfoEl) {
+      let infoHtml = '';
+      if (app.description) infoHtml += `<p>${app.description}</p>`;
+      if (app.controls) infoHtml += `<p><strong>Controls:</strong> ${app.controls}</p>`;
+      if (app.credits) infoHtml += `<p><strong>Credits:</strong> ${app.credits}</p>`;
+      appInfoEl.innerHTML = infoHtml || '';
+    }
+
+    return;
   }
-  
-  function generateGameElements() {
-    const container = document.getElementById('game-container');
-    if (!container || typeof games === 'undefined') return;
-  
-    Object.entries(games).forEach(([id, g]) => {
-      const div = document.createElement('div');
-      div.className = 'content';
-      div.innerHTML = `<a href="${g.url}">
-        <h3>${g.title}</h3>
-        <img src="${g.image}" class="img">
-        <p>${g.description}</p>
+
+  // If we reach here, page didn't match either apps list or app template
+  // Nothing to do.
+});
+
+/**
+ * Generates the list of apps inside #app-container using the `apps` object from appData.js
+ */
+function generateAppElements() {
+  const container = document.getElementById('app-container');
+  if (!container) {
+    console.error('generateAppElements: #app-container not found');
+    return;
+  }
+  if (typeof apps === 'undefined') {
+    console.error('generateAppElements: apps data (appData.js) is not loaded or "apps" is undefined');
+    return;
+  }
+
+  Object.entries(apps).forEach(([id, a]) => {
+    const div = document.createElement('div');
+    div.className = 'content';
+    // allow optional categories in app data
+    const title = a.title || id;
+    const image = a.image || '../images/app-images/default.png';
+    const desc = a.description || '';
+    const url = a.url || `app-template.html?id=${id}`;
+
+    div.innerHTML = `<a href="${url}">
+        <h3>${escapeHtml(title)}</h3>
+        <img src="${image}" class="img" alt="${escapeHtml(title)}" onerror="this.style.display='none'">
+        <p>${escapeHtml(desc)}</p>
       </a>`;
-      container.appendChild(div);
-    });
-  }
-  
+    container.appendChild(div);
+  });
+}
+
+/** Small helper to escape text inserted as HTML to avoid accidental markup. */
+function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
