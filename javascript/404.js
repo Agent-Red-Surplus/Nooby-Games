@@ -1,4 +1,3 @@
-
 const SEARCH_PAGES = [
   'index.html', 'games.html', 'movies.html', 'proxy.html',
   'hacks.html', 'credits.html', 'update-log.html', 'projects.html', 'apps.html'
@@ -92,6 +91,14 @@ async function performSearch() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // LEAST-DESTRUCTIVE GUARD:
+  // If we're on the games page (which has its own local search logic and #game-container),
+  // skip installing the global site-wide search so the two don't conflict.
+  if (document.getElementById('game-container')) {
+    // console.log('Global search skipped on games page to avoid conflict with local game search.');
+    return;
+  }
+
   const input = getElementByAnyId(INPUT_IDS);
   if (!input) return;
   input.addEventListener('input', () => { performSearch(); });
