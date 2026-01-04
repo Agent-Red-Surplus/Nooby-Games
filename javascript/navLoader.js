@@ -1,52 +1,70 @@
 const navContainer = document.getElementById('nav-container');
 
+function detectBasePath() {
+    // 1) If a meta tag is present, use it (allows explicit overrides)
+    const meta = document.querySelector('meta[name="site-base"]');
+    if (meta && meta.content) {
+        return meta.content.endsWith('/') ? meta.content : meta.content + '/';
+    }
+
+    // 2) If path contains /html/ we assume pages are in a subfolder and need ../
+    if (window.location.pathname.includes('/html/')) {
+        return '../';
+    }
+
+    // 3) Common GitHub Pages subpath pattern (example: /Nooby/)
+    const parts = window.location.pathname.split('/');
+    // If the first non-empty segment looks like a repo name (heuristic), use that prefix
+    if (parts.length > 1 && parts[1] && parts[1] !== 'index.html') {
+        // If you're hosted at /<repo>/..., use `/${repo}/`
+        // Only use this if the path contains no file extension in the last segment
+        if (!window.location.pathname.endsWith('.html')) {
+            return `/${parts[1]}/`;
+        }
+    }
+
+    // Fallback to root
+    return '';
+}
+
 function generateNavBar() {
-    // Create navBar and nav elements
+    const basePath = detectBasePath();
+
     const navBar = document.createElement('div');
     navBar.className = 'nav-container';
     const nav = document.createElement('nav');
 
-    // List of page names for navigation
     const pages = ['Home', 'Games', 'Apps', 'Movies', 'Proxy', 'Hacks', 'Credits', 'Update-log'];
 
-    // Generate nav elements and append to nav
     pages.forEach(pageName => {
-        const button = createNavElements(pageName);
-        nav.appendChild(button);
+        const btn = createNavElements(pageName, basePath);
+        nav.appendChild(btn);
     });
 
-    // Append nav to navBar
     navBar.appendChild(nav);
 
-    // Append navBar to container
     if (navContainer) {
         navContainer.appendChild(navBar);
     }
 }
 
-// Helper function to create nav buttons
-function createNavElements(pageName) {
+function createNavElements(pageName, basePath) {
     const button = document.createElement('button');
     button.className = 'navBar';
     button.textContent = pageName;
     button.addEventListener('click', () => {
         let url;
-        // Determine the base path based on the current page's location.
-        // Assuming game-template.html is in a subfolder and other pages are at the root.
-        const pathPrefix = window.location.pathname.includes('/html/') ? '../' : '';
-
-        if (pageName.toLowerCase() === 'home') {
-            url = `${pathPrefix}index.html`; 
+        const lower = pageName.toLowerCase();
+        if (lower === 'home') {
+            url = `${basePath}index.html`;
         } else {
-            // All other files are in the 'html' folder
-            url = `${pathPrefix}html/${pageName.toLowerCase()}.html`;
+            url = `${basePath}html/${lower}.html`;
         }
         window.location.href = url;
     });
     return button;
 }
 
-// Check if navContainer exists before generating the navbar
 if (navContainer) {
     generateNavBar();
 }

@@ -1,5 +1,3 @@
-import fetch from "node-fetch";
-
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "*",
@@ -23,7 +21,7 @@ export default async function handler(req, res) {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
   if (!API_KEY) {
     res.status(500).set(CORS_HEADERS).json({
-      error: "Missing Hyperbeam API key. Set HYPERBEAM_API_KEY in Vercel environment variables."
+      error: "Missing Hyperbeam API key. Set HYPERBEAM_API_KEY in environment variables."
     });
     return;
   }
