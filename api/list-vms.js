@@ -1,3 +1,5 @@
+import fetch from 'node-fetch';
+
 export default async function handler(req, res) {
   const API_KEY = process.env.HYPERBEAM_API_KEY;
   const ADMIN_SECRET = process.env.ADMIN_SECRET;

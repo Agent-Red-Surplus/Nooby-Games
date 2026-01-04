@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (hiddenCodeElement) {
           hiddenCodeElement.textContent = trimmed;
         } else {
-          // If missing, append one hidden element for consistency
+          // If missing, optionally append one (non-breaking fallback)
           const p = document.createElement('p');
           p.className = 'hiddenCode';
           p.style.display = 'none';
@@ -24,21 +24,11 @@ document.addEventListener('DOMContentLoaded', function() {
           link.appendChild(p);
         }
 
-        // Update the link's href with the bookmarklet code (if it starts with javascript:)
-        if (trimmed.startsWith('javascript:')) {
-          try {
-            link.href = trimmed;
-          } catch (e) {
-            console.warn('Could not set href for bookmarklet link:', e);
-          }
-        } else {
-          // If file contains raw JS, convert to bookmarklet
-          try {
-            const bookmarklet = 'javascript:' + encodeURIComponent(trimmed);
-            link.href = bookmarklet;
-          } catch (e) {
-            console.warn('Could not convert bookmark code to href:', e);
-          }
+        // Update the link's href with the bookmarklet code
+        try {
+          link.href = trimmed;
+        } catch (e) {
+          console.warn('Could not set href for bookmarklet link:', e);
         }
       })
       .catch(function(error) {
