@@ -1,3 +1,4 @@
+// javascript/appLoader.js
 document.addEventListener('DOMContentLoaded', () => {
   const appListContainer = document.getElementById('app-container');
   const appFrame = document.getElementById('appFrame'); // present in app-template.html
@@ -11,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- APPS LIST PAGE ---
   if (appListContainer) {
     generateAppElements();
+    setupSearch(); // wire up search/filter behavior for apps page
     return;
   }
 
@@ -86,8 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // If we reach here, page didn't match either apps list or app template
-  // Nothing to do.
+  // nothing to do on other pages
 });
 
 /**
@@ -104,13 +105,20 @@ function generateAppElements() {
     return;
   }
 
+  // Clear existing children (safe to call multiple times)
+  container.innerHTML = '';
+
   Object.entries(apps).forEach(([id, a]) => {
     const div = document.createElement('div');
     div.className = 'content';
-    // allow optional categories in app data
+
+    // attach searchable metadata
     const title = a.title || id;
-    const image = a.image || '../images/app-images/default.png';
     const desc = a.description || '';
+    div.dataset.title = title.toLowerCase();
+    div.dataset.desc = desc.toLowerCase();
+
+    const image = a.image || '../images/app-images/default.png';
     const url = a.url || `app-template.html?id=${id}`;
 
     div.innerHTML = `<a href="${url}">
@@ -120,6 +128,50 @@ function generateAppElements() {
       </a>`;
     container.appendChild(div);
   });
+}
+
+/**
+ * Setup the search box behavior for the apps page.
+ * The page uses input#query and shows "no results" in #search-results.
+ */
+function setupSearch() {
+  const searchInput = document.getElementById('query');
+  const resultsContainer = document.getElementById('search-results');
+  const container = document.getElementById('app-container');
+
+  if (!searchInput || !container || !resultsContainer) {
+    // If these aren't present, nothing to wire up.
+    // Log a debug message but don't throw.
+    console.warn('setupSearch: search input, results container, or app container missing.');
+    return;
+  }
+
+  function filterApps() {
+    const q = searchInput.value.trim().toLowerCase();
+    const tiles = Array.from(container.querySelectorAll('.content'));
+    let hasResults = false;
+
+    tiles.forEach(tile => {
+      const title = tile.dataset.title || '';
+      const desc = tile.dataset.desc || '';
+      const matches = !q || title.includes(q) || desc.includes(q);
+      tile.style.display = matches ? '' : 'none';
+      if (matches) hasResults = true;
+    });
+
+    // Update the small results area (optional)
+    resultsContainer.innerHTML = '';
+    if (!hasResults) {
+      resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
+    }
+  }
+
+  // Wire up events
+  searchInput.addEventListener('input', filterApps);
+  searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+
+  // Run once to ensure initial state (in case query has a value)
+  filterApps();
 }
 
 /** Small helper to escape text inserted as HTML to avoid accidental markup. */
