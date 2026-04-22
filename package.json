@@ -25,7 +25,7 @@
   "homepage": "https://github.com/nooby-games/Nooby#readme",
   "type": "module",
   "dependencies": {
-    "@vercel/analytics": "^1.4.1",
+    "@vercel/analytics": "^2.0.0",
     "netlify-plugin-cloudinary": "^1.17.0",
     "servor": "^4.0.2",
     "node-fetch": "^3.0.0"
