@@ -25,13 +25,13 @@ Visitors currently:
 
 ## Live Sites & Branch Previews
 
-### Production
-- **Firebase Hosting:** https://nooby-fc327.web.app
-- **GitHub Pages:** https://agent-red-surplus.github.io/Nooby-Games/
+| Branch | Firebase Hosting | GitHub Pages |
+| --- | --- | --- |
+| `master` (production) | [Open production site](https://nooby-fc327.web.app) | [Open production site](https://agent-red-surplus.github.io/Nooby-Games/) |
+| `Overhaul` (preview) | [Open Overhaul preview](https://nooby-fc327--p-afc827c8-amvk9z1h.web.app) | [Open Overhaul preview](https://agent-red-surplus.github.io/Nooby-Games/_previews/overhaul-afc827c8/) |
+| `gh-pages` (published output) | Uses the production/branch preview deployed from its source branch | [Open published site](https://agent-red-surplus.github.io/Nooby-Games/) |
 
-### Branch previews
-
-There are currently no active branch previews. The repository currently keeps `master` as the production source and `gh-pages` as the published GitHub Pages output. New branches can receive automatic previews when pushed, according to the deployment workflow.
+[View GitHub Actions deployments](https://github.com/Agent-Red-Surplus/Nooby-Games/actions). Each branch preview is updated when that branch is deployed. Firebase preview channels expire after 30 days and are refreshed by a later deployment.
 
 ## Managing announcements
 
