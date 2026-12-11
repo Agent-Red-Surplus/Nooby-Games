@@ -10,9 +10,10 @@ on:
 permissions:
   contents: write
 
+# One shared lock is important: every branch writes to the same gh-pages branch.
 concurrency:
-  group: nooby-deploy-${{ github.ref }}
-  cancel-in-progress: true
+  group: nooby-pages-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -27,42 +28,50 @@ jobs:
         id: meta
         shell: bash
         run: |
-          BRANCH="${GITHUB_REF_NAME}"
-          SLUG="$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//' | cut -c1-32)"
-          [ -n "$SLUG" ] || SLUG="branch"
+          BRANCH="\${GITHUB_REF_NAME}"
+          BASE_SLUG="$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//' | cut -c1-23)"
+          [ -n "$BASE_SLUG" ] || BASE_SLUG="branch"
+          HASH="$(printf '%s' "$BRANCH" | sha256sum | cut -c1-8)"
+          SLUG="\${BASE_SLUG}-\${HASH}"
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
           if [ "$BRANCH" = "master" ]; then
             echo "channel=live" >> "$GITHUB_OUTPUT"
             echo "production=true" >> "$GITHUB_OUTPUT"
           else
-            echo "channel=p-${SLUG:0:12}" >> "$GITHUB_OUTPUT"
+            echo "channel=p-$HASH" >> "$GITHUB_OUTPUT"
             echo "production=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Deploy production or branch preview to Firebase Hosting
-        continue-on-error: true
+        if: \${{ env.FIREBASE_SERVICE_ACCOUNT != '' && env.FIREBASE_PROJECT_ID != '' }}
         uses: FirebaseExtended/action-hosting-deploy@v0
+        env:
+          FIREBASE_SERVICE_ACCOUNT: \${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: \${{ vars.FIREBASE_PROJECT_ID }}
         with:
           entryPoint: ./source
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
-          channelId: ${{ steps.meta.outputs.channel }}
+          firebaseServiceAccount: \${{ env.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: \${{ env.FIREBASE_PROJECT_ID }}
+          channelId: \${{ steps.meta.outputs.channel }}
           expires: 30d
+
+      - name: Explain why Firebase deployment was skipped
+        if: \${{ env.FIREBASE_SERVICE_ACCOUNT == '' || env.FIREBASE_PROJECT_ID == '' }}
+        shell: bash
+        run: |
+          echo "::warning::Firebase deployment skipped. Configure FIREBASE_SERVICE_ACCOUNT (Actions secret) and FIREBASE_PROJECT_ID (Actions variable)."
+          echo "Firebase was skipped because its project ID and/or service-account secret is not configured." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prepare GitHub Pages branch
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          if git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages; then
+          if git clone --depth 1 --branch gh-pages "https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" pages; then
             echo "Using existing gh-pages branch."
           else
-            mkdir pages
-            cd pages
-            git init
-            git checkout --orphan gh-pages
-            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-            cd ..
+            echo "::error::Could not clone the existing gh-pages branch."
+            exit 1
           fi
           git -C pages config user.name "github-actions[bot]"
           git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -71,8 +80,8 @@ jobs:
       - name: Publish production or branch preview to GitHub Pages
         shell: bash
         run: |
-          if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
-            # Update the production root while preserving all branch previews.
+          if [ "\${{ steps.meta.outputs.production }}" = "true" ]; then
+            # Update the production root while preserving every branch preview.
             rsync -a --delete \
               --exclude='.git/' \
               --exclude='_previews/' \
@@ -86,7 +95,7 @@ jobs:
               --exclude='firebase.json' \
               source/ pages/
           else
-            DEST="pages/_previews/${{ steps.meta.outputs.slug }}"
+            DEST="pages/_previews/\${{ steps.meta.outputs.slug }}"
             rm -rf "$DEST"
             mkdir -p "$DEST"
             rsync -a \
@@ -102,7 +111,7 @@ jobs:
               source/ "$DEST/"
 
             # Resolve relative assets and links from this preview's root.
-            PREVIEW_BASE="/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/"
+            PREVIEW_BASE="/\${GITHUB_REPOSITORY#*/}/_previews/\${{ steps.meta.outputs.slug }}/"
             python3 - "$DEST" "$PREVIEW_BASE" <<'PY'
           import pathlib, re, sys
           root = pathlib.Path(sys.argv[1])
@@ -122,7 +131,7 @@ jobs:
           if git -C pages diff --cached --quiet; then
             echo "GitHub Pages already contains this version."
           else
-            git -C pages commit -m "Deploy ${GITHUB_REF_NAME} from ${GITHUB_SHA::7}"
+            git -C pages commit -m "Deploy \${GITHUB_REF_NAME} from \${GITHUB_SHA::7}"
             git -C pages push origin gh-pages
           fi
 
@@ -130,12 +139,12 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
+          if [ "\${{ steps.meta.outputs.production }}" = "true" ]; then
             echo "### Nooby Games production" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Firebase: https://${{ vars.FIREBASE_PROJECT_ID }}.web.app" >> "$GITHUB_STEP_SUMMARY"
-            echo "- GitHub Pages: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Firebase: https://\${{ vars.FIREBASE_PROJECT_ID }}.web.app (when Firebase credentials are configured)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- GitHub Pages: https://\${GITHUB_REPOSITORY_OWNER}.github.io/\${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "### Nooby Games branch preview: ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Firebase preview channel: ${{ steps.meta.outputs.channel }}" >> "$GITHUB_STEP_SUMMARY"
-            echo "- GitHub Pages: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Nooby Games branch preview: \${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Firebase preview channel: \${{ steps.meta.outputs.channel }} (when Firebase credentials are configured)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- GitHub Pages: https://\${GITHUB_REPOSITORY_OWNER}.github.io/\${GITHUB_REPOSITORY#*/}/_previews/\${{ steps.meta.outputs.slug }}/" >> "$GITHUB_STEP_SUMMARY"
           fi
