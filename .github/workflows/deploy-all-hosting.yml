@@ -1,0 +1,136 @@
+name: Deploy Nooby Games (Firebase + GitHub Pages)
+
+on:
+  push:
+    branches:
+      - '**'
+      - '!gh-pages'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nooby-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the branch being deployed
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Create safe branch preview name
+        id: meta
+        shell: bash
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          SLUG="$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//' | cut -c1-32)"
+          [ -n "$SLUG" ] || SLUG="branch"
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          if [ "$BRANCH" = "master" ]; then
+            echo "channel=live" >> "$GITHUB_OUTPUT"
+            echo "production=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "channel=p-${SLUG:0:12}" >> "$GITHUB_OUTPUT"
+            echo "production=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy production or branch preview to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: ${{ steps.meta.outputs.channel }}
+          expires: 30d
+
+      - name: Prepare GitHub Pages branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          if git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages; then
+            echo "Using existing gh-pages branch."
+          else
+            mkdir pages
+            cd pages
+            git init
+            git checkout --orphan gh-pages
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            cd ..
+          fi
+          git -C pages config user.name "github-actions[bot]"
+          git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Publish production or branch preview to GitHub Pages
+        shell: bash
+        run: |
+          if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
+            # Update the production root without deleting existing branch previews.
+            rsync -a --delete \
+              --exclude='.git/' \
+              --exclude='.github/' \
+              --exclude='node_modules/' \
+              --exclude='netlify/' \
+              --exclude='api/' \
+              --exclude='package.json' \
+              --exclude='package-lock.json' \
+              --exclude='netlify.toml' \
+              source/ pages/ 
+          else
+            DEST="pages/_previews/${{ steps.meta.outputs.slug }}"
+            rm -rf "$DEST"
+            mkdir -p "$DEST"
+            rsync -a \
+              --exclude='.git/' \
+              --exclude='.github/' \
+              --exclude='node_modules/' \
+              --exclude='netlify/' \
+              --exclude='api/' \
+              --exclude='package.json' \
+              --exclude='package-lock.json' \
+              --exclude='netlify.toml' \
+              source/ "$DEST/"
+
+            # Make relative links and assets resolve from this branch's preview root.
+            PREVIEW_BASE="/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/"
+            python3 - "$DEST" "$PREVIEW_BASE" <<'PY'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          base = sys.argv[2]
+          for path in root.rglob("*.html"):
+              try:
+                  content = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if "<head" in content.lower() and "<base " not in content.lower():
+                  import re
+                  content = re.sub(r"(<head[^>]*>)", r'\1\n    <base href="' + base + r'">', content, count=1, flags=re.I)
+                  path.write_text(content, encoding="utf-8")
+          PY
+          fi
+
+          git -C pages add -A
+          if git -C pages diff --cached --quiet; then
+            echo "GitHub Pages already contains this version."
+          else
+            git -C pages commit -m "Deploy ${GITHUB_REF_NAME} from ${GITHUB_SHA::7}"
+            git -C pages push origin gh-pages
+          fi
+
+      - name: Publish deployment URLs
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
+            echo "### Nooby Games production" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Firebase: https://${{ vars.FIREBASE_PROJECT_ID }}.web.app" >> "$GITHUB_STEP_SUMMARY"
+            echo "- GitHub Pages: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Nooby Games branch preview: ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Firebase preview channel: ${{ steps.meta.outputs.channel }}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- GitHub Pages: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/" >> "$GITHUB_STEP_SUMMARY"
+          fi
