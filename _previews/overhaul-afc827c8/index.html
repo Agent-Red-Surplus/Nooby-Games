@@ -6,132 +6,85 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="styles.css" rel="stylesheet">
     <title>Nooby!</title>
-    <link rel='icon' href="images/favicon/favicon.ico" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9251270711039721"
-     crossorigin="anonymous"></script>
-     <script src="javascript/loadingScreen.js"></script>
-     <meta name="google-adsense-account" content="ca-pub-9251270711039721">
+    <link rel="icon" href="images/favicon/favicon.ico">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9251270711039721" crossorigin="anonymous"></script>
+    <script src="javascript/loadingScreen.js"></script>
+    <meta name="google-adsense-account" content="ca-pub-9251270711039721">
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-      </script>
-      <script defer src="_vercel/insights/script.js"></script>
-    <script src="awsome-webdev/scripts/snowstorm.js"></script>
-    <script>
-        /*
-        //Snow storm settings
-        snowStorm.snowColor = '#ffffff';  
-        snowStorm.flakesMaxActive = 5000;   
-        snowStorm.useTwinkleEffect = true; 
-        //snowStorm.flakeBottom = null;
-        snowStorm.snowStick = true;
-        snowStorm.vMaxX = 2;
-        snowStorm.vMaxY = 10;
-        snowStorm.snowCharacter = '*';
-        */
     </script>
+    <script defer src="_vercel/insights/script.js"></script>
+    <script src="awsome-webdev/scripts/snowstorm.js"></script>
     <style>
-        /* Prevent horizontal scrolling on all devices */
-        html, body {
-            overflow-x: hidden;
-            width: 100%;
-        }
-
-        /* This rule makes layouts more predictable and prevents overflow */
-        * {
-            box-sizing: border-box;
-        }
-
-        .box {
-            padding: 0 15px;
-        }
-
-        /* Ensure nav buttons wrap instead of causing scroll */
-        nav {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        /* Fix for suggestion text overflow */
-        .suggestion-text {
-            max-width: 100%;
-            word-wrap: break-word;
-            text-align: center;
-        }
-
-        /* Optional: shrink text slightly on smaller screens kj*/
-        @media (max-width: 600px) {
-            .suggestion-text {
-                font-size: 0.95rem;
-            }
-        }
+        html, body { overflow-x: hidden; width: 100%; }
+        * { box-sizing: border-box; }
+        nav { display: flex; flex-wrap: wrap; justify-content: center; }
+        .suggestion-text { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+        @media (max-width: 600px) { .suggestion-text { font-size: .95rem; } }
     </style>
-<script type="text/javascript">
-var sc_project=13058758; 
-var sc_invisible=1; 
-var sc_security="7ddedbc6"; 
-</script>
-<script type="text/javascript"
-src="https://www.statcounter.com/counter/counter.js"
-async></script>
-<noscript><div class="statcounter"><a title="real time web
-analytics" href="https://statcounter.com/"
-target="_blank"><img class="statcounter"
-src="https://c.statcounter.com/13058758/0/7ddedbc6/1/"
-alt="real time web analytics"
-referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
-
+    <script>
+        var sc_project=13058758;
+        var sc_invisible=1;
+        var sc_security="7ddedbc6";
+    </script>
+    <script src="https://www.statcounter.com/counter/counter.js" async></script>
+    <noscript><div class="statcounter"><a title="real time web analytics" href="https://statcounter.com/" target="_blank"><img class="statcounter" src="https://c.statcounter.com/13058758/0/7ddedbc6/1/" alt="real time web analytics" referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 </head>
 <body>
-    <header class="home-header">
-        <div class="home-brand">
-            <p class="home-eyebrow">WELCOME TO</p>
-            <h1 class="title">NOOBY GAMES</h1>
-            <p class="home-tagline">Your place to play, explore, and discover.</p>
-        </div>
-    </header>
+    <div class="box">
+        <h1 class="title">Nooby 0.6.68</h1>
+    </div>
+
     <div id="nav-container"></div>
+
     <main class="home-main">
-        <section class="home-hero box" aria-labelledby="home-welcome-title">
-            <div class="home-hero-copy">
-                <p class="home-eyebrow">THE NOOBY GAMES EXPERIENCE</p>
-                <h2 id="home-welcome-title">Find your next game.</h2>
-                <p>Jump into a favorite, discover something new, and make the most of your break.</p>
-                <a class="home-primary-link" href="html/games.html">Explore all games <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="home-clock" id="clock">
-                <span class="home-clock-label">YOUR LOCAL TIME</span>
-                <strong id="time">--:--:--</strong>
-                <span id="day"></span>
-                <span id="date"></span>
-            </div>
+        <section class="box home-date-panel" id="clock" aria-label="Current date and time">
+            <p class="home-panel-heading">Here's today's date!</p>
+            <div id="time">--:--:--</div>
+            <div id="date"></div>
+            <div id="day"></div>
         </section>
-        <section class="home-section" aria-labelledby="featured-title">
-            <div class="home-section-heading">
-                <div><p class="home-eyebrow">HAND-PICKED PICKS</p><h2 id="featured-title">Featured games</h2></div>
-                <a class="home-text-link" href="html/games.html">View all games →</a>
-            </div>
-            <div id="featured-games" class="home-game-grid" aria-live="polite"><p class="home-loading">Loading games...</p></div>
+
+        <section class="box home-welcome-panel" aria-labelledby="home-welcome-title">
+            <h2 id="home-welcome-title">Welcome to Nooby Games!</h2>
+            <p>Find your next game, revisit a favorite, and explore everything Nooby has to offer.</p>
+            <a class="home-primary-link" href="html/games.html">Explore all games</a>
         </section>
-        <section class="home-search-panel box" aria-labelledby="home-search-title">
-            <p class="home-eyebrow">LOOKING FOR SOMETHING?</p>
-            <h2 id="home-search-title">Search the game library</h2>
+
+        <section class="box home-featured-panel" aria-labelledby="featured-title">
+            <h2 id="featured-title">Featured Games</h2>
+            <p class="home-panel-description">A few games to get you started.</p>
+            <div id="featured-games" class="home-game-grid" aria-live="polite">
+                <p class="home-loading">Loading games...</p>
+            </div>
+            <a class="home-text-link" href="html/games.html">View all games</a>
+        </section>
+
+        <section class="box home-search-panel" aria-labelledby="home-search-title">
+            <h2 id="home-search-title">Search Games</h2>
             <label class="home-search-label" for="home-game-search">Search by game title or category</label>
-            <input id="home-game-search" class="home-search-input" type="search" placeholder="Try Minecraft, platformer, racing..." autocomplete="off">
-            <div id="home-search-results" class="home-game-grid home-search-results" aria-live="polite"><p>Start typing to find a game.</p></div>
+            <input id="home-game-search" class="home-search-input" type="search" placeholder="Search for a game..." autocomplete="off">
+            <div id="home-search-results" class="home-game-grid home-search-results" aria-live="polite">
+                <p>Start typing to find a game.</p>
+            </div>
         </section>
-        <section class="home-shortcuts" aria-label="Explore Nooby Games">
-            <a class="home-shortcut-card" href="html/games.html"><span class="home-shortcut-icon" aria-hidden="true">🎮</span><span><strong>Games</strong><small>Browse the full library</small></span><span class="home-shortcut-arrow" aria-hidden="true">→</span></a>
-            <a class="home-shortcut-card" href="html/apps.html"><span class="home-shortcut-icon" aria-hidden="true">🧰</span><span><strong>Apps</strong><small>Explore useful tools</small></span><span class="home-shortcut-arrow" aria-hidden="true">→</span></a>
-            <a class="home-shortcut-card" href="html/movies.html"><span class="home-shortcut-icon" aria-hidden="true">🍿</span><span><strong>Movies</strong><small>Browse movie options</small></span><span class="home-shortcut-arrow" aria-hidden="true">→</span></a>
+
+        <section class="box home-shortcuts-panel" aria-label="Explore Nooby Games">
+            <h2>Explore More</h2>
+            <div class="home-shortcuts">
+                <a class="home-shortcut-card" href="html/games.html"><span class="home-shortcut-icon" aria-hidden="true">🎮</span><span><strong>Games</strong><small>Browse the full library</small></span></a>
+                <a class="home-shortcut-card" href="html/apps.html"><span class="home-shortcut-icon" aria-hidden="true">🧰</span><span><strong>Apps</strong><small>Explore useful tools</small></span></a>
+                <a class="home-shortcut-card" href="html/movies.html"><span class="home-shortcut-icon" aria-hidden="true">🍿</span><span><strong>Movies</strong><small>Browse movie options</small></span></a>
+            </div>
         </section>
     </main>
-    <script src='javascript/script.js'></script>
+
+    <script src="javascript/script.js"></script>
     <script src="javascript/navLoader.js"></script>
     <script src="javascript/footer.js"></script>
     <script src="javascript/404.js"></script>
     <script src="javascript/gameData.js"></script>
-    <script src='javascript/announcement.js'></script>
+    <script src="javascript/announcement.js"></script>
     <script src="awsome-webdev/scripts/home.js"></script>
 </body>
 </html>
