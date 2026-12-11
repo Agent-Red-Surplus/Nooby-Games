@@ -10,10 +10,11 @@ on:
 permissions:
   contents: write
 
-# Same-branch updates replace stale runs; different branches can deploy concurrently.
+# Serialize all branch deployments so Firebase and GitHub Pages publishing
+# cannot overlap and race while updating the shared gh-pages branch.
 concurrency:
-  group: nooby-deploy-${{ github.ref }}
-  cancel-in-progress: true
+  group: nooby-deploy-all-hosting
+  cancel-in-progress: false
 
 jobs:
   deploy:
