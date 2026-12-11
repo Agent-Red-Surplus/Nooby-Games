@@ -1,51 +1,51 @@
-[debug] [2026-12-11T21:43:39.390Z] ----------------------------------------------------------------------
-[debug] [2026-12-11T21:43:39.392Z] Command:       /usr/local/bin/node /home/runner/.npm/_npx/ba4f1959e38407b5/node_modules/.bin/firebase deploy --only hosting --project nooby-fc327 --debug
-[debug] [2026-12-11T21:43:39.392Z] CLI Version:   15.39.0
-[debug] [2026-12-11T21:43:39.392Z] Platform:      linux
-[debug] [2026-12-11T21:43:39.392Z] Node Version:  v24.22.3
-[debug] [2026-12-11T21:43:39.393Z] Detected Agent: unknown
-[debug] [2026-12-11T21:43:39.393Z] Time:          Fri Dec 11 2026 21:43:39 GMT+0000 (Coordinated Universal Time)
-[debug] [2026-12-11T21:43:39.393Z] ----------------------------------------------------------------------
+[debug] [2026-12-11T21:48:11.000Z] ----------------------------------------------------------------------
+[debug] [2026-12-11T21:48:11.001Z] Command:       /usr/local/bin/node /home/runner/.npm/_npx/ba4f1959e38407b5/node_modules/.bin/firebase deploy --only hosting --project nooby-fc327 --debug
+[debug] [2026-12-11T21:48:11.001Z] CLI Version:   15.39.0
+[debug] [2026-12-11T21:48:11.002Z] Platform:      linux
+[debug] [2026-12-11T21:48:11.002Z] Node Version:  v24.22.3
+[debug] [2026-12-11T21:48:11.002Z] Detected Agent: unknown
+[debug] [2026-12-11T21:48:11.002Z] Time:          Fri Dec 11 2026 21:48:11 GMT+0000 (Coordinated Universal Time)
+[debug] [2026-12-11T21:48:11.002Z] ----------------------------------------------------------------------
 [debug] 
-[debug] [2026-12-11T21:43:40.086Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
-[debug] [2026-12-11T21:43:40.175Z] Running auto auth
-[debug] [2026-12-11T21:43:40.175Z] [iam] checking project nooby-fc327 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
-[debug] [2026-12-11T21:43:40.177Z] No OAuth tokens found
-[debug] [2026-12-11T21:43:40.178Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions [none]
-[debug] [2026-12-11T21:43:40.178Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions  x-goog-user-project=nooby-fc327
-[debug] [2026-12-11T21:43:40.178Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
-[debug] [2026-12-11T21:43:40.425Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions 200
-[debug] [2026-12-11T21:43:40.425Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
-[debug] [2026-12-11T21:43:40.426Z] No OAuth tokens found
-[debug] [2026-12-11T21:43:40.426Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com [none]
-[debug] [2026-12-11T21:43:40.426Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com  x-goog-user-project=nooby-fc327
-[debug] [2026-12-11T21:43:40.846Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com 403
-[debug] [2026-12-11T21:43:40.846Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com [omitted]
-[debug] [2026-12-11T21:43:40.847Z] [hosting] failed to ensure Hosting API is enabled: Request to https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com had HTTP Error: 403, Permission denied to get service [firebasehosting.googleapis.com]
-Help Token: AaVM3aMhlb5qijoMy0r0DYGJTpsJIcGbVhaH3yOFDxmEMCNXiOZkcJG6K3zadmxTbKVzd-cT4nhaJ2H8Wo5qUnWTTw2bV-pMsmlWbQpKGl-IvF7X
+[debug] [2026-12-11T21:48:11.546Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-11T21:48:11.633Z] Running auto auth
+[debug] [2026-12-11T21:48:11.634Z] [iam] checking project nooby-fc327 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-11T21:48:11.635Z] No OAuth tokens found
+[debug] [2026-12-11T21:48:11.636Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions [none]
+[debug] [2026-12-11T21:48:11.636Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions  x-goog-user-project=nooby-fc327
+[debug] [2026-12-11T21:48:11.636Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-11T21:48:11.746Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions 200
+[debug] [2026-12-11T21:48:11.747Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/nooby-fc327:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-11T21:48:11.747Z] No OAuth tokens found
+[debug] [2026-12-11T21:48:11.748Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com [none]
+[debug] [2026-12-11T21:48:11.748Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com  x-goog-user-project=nooby-fc327
+[debug] [2026-12-11T21:48:12.057Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com 403
+[debug] [2026-12-11T21:48:12.057Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com [omitted]
+[debug] [2026-12-11T21:48:12.058Z] [hosting] failed to ensure Hosting API is enabled: Request to https://serviceusage.googleapis.com/v1/projects/nooby-fc327/services/firebasehosting.googleapis.com had HTTP Error: 403, Permission denied to get service [firebasehosting.googleapis.com]
+Help Token: AfXCFJb2vbOisxhfLGpeTUDgOzpqXXjNTVaoGrj9LyRMJvtg0vqKhn62185O-fSQWIKZSljmtXGx4kr7FLM2Jj7wdTdPwH1Sl_PxHRh2_A_Otl8Y
 [warn] ⚠  hosting: Unable to check whether firebasehosting.googleapis.com is enabled on project nooby-fc327. Grant the caller the roles/serviceusage.serviceUsageConsumer role to check API enablement, or ensure the API is enabled at https://console.cloud.google.com/apis/library/firebasehosting.googleapis.com?project=nooby-fc327 if subsequent requests fail. 
-[debug] [2026-12-11T21:43:40.848Z] No OAuth tokens found
-[debug] [2026-12-11T21:43:40.848Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/nooby-fc327 [none]
-[debug] [2026-12-11T21:43:41.012Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/nooby-fc327 200
-[debug] [2026-12-11T21:43:41.012Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/nooby-fc327 {"projectId":"nooby-fc327","projectNumber":"242171135554","displayName":"Nooby-Games","name":"projects/nooby-fc327","resources":{"hostingSite":"nooby-fc327"},"state":"ACTIVE","etag":"1_ddd815af-6653-46bc-b03c-919a1547c076"}
+[debug] [2026-12-11T21:48:12.059Z] No OAuth tokens found
+[debug] [2026-12-11T21:48:12.059Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/nooby-fc327 [none]
+[debug] [2026-12-11T21:48:12.323Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/nooby-fc327 200
+[debug] [2026-12-11T21:48:12.323Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/nooby-fc327 {"projectId":"nooby-fc327","projectNumber":"242171135554","displayName":"Nooby-Games","name":"projects/nooby-fc327","resources":{"hostingSite":"nooby-fc327"},"state":"ACTIVE","etag":"1_ddd815af-6653-46bc-b03c-919a1547c076"}
 [info] 
 [info] === Deploying to 'nooby-fc327'...
 [info] 
 [info] i  deploying hosting 
-[debug] [2026-12-11T21:43:41.014Z] No OAuth tokens found
-[debug] [2026-12-11T21:43:41.014Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327 [none]
-[debug] [2026-12-11T21:43:41.431Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327 200
-[debug] [2026-12-11T21:43:41.431Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327 {"name":"projects/nooby-fc327/sites/nooby-fc327","defaultUrl":"https://nooby-fc327.web.app","type":"DEFAULT_SITE"}
-[debug] [2026-12-11T21:43:41.432Z] No OAuth tokens found
-[debug] [2026-12-11T21:43:41.432Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions [none]
-[debug] [2026-12-11T21:43:41.432Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase--action-hosting-deploy"}}
-[debug] [2026-12-11T21:43:41.534Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions 429
-[debug] [2026-12-11T21:43:41.534Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions {"error":{"code":429,"message":"You have exceeded the Hosting storage quota for your Firebase project, so you cannot deploy to your site right now. Visit the Firebase console to either manage your Hosting storage or upgrade to the Blaze plan.\n \nTip: Manage your Hosting storage by setting the number of releases to keep for each channel so that older releases are automatically deleted. Learn more: https://firebase.google.com/docs/hosting/manage-releases#release-storage-settings","status":"RESOURCE_EXHAUSTED"}}
+[debug] [2026-12-11T21:48:12.325Z] No OAuth tokens found
+[debug] [2026-12-11T21:48:12.325Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327 [none]
+[debug] [2026-12-11T21:48:12.878Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327 200
+[debug] [2026-12-11T21:48:12.878Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327 {"name":"projects/nooby-fc327/sites/nooby-fc327","defaultUrl":"https://nooby-fc327.web.app","type":"DEFAULT_SITE"}
+[debug] [2026-12-11T21:48:12.879Z] No OAuth tokens found
+[debug] [2026-12-11T21:48:12.879Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions [none]
+[debug] [2026-12-11T21:48:12.879Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase--action-hosting-deploy"}}
+[debug] [2026-12-11T21:48:13.113Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions 429
+[debug] [2026-12-11T21:48:13.113Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions {"error":{"code":429,"message":"You have exceeded the Hosting storage quota for your Firebase project, so you cannot deploy to your site right now. Visit the Firebase console to either manage your Hosting storage or upgrade to the Blaze plan.\n \nTip: Manage your Hosting storage by setting the number of releases to keep for each channel so that older releases are automatically deleted. Learn more: https://firebase.google.com/docs/hosting/manage-releases#release-storage-settings","status":"RESOURCE_EXHAUSTED"}}
 [error] 
 [error] Error: Request to https://firebasehosting.googleapis.com/v1beta1/projects/nooby-fc327/sites/nooby-fc327/versions had HTTP Error: 429, You have exceeded the Hosting storage quota for your Firebase project, so you cannot deploy to your site right now. Visit the Firebase console to either manage your Hosting storage or upgrade to the Blaze plan.
  
 Tip: Manage your Hosting storage by setting the number of releases to keep for each channel so that older releases are automatically deleted. Learn more: https://firebase.google.com/docs/hosting/manage-releases#release-storage-settings
-[debug] [2026-12-11T21:43:41.535Z] Error Context: {
+[debug] [2026-12-11T21:48:13.114Z] Error Context: {
   "body": {
     "error": {
       "code": 429,
