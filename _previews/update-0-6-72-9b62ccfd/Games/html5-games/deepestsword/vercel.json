@@ -1,0 +1,10 @@
+{
+    "version": 2,
+    "routes": [
+      {
+        "src": "/Games/html5-games/deepestsword/(.*)",
+        "dest": "/Games/html5-games/deepestsword/$1"
+      }
+    ]
+  }
+  
