@@ -44,7 +44,7 @@ jobs:
           if not config["url"] or not config["anonKey"]:
               raise SystemExit("Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secret.")
           Path("javascript/supabase-config.js").write_text(
-              "window.NOOBY_SUPABASE_CONFIG = " + json.dumps(config) + ";\\n",
+              "window.NOOBY_SUPABASE_CONFIG = " + json.dumps(config) + ";\n",
               encoding="utf-8",
           )
 
