@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      FIREBASE_PROJECT_ID: nooby-fc327nooby-fc327
     steps:
       - name: Check out the branch being deployed
         uses: actions/checkout@v4
@@ -156,7 +156,7 @@ jobs:
         run: |
           if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
             echo "### Nooby Games production" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Firebase: https://${{ vars.FIREBASE_PROJECT_ID }}.web.app (when Firebase credentials are configured)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Firebase: https://nooby-fc327.web.app (when Firebase credentials are configured)" >> "$GITHUB_STEP_SUMMARY"
             echo "- GitHub Pages: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "### Nooby Games branch preview: ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
