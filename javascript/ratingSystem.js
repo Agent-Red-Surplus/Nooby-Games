@@ -243,14 +243,8 @@ function initializeRatingSystem(currentGameId) {
             likeCountSpan.textContent = data.likes;
             dislikeCountSpan.textContent = data.dislikes;
         } else {
-            // If data is null, it means no entry exists. We can now create it.
-            const { error: insertError } = await supabase
-                .from('game_ratings')
-                .insert([{ game_id: gameId, likes: 0, dislikes: 0 }]);
-
-            if (insertError) {
-                console.error('Error creating new game rating entry:', insertError);
-            }
+            likeCountSpan.textContent = 0;
+            dislikeCountSpan.textContent = 0;
         }
     }
 
@@ -389,95 +383,41 @@ async function handleVote(voteType) {
         return;
     }
 
-    const { data: currentRatings, error: ratingsError } = await supabase
+    const { data, error } = await supabase.rpc('cast_game_vote', {
+        p_game_id: gameId,
+        p_vote_type: voteType
+    });
+
+    if (error) {
+        console.error('Error saving vote:', error);
+        alert('Your vote could not be saved. Please try again.');
+        return;
+    }
+
+    if (data && data.length) {
+        likeCountSpan.textContent = data[0].likes;
+        dislikeCountSpan.textContent = data[0].dislikes;
+    } else {
+        await refreshGameRatings();
+    }
+
+    await checkUserVote(user);
+}
+
+async function refreshGameRatings() {
+    const { data, error } = await supabase
         .from('game_ratings')
         .select('likes, dislikes')
         .eq('game_id', gameId)
         .maybeSingle();
-    
-    if (ratingsError) {
-        console.error('Error fetching current ratings:', ratingsError);
+
+    if (error) {
+        console.error('Error refreshing game ratings:', error);
         return;
     }
-    const currentLikes = currentRatings ? currentRatings.likes : 0;
-    const currentDislikes = currentRatings ? currentRatings.dislikes : 0;
 
-    const { data: existingVote, error: fetchError } = await supabase
-        .from('user_votes')
-        .select('vote_type')
-        .eq('user_id', user.id)
-        .eq('game_id', gameId)
-        .maybeSingle();
-    
-    if (fetchError) {
-        console.error('Error fetching existing vote:', fetchError);
-        return;
-    }
-    
-    const currentVoteType = existingVote ? existingVote.vote_type : null;
-    let newLikes = currentLikes;
-    let newDislikes = currentDislikes;
-    let newVoteType;
-
-    if (currentVoteType === voteType) {
-        newVoteType = null;
-        if (voteType === 'likes') {
-            newLikes = Math.max(0, newLikes - 1);
-        } else {
-            newDislikes = Math.max(0, newDislikes - 1);
-        }
-    } else {
-        newVoteType = voteType;
-        if (currentVoteType === null) {
-            if (newVoteType === 'likes') {
-                newLikes++;
-            } else {
-                newDislikes++;
-            }
-        } else {
-            if (currentVoteType === 'likes') {
-                newLikes = Math.max(0, newLikes - 1);
-                newDislikes++;
-            } else {
-                newDislikes = Math.max(0, newDislikes - 1);
-                newLikes++;
-            }
-        }
-    }
-
-    if (newVoteType !== null) {
-        const { error: upsertError } = await supabase
-            .from('user_votes')
-            .upsert({ user_id: user.id, game_id: gameId, vote_type: newVoteType }, { onConflict: 'user_id, game_id' }); // FIX: Added onConflict option to resolve the duplicate key error.
-        if (upsertError) {
-            console.error('Error upserting vote:', upsertError);
-            return;
-        }
-    } else {
-        const { error: deleteError } = await supabase
-            .from('user_votes')
-            .delete()
-            .eq('user_id', user.id)
-            .eq('game_id', gameId);
-        if (deleteError) {
-            console.error('Error un-voting:', deleteError);
-            return;
-        }
-    }
-
-    const { error: updateError } = await supabase
-        .from('game_ratings')
-        .update({ likes: newLikes, dislikes: newDislikes })
-        .eq('game_id', gameId);
-
-    if (updateError) {
-        console.error('Error updating ratings:', updateError);
-        return;
-    }
-    
-    checkUserVote(user);
-    likeCountSpan.textContent = newLikes;
-    dislikeCountSpan.textContent = newDislikes;
+    likeCountSpan.textContent = data?.likes ?? 0;
+    dislikeCountSpan.textContent = data?.dislikes ?? 0;
 }
 
 /** Handles adding or removing a game from a user's favorites. */
@@ -568,13 +508,20 @@ async function fetchAndDisplayComments() {
             const commentDate = new Date(comment.created_at);
             const formattedDate = commentDate.toLocaleDateString() + ' at ' + commentDate.toLocaleTimeString();
 
-            commentElement.innerHTML = `
-                <div class="flex items-center space-x-2">
-                    <span class="font-bold text-indigo-600">${comment.username || 'Anonymous'}</span>
-                    <span class="text-xs text-gray-500">${formattedDate}</span>
-                </div>
-                <p class="mt-2 text-gray-800">${comment.comment_text}</p>
-            `;
+            const header = document.createElement('div');
+            header.className = 'flex items-center space-x-2';
+            const name = document.createElement('span');
+            name.className = 'font-bold text-indigo-600';
+            name.textContent = comment.username || 'Anonymous';
+            const timestamp = document.createElement('span');
+            timestamp.className = 'text-xs text-gray-500';
+            timestamp.textContent = formattedDate;
+            header.append(name, timestamp);
+
+            const body = document.createElement('p');
+            body.className = 'mt-2 text-gray-800';
+            body.textContent = comment.comment_text;
+            commentElement.append(header, body);
             commentsContainer.appendChild(commentElement);
         });
     } else {
