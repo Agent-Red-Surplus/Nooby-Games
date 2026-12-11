@@ -482,10 +482,31 @@ embed {
 
 /* Grouping the icon and its counter together */
 .rating-group {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     cursor: pointer;
-    gap: 12px; /* Space between the icon and the count */
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    padding: 6px 10px;
+    min-height: 56px;
+    border-radius: 10px;
+    visibility: visible;
+    opacity: 1;
+}
+
+.rating-group:focus-visible {
+    outline: 3px solid #176baa;
+    outline-offset: 3px;
+}
+
+.rating-group .rating-label {
+    color: #fff;
+    font-size: 17px;
+    font-weight: bold;
 }
 
 /* Base styles for the icons */
