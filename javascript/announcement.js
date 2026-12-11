@@ -2,25 +2,33 @@
   "use strict";
 
   const STORAGE_KEY = "nooby.dismissedAnnouncements";
-  const scriptUrl = document.currentScript ? document.currentScript.src : new URL("javascript/announcement.js", window.location.href).href;
-  const dataUrl = new URL("../announcements.json", scriptUrl);
+  // Keep a local fallback so the announcement remains visible even if the JSON
+  // request is blocked by a preview path, cache, or hosting configuration.
+  const fallbackAnnouncements = [{
+    id: "site-update-2026-01",
+    title: "Update",
+    date: "Site update",
+    priority: 10,
+    message: "I have started working on the site again! :):",
+    paragraphs: [
+      { link: { label: "PulsarHub", href: "https://docs.google.com/document/d/1_B7cojjKCls7cxq9qPFYBIQM2Wg0-PD0AgbJW-ptzBM/edit?tab=t.t3sl12s00kno" } },
+      { text: "Email me for any questions/developer things:", link: { label: "apet2804@mpsedu.org", href: "mailto:apet2804@mpsedu.org" } },
+      "I would like to thank y'all for such a good year, and I hope to continue later into 2026."
+    ]
+  }];
 
   function readDismissed() {
     try {
-      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return new Set(Array.isArray(value) ? value : []);
-    } catch (error) {
-      console.warn("Announcements: could not read dismissed items.", error);
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch (_) {
       return new Set();
     }
   }
 
   function saveDismissed(dismissed) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...dismissed]));
-    } catch (error) {
-      console.warn("Announcements: dismissal could not be saved.", error);
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...dismissed])); }
+    catch (_) { /* Storage can be unavailable in private browsing. */ }
   }
 
   function isActive(item, now) {
@@ -31,26 +39,22 @@
       (!ends || (!Number.isNaN(ends.getTime()) && ends >= now));
   }
 
-  function addText(parent, text, tag = "p") {
-    const element = document.createElement(tag);
-    element.textContent = String(text ?? "");
-    parent.appendChild(element);
-    return element;
+  function addText(parent, value) {
+    const p = document.createElement("p");
+    p.textContent = String(value ?? "");
+    parent.appendChild(p);
   }
 
-  function renderAnnouncement(item, dismissed) {
+  function render(item, dismissed) {
     const card = document.createElement("section");
     card.className = "announcement-card";
     card.dataset.announcementId = item.id;
-    card.setAttribute("aria-labelledby", `announcement-title-${item.id}`);
 
     const header = document.createElement("div");
     header.className = "announcement-header";
-
-    const heading = document.createElement("h2");
-    heading.id = `announcement-title-${item.id}`;
-    heading.textContent = item.title;
-    header.appendChild(heading);
+    const title = document.createElement("h2");
+    title.textContent = item.title;
+    header.appendChild(title);
 
     if (item.date) {
       const date = document.createElement("time");
@@ -60,33 +64,32 @@
     }
     card.appendChild(header);
 
-    if (item.message) addText(card, item.message, "p");
-
+    if (item.message) addText(card, item.message);
     if (Array.isArray(item.paragraphs)) {
-      item.paragraphs.forEach((paragraph) => {
-        if (typeof paragraph === "string") {
-          addText(card, paragraph);
-          return;
+      for (const entry of item.paragraphs) {
+        if (typeof entry === "string") {
+          addText(card, entry);
+          continue;
         }
-        const row = document.createElement("p");
-        if (paragraph && paragraph.text) row.appendChild(document.createTextNode(paragraph.text + " "));
-        if (paragraph && paragraph.link && paragraph.link.href && paragraph.link.label) {
+        if (!entry || typeof entry !== "object") continue;
+        const p = document.createElement("p");
+        if (entry.text) p.appendChild(document.createTextNode(entry.text + " "));
+        if (entry.link && entry.link.href && entry.link.label) {
           const link = document.createElement("a");
-          link.href = paragraph.link.href;
-          link.textContent = paragraph.link.label;
+          link.href = entry.link.href;
+          link.textContent = entry.link.label;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          row.appendChild(link);
+          p.appendChild(link);
         }
-        if (row.textContent.trim()) card.appendChild(row);
-      });
+        if (p.textContent.trim()) card.appendChild(p);
+      }
     }
 
     const close = document.createElement("button");
     close.type = "button";
     close.className = "announcement-dismiss";
     close.textContent = "Dismiss";
-    close.setAttribute("aria-label", `Dismiss announcement: ${item.title}`);
     close.addEventListener("click", () => {
       dismissed.add(item.id);
       saveDismissed(dismissed);
@@ -98,52 +101,46 @@
     return card;
   }
 
+  function showAnnouncements(items) {
+    const dismissed = readDismissed();
+    const now = new Date();
+    const active = items
+      .filter(item => isActive(item, now) && !dismissed.has(item.id))
+      .sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0));
+    if (!active.length) return;
+
+    // Avoid duplicate banners if this script is evaluated more than once.
+    document.getElementById("announcements")?.remove();
+    const region = document.createElement("aside");
+    region.id = "announcements";
+    region.className = "announcements-region";
+    region.setAttribute("aria-label", "Site announcements");
+    region.setAttribute("aria-live", "polite");
+    active.forEach(item => region.appendChild(render(item, dismissed)));
+
+    const clock = document.createElement("p");
+    clock.className = "announcement-clock";
+    clock.textContent = "Here's today's date! " + new Date().toLocaleString();
+    region.prepend(clock);
+    document.body.insertBefore(region, document.body.firstChild);
+  }
+
   async function loadAnnouncements() {
+    // Render immediately; network failure must never make the announcement vanish.
+    showAnnouncements(fallbackAnnouncements);
     try {
-      const response = await fetch(dataUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      const script = document.querySelector('script[src$="javascript/announcement.js"]');
+      const scriptUrl = script ? script.src : new URL("javascript/announcement.js", document.baseURI).href;
+      const dataUrl = new URL("../announcements.json", scriptUrl);
+      dataUrl.searchParams.set("_", String(Date.now()));
+      const response = await fetch(dataUrl.href, { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
       const items = Array.isArray(data) ? data : data.announcements;
-      if (!Array.isArray(items)) throw new Error("announcements.json must contain an announcements array.");
-
-      const dismissed = readDismissed();
-      const now = new Date();
-      const active = items
-        .filter((item) => isActive(item, now) && !dismissed.has(item.id))
-        .sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0));
-
-      if (!active.length) return;
-
-      const region = document.createElement("aside");
-      region.id = "announcements";
-      region.className = "announcements-region";
-      region.setAttribute("aria-label", "Site announcements");
-      region.setAttribute("aria-live", "polite");
-      active.forEach((item) => region.appendChild(renderAnnouncement(item, dismissed)));
-
-      // Keep the date/time information that appeared in the previous announcement popup.
-      const clock = document.createElement("p");
-      clock.className = "announcement-clock";
-      clock.setAttribute("aria-label", "Current local date and time");
-      const dateLine = document.createElement("span");
-      dateLine.textContent = "Here's today's date! ";
-      const time = document.createElement("time");
-      const date = document.createElement("span");
-      const day = document.createElement("span");
-      clock.append(dateLine, time, document.createTextNode(" · "), date, document.createTextNode(" · "), day);
-      region.prepend(clock);
-      const updateClock = () => {
-        const now = new Date();
-        time.textContent = now.toLocaleTimeString();
-        date.textContent = now.toLocaleDateString();
-        day.textContent = now.toLocaleString("default", { weekday: "long" });
-      };
-      updateClock();
-      window.setInterval(updateClock, 1000);
-
-      document.body.prepend(region);
+      if (!Array.isArray(items)) throw new Error("Missing announcements array");
+      showAnnouncements(items);
     } catch (error) {
-      console.error("Announcements could not be loaded:", error);
+      console.warn("Using built-in announcement because announcements.json could not be loaded.", error);
     }
   }
 
