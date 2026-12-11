@@ -39,3 +39,17 @@ Visitors currently:
 
 Every push to a configured branch triggers a deployment. Firebase preview links are temporary and currently expire after **30 days**; a new deployment may generate a new Firebase preview URL. GitHub Pages previews remain available until that branch preview is replaced or removed.
 
+
+## Managing announcements
+
+Site announcements are managed in [`announcements.json`](announcements.json). No backend or cloud dashboard is required.
+
+- Add another object inside the `announcements` array to publish another announcement.
+- Give every announcement a unique, stable `id`. A visitor's dismissal is saved per ID in their browser.
+- Use `title`, optional `date`, optional `message`, and optional `paragraphs`.
+- A paragraph can be plain text, or an object with `text` and a `link` containing `label` and `href`.
+- Optional `priority` sorts higher-priority announcements first.
+- Optional `startsAt` and `endsAt` accept date strings; announcements outside that window are hidden.
+- To make an announcement appear again for visitors who dismissed it, change its `id` when publishing the revised announcement.
+
+The renderer uses text nodes for announcement copy and links, so announcement text is not interpreted as executable HTML. Dismissals are stored locally in the visitor's browser; announcements are loaded from the static JSON file on every page that includes `javascript/announcement.js`.
