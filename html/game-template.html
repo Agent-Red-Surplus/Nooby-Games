@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel='icon' href="../images/favicon/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Game Title</title> <link type='text/css' href="../styles.css" rel="stylesheet">
+    <script src="../javascript/loadingScreen.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+
+    <script type="text/javascript" src="../javascript/emulatorjs/data/loader.js"></script>
+
+    <style>
+        /* --- Restored Original .game-container Style --- */
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- Other Internal Styles --- */
+         .popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); display: none; justify-content: center;
+            align-items: center; z-index: 2000;
+         }
+         .popup-content {
+            background: white; padding: 30px; border-radius: 10px; text-align: center;
+            color: black; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative;
+            max-width: 400px; width: 90%;
+         }
+         .close-button {
+            position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer;
+         }
+         /* Removed .auth-buttons-container style from here as it's now inline */
+         .auth-form { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+         .auth-form input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+         .auth-form button { cursor: pointer; }
+         .oauth-buttons-container { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+
+         .comment-section-container {
+            background-color: rgb(165,188,80); border-radius: 10px; padding: 20px; margin: 10px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+         }
+        .comment-card {
+            background-color: rgb(244,204,67); padding: 15px; border-radius: 10px; margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); border: 2px solid black; color: rgb(86, 72, 72);
+            transition: transform 0.2s ease-in-out;
+        }
+        .comment-card:hover { transform: scale(1.01); }
+        .comment-header {
+            display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid black;
+            padding-bottom: 8px; margin-bottom: 8px;
+        }
+        .comment-username { font-weight: bold; font-size: 1.3em; color: rgb(23,107,170); }
+        .comment-timestamp { font-size: 0.8em; color: rgb(86, 72, 72); }
+        .comment-text { color: rgb(86, 72, 72); line-height: 1.5; }
+        #comments-container { max-height: 400px; overflow-y: auto; padding: 10px; border-radius: 10px; }
+        #comments-container::-webkit-scrollbar { width: 12px; }
+        #comments-container::-webkit-scrollbar-track { background: rgb(165,188,80); border-radius: 10px; }
+        #comments-container::-webkit-scrollbar-thumb { background-color: #176baa; border-radius: 10px; border: 2px solid rgb(165,188,80); }
+        .comment-form-container {
+            background-color: #176baa; padding: 20px; border-radius: 10px; margin-top: 20px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        }
+        .comment-form-container h4 { color: white; font-size: 1.5em; margin-bottom: 15px; }
+        .comment-form-container form { display: flex; flex-direction: column; gap: 15px; }
+        .comment-form-container label { font-size: 1em; font-weight: bold; color: rgb(86, 72, 72); }
+        .comment-form-container input, .comment-form-container textarea {
+            padding: 10px; border-radius: 5px; border: 2px solid black; box-shadow: 0 1px 2px rgba(0,0,0,0.1) inset;
+            font-family: Arial, sans-serif; background-color: white; color: black; transition: box-shadow 0.2s;
+        }
+        .comment-form-container input:focus, .comment-form-container textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(23, 107, 170, 0.5); }
+        .comment-form-container button {
+            border-radius: 50px; border: none; background-color: rgb(244,204,67); color: rgb(86, 72, 72);
+            font-size: 24px; font-weight: bold; transition: transform 0.5s; padding: 10px 20px;
+            display: inline-block; position: relative; cursor: pointer;
+        }
+        .comment-form-container button:hover {
+            background-color: white; transform: translateY(-5px); border: black 5px solid; color:rgb(86, 72, 72);
+            box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        }
+
+        /* --- Minimal Game Player Container Styles --- */
+        #game-player-container {
+             /* NO width, height, padding-bottom, position, background, overflow here */
+             /* Styling comes from .frame class in styles.css */
+        }
+
+        /* This rule positions the actual game content INSIDE the frame */
+         #game-player-container > *:not(#loadingScreen) { /* Target game elements, exclude loading screen */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 10px; /* Match parent (.frame) radius */
+         }
+
+        /* --- Save Manager Styles --- */
+        #save-manager {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        #save-manager-info {
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 5px;
+            font-size: 0.8em;
+        }
+         #loadingScreen {
+            position: absolute; /* Needs to overlay the container */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('./images/loading-screen.png') no-repeat center center; /* Ensure this image exists */
+            background-size: cover;
+            z-index: 1000; /* Ensure it's above game elements initially */
+            border-radius: 10px; /* Match frame border-radius */
+            display: none; /* Initially hidden, shown by JS */
+            pointer-events: none; /* Allow clicks to pass through if needed */
+        }
+         /* Removed .game-container rule with position relative, let the one above take precedence */
+
+    </style>
+
+</head>
+<body>
+    <div class='box'>
+        <h1 class='title' id="gameTitle">Game Title</h1>
+    </div>
+    <div id="nav-container">
+        </div>
+    <div class='box'>
+        <div class="game-container">
+            <div class="rating-buttons-container">
+                 <div class="rating-group like-button" id="likeButton"><img src="../images/like-icon.png" alt="Like Icon" class="rating-icon like-icon"><span class="rating-count" id="likeCount">0</span></div>
+                 <div class="rating-group dislike-button" id="dislikeButton"><img src="../images/like-icon.png" alt="Dislike Icon" class="rating-icon dislike-icon"><span class="rating-count" id="dislikeCount">0</span></div>
+                 <div class="rating-group favorite-button" id="favoriteButton"><img src="../images/heart-icon.png" alt="Favorite Icon" class="rating-icon heart-icon"></div>
+                 <div class="rating-group comment-button" id="commentButton"><button class="allButton">Comment</button></div>
+            </div>
+
+            <div id="auth-buttons-container" class="auth-buttons-container" style="display: none;">
+                 <button id="auth-button" class="allButton">Sign in to rate</button>
+            </div>
+
+            <div id="game-player-container" class='frame'>
+                 <div id="loadingScreen"></div> </div>
+        </div>
+
+        <hr>
+        <button class="allButton" id="fullscreenButton">Play in Fullscreen!</button>
+        <hr>
+
+        <div id="save-manager-container" style="display: none;">
+             <h3>Save Management</h3>
+            <div id="save-manager">
+                <button class="allButton" id="exportSaveButton">Export Save State</button>
+                <button class="allButton" id="importSaveButton">Import Save State</button>
+            </div>
+            <input type="file" id="importFileInput" style="display: none;" accept=".state,.sav" />
+            <p id="save-manager-info"></p>
+        </div>
+    </div>
+
+    <div id="auth-popup" class="popup-overlay">
+        <div class="popup-content">
+            <span id="close-popup" class="close-button">&times;</span>
+            <h3 id="popup-title">Sign in to rate</h3>
+            <div id="auth-message"></div>
+            <form id="email-auth-form" class="auth-form">
+                <input type="email" id="email-input" placeholder="Email" required>
+                <input type="password" id="password-input" placeholder="Password" required>
+                <button type="submit" id="submit-auth-button" class="allButton">Sign In</button>
+                <a href="#" id="forgot-password-link">Forgot Password?</a>
+            </form>
+            <p>or</p>
+            <div class="oauth-buttons-container">
+                <button id="google-signin-button" class="allButton">Sign in with Google</button>
+                <button id="github-signin-button" class="allButton">Sign in with GitHub</button>
+                <button id="gitlab-signin-button" class="allButton">Sign in with GitLab</button>
+            </div>
+            <p id="auth-toggle">Don't have an account? <a href="#" id="toggle-link" style="color: black;">Sign Up/in</a></p>
+            <a href="#" id="resend-email-link" style="display: none;">Resend confirmation email?</a>
+        </div>
+    </div>
+
+    <div class='box' id="gameInfo">
+        <h2>Controls and Info</h2>
+        </div>
+
+    <div class="box comment-section-container" id="commentArea">
+        <h3>Comments</h3>
+        <div id="comments-container">
+            </div>
+        <div class="comment-form-container">
+            <h4>Leave a Comment</h4>
+            <form id="comment-form">
+                <div>
+                    <label for="username-input">Your Username</label>
+                    <input type="text" id="username-input" required>
+                </div>
+                <hr>
+                <div>
+                    <label for="comment-text-input">Your Comment</label>
+                    <textarea id="comment-text-input" rows="4" required></textarea>
+                </div>
+                <div>
+                    <button type="submit" class="allButton">
+                        Post Comment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="other-games" class="box slideshow">
+        <h2>Other Games</h2>
+        <div id="gameSuggestions" class="suggestion-text">
+            </div>
+    </div>
+
+    <script src="../javascript/navLoader.js"></script>
+    <script src='../javascript/footer.js'></script>
+    <script src="../javascript/404.js"></script>
+
+    <script src='../javascript/gameData.js'></script>
+    <script src='../javascript/saveManager.js'></script>
+    <script src='../javascript/gameLoader.js'></script>
+    <script src='../javascript/script.js'></script>
+</body>
+</html>
