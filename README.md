@@ -3,7 +3,7 @@
 
 <h1>Nooby</h1>
 <p>Nooby is a games website with games, apps, movies, hacks, other projects, and a chatroom.</p>
-<h2>NOTE: I am currently trying to get an offical domain for Nooby! Stay tuned.</h2>
+<h2>NOTE: I am currently trying to get an official domain for Nooby! Stay tuned.</h2>
 <a href="https://noobybackup.netlify.app/">https://noobybackup.netlify.app/</a>
 <hr>
 <a href="https://nooby-games.site/">https://nooby-games.site/</a>
