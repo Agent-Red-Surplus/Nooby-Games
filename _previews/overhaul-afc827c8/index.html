@@ -83,25 +83,49 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 
 </head>
 <body>
-    <div class='box'>
-        <h1 class='title'>Nooby 0.6.68</h1>
+    <header class="home-header">
+        <div class="home-brand">
+            <p class="home-eyebrow">WELCOME TO</p>
+            <h1 class="title">NOOBY GAMES</h1>
+            <p class="home-tagline">Your place to play, explore, and discover.</p>
         </div>
+    </header>
     <div id="nav-container"></div>
-    <div class='box'>
-        <div id="clock">
-            <p>Here's today's date!</p> 
-            <div id="time"></div>
-            <div id="date"></div>
-            <div id="day"></div>
-        </div>
-        <hr>
-        <br>
-        
-        
-        <p>Please make sure javascript is enabled!</p>
-
-    </div>
-   
+    <main class="home-main">
+        <section class="home-hero box" aria-labelledby="home-welcome-title">
+            <div class="home-hero-copy">
+                <p class="home-eyebrow">THE NOOBY GAMES EXPERIENCE</p>
+                <h2 id="home-welcome-title">Find your next game.</h2>
+                <p>Jump into a favorite, discover something new, and make the most of your break.</p>
+                <a class="home-primary-link" href="html/games.html">Explore all games <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="home-clock" id="clock">
+                <span class="home-clock-label">YOUR LOCAL TIME</span>
+                <strong id="time">--:--:--</strong>
+                <span id="day"></span>
+                <span id="date"></span>
+            </div>
+        </section>
+        <section class="home-section" aria-labelledby="featured-title">
+            <div class="home-section-heading">
+                <div><p class="home-eyebrow">HAND-PICKED PICKS</p><h2 id="featured-title">Featured games</h2></div>
+                <a class="home-text-link" href="html/games.html">View all games →</a>
+            </div>
+            <div id="featured-games" class="home-game-grid" aria-live="polite"><p class="home-loading">Loading games...</p></div>
+        </section>
+        <section class="home-search-panel box" aria-labelledby="home-search-title">
+            <p class="home-eyebrow">LOOKING FOR SOMETHING?</p>
+            <h2 id="home-search-title">Search the game library</h2>
+            <label class="home-search-label" for="home-game-search">Search by game title or category</label>
+            <input id="home-game-search" class="home-search-input" type="search" placeholder="Try Minecraft, platformer, racing..." autocomplete="off">
+            <div id="home-search-results" class="home-game-grid home-search-results" aria-live="polite"><p>Start typing to find a game.</p></div>
+        </section>
+        <section class="home-shortcuts" aria-label="Explore Nooby Games">
+            <a class="home-shortcut-card" href="html/games.html"><span class="home-shortcut-icon" aria-hidden="true">🎮</span><span><strong>Games</strong><small>Browse the full library</small></span><span class="home-shortcut-arrow" aria-hidden="true">→</span></a>
+            <a class="home-shortcut-card" href="html/apps.html"><span class="home-shortcut-icon" aria-hidden="true">🧰</span><span><strong>Apps</strong><small>Explore useful tools</small></span><span class="home-shortcut-arrow" aria-hidden="true">→</span></a>
+            <a class="home-shortcut-card" href="html/movies.html"><span class="home-shortcut-icon" aria-hidden="true">🍿</span><span><strong>Movies</strong><small>Browse movie options</small></span><span class="home-shortcut-arrow" aria-hidden="true">→</span></a>
+        </section>
+    </main>
     <script src='javascript/script.js'></script>
     <script src="javascript/navLoader.js"></script>
     <script src="javascript/footer.js"></script>
