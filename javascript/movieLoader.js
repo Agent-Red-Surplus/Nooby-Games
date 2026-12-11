@@ -15,26 +15,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function generateMovieElements(container) {
-        if (typeof movies !== 'undefined') {
-            const sortedMovies = Object.entries(movies).sort((a, b) => 
-                a[1].title.toLowerCase().localeCompare(b[1].title.toLowerCase())
-            );
-    
-            sortedMovies.forEach(([id, movie]) => {
-                const movieElement = document.createElement('div');
-                movieElement.className = 'content';
-                movieElement.innerHTML = `
-                    <a href="movie-template.html?id=${id}">
-                        <h3>${movie.title}</h3>
-                        <img src="${movie.image}" class='img' alt="${movie.title}" />
-                        <p>${movie.description}</p>
-                    </a>
-                `;
-                container.appendChild(movieElement);
-            });
-        } else {
+        if (typeof movies === 'undefined' || !movies) {
             console.error('Movies data not found');
+            return;
         }
+
+        const sortedMovies = Object.entries(movies).sort(([idA, a], [idB, b]) =>
+            String(a?.title || idA).localeCompare(String(b?.title || idB))
+        );
+
+        sortedMovies.forEach(([id, movie]) => {
+            const movieElement = document.createElement('div');
+            movieElement.className = 'content';
+
+            const link = document.createElement('a');
+            link.href = `movie-template.html?id=${encodeURIComponent(id)}`;
+
+            const heading = document.createElement('h3');
+            heading.textContent = movie.title || id;
+
+            const thumbnail = document.createElement('img');
+            thumbnail.src = movie.image || '';
+            thumbnail.className = 'img';
+            thumbnail.alt = movie.title || id;
+            thumbnail.loading = 'lazy';
+            thumbnail.addEventListener('error', () => {
+                thumbnail.style.display = 'none';
+            }, { once: true });
+
+            const description = document.createElement('p');
+            description.textContent = movie.description || '';
+
+            link.append(heading, thumbnail, description);
+            movieElement.appendChild(link);
+            container.appendChild(movieElement);
+        });
     }
 
     function setupSearch() {
@@ -68,12 +83,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         const movieId = urlParams.get('id');
 
-        if (movieId && movies[movieId]) {
+        if (movieId && typeof movies !== 'undefined' && movies && movies[movieId] && movieFrame && movieTitle) {
             const movie = movies[movieId];
             document.title = movie.title;
             movieTitle.textContent = movie.title;
             
-            movieFrame.src = movie.originalUrl;
+            movieFrame.src = movie.originalUrl || movie.url || '';
             movieFrame.style.display = 'block';
             
             // Adjust frame size
