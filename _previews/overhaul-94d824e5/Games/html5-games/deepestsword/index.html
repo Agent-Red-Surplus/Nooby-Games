@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+    <base href="/Nooby-Games/_previews/overhaul-94d824e5/">
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Deepest Sword</title>
+  <style>
+    html, body {
+      background: #000;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #gameContainer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="gameContainer">
+    <canvas id="unity-canvas"></canvas>
+  </div>
+
+  <script src="WebBuilds.loader.js"></script>
+  <script>
+    createUnityInstance(document.querySelector("#unity-canvas"), {
+      dataUrl: "build/WebBuilds.data",
+      frameworkUrl: "build/WebBuilds.framework.js",
+      codeUrl: "build/WebBuilds.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Cosmic Adventure Squad",
+      productName: "Deepest Sword",
+      productVersion: "0.1.5c"
+    }).then((unityInstance) => {
+      console.log("Unity loaded.");
+    }).catch((err) => {
+      console.error("Unity failed to load:", err);
+    });
+  </script>
+</body>
+
+</html>

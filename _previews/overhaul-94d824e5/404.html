@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <base href="/Nooby-Games/_previews/overhaul-94d824e5/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found! (oof)</title>
+  <link rel="stylesheet" id="dynamic-stylesheet">
+  <link rel="shortcut icon" id="dynamic-favicon" type="image/x-icon">
+  <style>
+    .errorPage {
+      width: auto;
+      height: 1000px;
+      padding: 50px;
+      margin: 10px;
+      text-align: center;
+    }
+
+    .image-container {
+      display: flex;
+      justify-content: center;
+    }
+
+    .allButton {
+      padding: 10px;
+    }
+
+    #navBar {
+      margin: 5px;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box errorPage">
+    <h1 class='title'>404 - Page Not Found</h1>
+    <h2>Total Times Lost</h2>
+    <div class="image-container">
+      <a href='https://www.free-website-hit-counter.com'>
+        <img src='https://www.free-website-hit-counter.com/zc.php?d=9&id=4035&s=1' alt='Free Website Hit Counter'>
+      </a>
+    </div>
+    <p>Oops! The page you are looking for doesn't exist. Maybe this will be a page someday...</p>
+    <div class="image-container">
+      <img id="dynamic-image" src="" alt="404 Error Illustration" style="border-radius: 5px;">
+    </div>
+    <a id="home-link"><button class="allButton">Return to Home Page</button></a>
+    <h3>Or, go to another page:</h3>
+    <nav id="nav-links"></nav>
+  </div>
+
+  <script>
+    // Auto-detect if we're on GitHub Pages (/Nooby) or root (Vercel, etc.)
+    const isNooby = window.location.pathname.includes('/Nooby/');
+    const basePath = isNooby ? '/Nooby' : '';
+
+    // Dynamic resource paths
+    document.getElementById('dynamic-stylesheet').href = `${basePath}/styles.css`;
+    document.getElementById('dynamic-favicon').href = `${basePath}/images/404.jpeg`;
+    document.getElementById('dynamic-image').src = `${basePath}/images/404.jpeg`;
+    document.getElementById('home-link').href = `${basePath}/index.html`;
+
+    // Navigation buttons
+    const pages = [
+      { name: "Games", path: "games" },
+      { name: "Movies", path: "movies" },
+      { name: "Apps", path: "apps" },
+      { name: "Proxies", path: "proxies" },
+      { name: "Hacks", path: "hacks" },
+      { name: "Credits", path: "credits" },
+      { name: "Updates", path: "update-log" },
+      { name: "Projects", path: "privateBrowser" }
+    ];
+
+    const navContainer = document.getElementById("nav-links");
+
+    pages.forEach(page => {
+      const a = document.createElement("a");
+      a.href = `${basePath}/html/${page.path}.html`;
+
+      const btn = document.createElement("button");
+      btn.id = "navBar";
+      btn.textContent = page.name;
+
+      a.appendChild(btn);
+      navContainer.appendChild(a);
+    });
+  </script>
+</body>
+
+</html>
