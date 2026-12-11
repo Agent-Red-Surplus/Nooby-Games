@@ -22,3 +22,20 @@ Visitors currently:
 
 <div align="center"><a href="https://www.free-website-hit-counter.com"><img src="https://www.free-website-hit-counter.com/zc.php?d=9&amp;id=1109&amp;s=2" border="0" alt=""></a><br><small><a href="https://www.free-website-hit-counter.com" title="Free Website Hit Counter"></a></small></div>
 
+
+## Live Sites & Branch Previews
+
+### Production
+- **Firebase Hosting:** https://nooby-fc327.web.app
+- **GitHub Pages:** https://agent-red-surplus.github.io/Nooby-Games/
+
+### Branch previews
+
+| Branch | Firebase Hosting preview | GitHub Pages preview |
+|---|---|---|
+| `overhaul` | [Open preview](https://nooby-fc327--p-94d824e5-50556v4q.web.app) | [Open preview](https://agent-red-surplus.github.io/Nooby-Games/_previews/overhaul-94d824e5/) |
+| `update-0.6.72` | [Open preview](https://nooby-fc327--p-9b62ccfd-3bzohl1s.web.app) | [Open preview](https://agent-red-surplus.github.io/Nooby-Games/_previews/update-0-6-72-9b62ccfd/) |
+| `updated-site` | [Open preview](https://nooby-fc327--p-c50c369b-06hdz0s5.web.app) | [Open preview](https://agent-red-surplus.github.io/Nooby-Games/_previews/updated-site-c50c369b/) |
+
+Every push to a configured branch triggers a deployment. Firebase preview links are temporary and currently expire after **30 days**; a new deployment may generate a new Firebase preview URL. GitHub Pages previews remain available until that branch preview is replaced or removed.
+
