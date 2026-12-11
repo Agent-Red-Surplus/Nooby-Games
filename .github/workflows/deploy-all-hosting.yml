@@ -40,7 +40,16 @@ jobs:
           fi
 
       - name: Deploy production or branch preview to Firebase Hosting
+        continue-on-error: true
         uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          entryPoint: ./source
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: ${{ steps.meta.outputs.channel }}
+          expires: 30d
+
+      - name: Prepare GitHub Pages branch
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: ${{ vars.FIREBASE_PROJECT_ID }}
