@@ -66,6 +66,7 @@ jobs:
           fi
           git -C pages config user.name "github-actions[bot]"
           git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch pages/.nojekyll
 
       - name: Publish production or branch preview to GitHub Pages
         shell: bash
