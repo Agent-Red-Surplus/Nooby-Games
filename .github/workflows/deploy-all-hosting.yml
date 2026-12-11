@@ -46,6 +46,8 @@ jobs:
           fi
 
       - name: Deploy production or branch preview to Firebase Hosting
+        id: firebase_deploy
+        continue-on-error: true
         if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' && env.FIREBASE_PROJECT_ID != '' }}
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -55,12 +57,21 @@ jobs:
           channelId: ${{ steps.meta.outputs.channel }}
           expires: 30d
 
-      - name: Explain why Firebase deployment was skipped
-        if: ${{ env.FIREBASE_SERVICE_ACCOUNT == '' || env.FIREBASE_PROJECT_ID == '' }}
+      - name: Report Firebase deployment status
+        if: always()
         shell: bash
+        env:
+          FIREBASE_OUTCOME: ${{ steps.firebase_deploy.outcome }}
         run: |
-          echo "::warning::Firebase deployment skipped. Configure FIREBASE_SERVICE_ACCOUNT (Actions secret) and FIREBASE_PROJECT_ID (Actions variable)."
-          echo "Firebase was skipped because its project ID and/or service-account secret is not configured." >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::warning::Firebase deployment skipped. Configure FIREBASE_SERVICE_ACCOUNT and FIREBASE_PROJECT_ID."
+            echo "- Firebase deployment skipped: required credentials are missing." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$FIREBASE_OUTCOME" = "failure" ]; then
+            echo "::warning::Firebase deployment failed. GitHub Pages will still be published."
+            echo "- Firebase deployment failed; see the Firebase step logs. GitHub Pages deployment will continue." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Firebase deployment: $FIREBASE_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Prepare GitHub Pages branch
         env:
