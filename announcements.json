@@ -1,0 +1,27 @@
+{
+  "announcements": [
+    {
+      "id": "site-update-2026-01",
+      "title": "Update",
+      "date": "Site update",
+      "priority": 10,
+      "message": "I have started working on the site again! :):",
+      "paragraphs": [
+        {
+          "link": {
+            "label": "PulsarHub",
+            "href": "https://docs.google.com/document/d/1_B7cojjKCls7cxq9qPFYBIQM2Wg0-PD0AgbJW-ptzBM/edit?tab=t.t3sl12s00kno"
+          }
+        },
+        {
+          "text": "Email me for any questions/developer things:",
+          "link": {
+            "label": "apet2804@mpsedu.org",
+            "href": "mailto:apet2804@mpsedu.org"
+          }
+        },
+        "I would like to thank y'all for such a good year, and I hope to continue later into 2026."
+      ]
+    }
+  ]
+}
