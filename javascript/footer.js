@@ -9,7 +9,7 @@ function generateFooter() {
             <iframe class="frame" src="../chatroom/index.html" style="width: 100%; height: 500px; border: none;"></iframe>
             <h4>Want to suggest an idea? Fill out the Google form!</h4>
             <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfjkzAiUEbMh634MSOc8yfWsP5_ZHVnF1EDE73dpTDw0Vz7SA/viewform?embedded=true" class='frame' style="width:100%;height:600px;border:none;">Loading…</iframe>
-            <a href="https://gitlab.com/ekoerp1/nooby" target="_blank" rel="noopener"><button id="navBar">The Gitlab</button></a>
+            <a href="https://github.com/Agent-Red-Surplus/Nooby-Games" target="_blank" rel="noopener noreferrer"><button id="navBar">Link to GitHub</button></a>
             © 2025 Nooby Games
             <a class="copyrighted-badge" title="Copyrighted.com Registered &amp; Protected" target="_blank" href="https://app.copyrighted.com/website/AG8BultQcz0f3UFl/">
                 <img alt="Copyrighted.com Registered &amp; Protected" border="0" width="125" height="25"
