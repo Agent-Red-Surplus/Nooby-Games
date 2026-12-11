@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      FIREBASE_PROJECT_ID: nooby-fc327nooby-fc327
+      FIREBASE_PROJECT_ID: nooby-fc327
     steps:
       - name: Check out the branch being deployed
         uses: actions/checkout@v4
