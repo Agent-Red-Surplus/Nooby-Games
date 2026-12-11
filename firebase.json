@@ -1,0 +1,18 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "netlify/**",
+      "api/**",
+      "package.json",
+      "package-lock.json",
+      "netlify.toml",
+      ".gitlab-ci.yml"
+    ],
+    "cleanUrls": false,
+    "trailingSlash": false
+  }
+}
