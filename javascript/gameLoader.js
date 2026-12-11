@@ -205,9 +205,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // --- Initialize Rating System ---
-        // if (typeof initializeRatingSystem === 'function') {
-        //     initializeRatingSystem(gameId); // Keep commented out as requested
-        // }
+        if (typeof initializeRatingSystem === 'function') {
+            initializeRatingSystem(gameId);
+        } else {
+            console.warn("Rating system script not found; game ratings are unavailable.");
+        }
     }
 });
 
