@@ -1,12 +1,8 @@
 (() => {
   "use strict";
 
+  const STORAGE_KEY = "nooby.dismissedAnnouncements";
   const scriptUrl = document.currentScript ? document.currentScript.src : new URL("javascript/announcement.js", window.location.href).href;
-  // Keep dismissal state separate for production and each preview deployment.
-  // GitHub Pages previews share an origin with production, so a global key can
-  // otherwise hide announcements in a fresh preview after they were dismissed on master.
-  const deploymentPath = new URL("../", scriptUrl).pathname;
-  const STORAGE_KEY = `nooby.dismissedAnnouncements:${deploymentPath}`;
   const dataUrl = new URL("../announcements.json", scriptUrl);
 
   function readDismissed() {
@@ -125,7 +121,25 @@
       region.setAttribute("aria-live", "polite");
       active.forEach((item) => region.appendChild(renderAnnouncement(item, dismissed)));
 
-      // The homepage owns the single date/time clock in its welcome panel.
+      // Keep the date/time information that appeared in the previous announcement popup.
+      const clock = document.createElement("p");
+      clock.className = "announcement-clock";
+      clock.setAttribute("aria-label", "Current local date and time");
+      const dateLine = document.createElement("span");
+      dateLine.textContent = "Here's today's date! ";
+      const time = document.createElement("time");
+      const date = document.createElement("span");
+      const day = document.createElement("span");
+      clock.append(dateLine, time, document.createTextNode(" · "), date, document.createTextNode(" · "), day);
+      region.prepend(clock);
+      const updateClock = () => {
+        const now = new Date();
+        time.textContent = now.toLocaleTimeString();
+        date.textContent = now.toLocaleDateString();
+        day.textContent = now.toLocaleString("default", { weekday: "long" });
+      };
+      updateClock();
+      window.setInterval(updateClock, 1000);
 
       document.body.prepend(region);
     } catch (error) {
