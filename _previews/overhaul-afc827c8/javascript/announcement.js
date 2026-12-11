@@ -1,8 +1,12 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "nooby.dismissedAnnouncements";
   const scriptUrl = document.currentScript ? document.currentScript.src : new URL("javascript/announcement.js", window.location.href).href;
+  // Keep dismissal state separate for production and each preview deployment.
+  // GitHub Pages previews share an origin with production, so a global key can
+  // otherwise hide announcements in a fresh preview after they were dismissed on master.
+  const deploymentPath = new URL("../", scriptUrl).pathname;
+  const STORAGE_KEY = `nooby.dismissedAnnouncements:${deploymentPath}`;
   const dataUrl = new URL("../announcements.json", scriptUrl);
 
   function readDismissed() {
