@@ -120,6 +120,27 @@
       region.setAttribute("aria-label", "Site announcements");
       region.setAttribute("aria-live", "polite");
       active.forEach((item) => region.appendChild(renderAnnouncement(item, dismissed)));
+
+      // Keep the date/time information that appeared in the previous announcement popup.
+      const clock = document.createElement("p");
+      clock.className = "announcement-clock";
+      clock.setAttribute("aria-label", "Current local date and time");
+      const dateLine = document.createElement("span");
+      dateLine.textContent = "Here's today's date! ";
+      const time = document.createElement("time");
+      const date = document.createElement("span");
+      const day = document.createElement("span");
+      clock.append(dateLine, time, document.createTextNode(" · "), date, document.createTextNode(" · "), day);
+      region.prepend(clock);
+      const updateClock = () => {
+        const now = new Date();
+        time.textContent = now.toLocaleTimeString();
+        date.textContent = now.toLocaleDateString();
+        day.textContent = now.toLocaleString("default", { weekday: "long" });
+      };
+      updateClock();
+      window.setInterval(updateClock, 1000);
+
       document.body.prepend(region);
     } catch (error) {
       console.error("Announcements could not be loaded:", error);
