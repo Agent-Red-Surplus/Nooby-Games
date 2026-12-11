@@ -113,7 +113,7 @@ jobs:
               except UnicodeDecodeError:
                   continue
               if "<head" in content.lower() and "<base " not in content.lower():
-                  content = re.sub(r"(<head[^>]*>)", r'\\1\\n    <base href="' + base + r'">', content, count=1, flags=re.I)
+                  content = re.sub(r"(<head[^>]*>)", r'\1\n    <base href="' + base + r'">', content, count=1, flags=re.I)
                   path.write_text(content, encoding="utf-8")
           PY
           fi
