@@ -119,13 +119,28 @@ function generateAppElements() {
     div.dataset.desc = desc.toLowerCase();
 
     const image = a.image || '../images/app-images/default.png';
-    const url = a.url || `app-template.html?id=${id}`;
+    const url = a.url || `app-template.html?id=${encodeURIComponent(id)}`;
 
-    div.innerHTML = `<a href="${url}">
-        <h3>${escapeHtml(title)}</h3>
-        <img src="${image}" class="img" alt="${escapeHtml(title)}" onerror="this.style.display='none'">
-        <p>${escapeHtml(desc)}</p>
-      </a>`;
+    // Build cards with DOM properties instead of interpolating data into HTML.
+    const link = document.createElement('a');
+    link.href = url;
+
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+
+    const thumbnail = document.createElement('img');
+    thumbnail.src = image;
+    thumbnail.className = 'img';
+    thumbnail.alt = title;
+    thumbnail.addEventListener('error', () => {
+      thumbnail.style.display = 'none';
+    }, { once: true });
+
+    const description = document.createElement('p');
+    description.textContent = desc;
+
+    link.append(heading, thumbnail, description);
+    div.appendChild(link);
     container.appendChild(div);
   });
 }
