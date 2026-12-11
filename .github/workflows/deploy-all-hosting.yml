@@ -10,10 +10,10 @@ on:
 permissions:
   contents: write
 
-# One shared lock is important: every branch writes to the same gh-pages branch.
+# Same-branch updates replace stale runs; different branches can deploy concurrently.
 concurrency:
-  group: nooby-pages-deploy
-  cancel-in-progress: false
+  group: nooby-deploy-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -48,9 +48,6 @@ jobs:
       - name: Deploy production or branch preview to Firebase Hosting
         if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' && env.FIREBASE_PROJECT_ID != '' }}
         uses: FirebaseExtended/action-hosting-deploy@v0
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
         with:
           entryPoint: ./source
           firebaseServiceAccount: ${{ env.FIREBASE_SERVICE_ACCOUNT }}
@@ -70,52 +67,57 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          if git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages; then
-            echo "Using existing gh-pages branch."
-          else
-            echo "::error::Could not clone the existing gh-pages branch."
-            exit 1
-          fi
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
           git -C pages config user.name "github-actions[bot]"
           git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch pages/.nojekyll
 
       - name: Publish production or branch preview to GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
-            # Update the production root while preserving every branch preview.
-            rsync -a --delete \
-              --exclude='.git/' \
-              --exclude='_previews/' \
-              --exclude='.github/' \
-              --exclude='node_modules/' \
-              --exclude='netlify/' \
-              --exclude='api/' \
-              --exclude='package.json' \
-              --exclude='package-lock.json' \
-              --exclude='netlify.toml' \
-              --exclude='firebase.json' \
-              source/ pages/
-          else
-            DEST="pages/_previews/${{ steps.meta.outputs.slug }}"
-            rm -rf "$DEST"
-            mkdir -p "$DEST"
-            rsync -a \
-              --exclude='.git/' \
-              --exclude='.github/' \
-              --exclude='node_modules/' \
-              --exclude='netlify/' \
-              --exclude='api/' \
-              --exclude='package.json' \
-              --exclude='package-lock.json' \
-              --exclude='netlify.toml' \
-              --exclude='firebase.json' \
-              source/ "$DEST/"
+          set -e
+          for attempt in 1 2 3 4 5; do
+            # Refresh from the latest published tree before applying this branch.
+            git -C pages fetch origin gh-pages
+            git -C pages reset --hard origin/gh-pages
+            touch pages/.nojekyll
 
-            # Resolve relative assets and links from this preview's root.
-            PREVIEW_BASE="/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/"
-            python3 - "$DEST" "$PREVIEW_BASE" <<'PY'
+            if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
+              # Update production while preserving branch previews and .nojekyll.
+              rsync -a --delete \
+                --exclude='.git/' \
+                --exclude='.nojekyll' \
+                --exclude='_previews/' \
+                --exclude='.github/' \
+                --exclude='node_modules/' \
+                --exclude='netlify/' \
+                --exclude='api/' \
+                --exclude='package.json' \
+                --exclude='package-lock.json' \
+                --exclude='netlify.toml' \
+                --exclude='firebase.json' \
+                source/ pages/
+            else
+              DEST="pages/_previews/${{ steps.meta.outputs.slug }}"
+              rm -rf "$DEST"
+              mkdir -p "$DEST"
+              rsync -a \
+                --exclude='.git/' \
+                --exclude='.github/' \
+                --exclude='node_modules/' \
+                --exclude='netlify/' \
+                --exclude='api/' \
+                --exclude='package.json' \
+                --exclude='package-lock.json' \
+                --exclude='netlify.toml' \
+                --exclude='firebase.json' \
+                source/ "$DEST/"
+
+              # Resolve relative assets and links from this preview's root.
+              PREVIEW_BASE="/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/"
+              python3 - "$DEST" "$PREVIEW_BASE" <<'PY'
           import pathlib, re, sys
           root = pathlib.Path(sys.argv[1])
           base = sys.argv[2]
@@ -128,15 +130,25 @@ jobs:
                   content = re.sub(r"(<head[^>]*>)", r'\1\n    <base href="' + base + r'">', content, count=1, flags=re.I)
                   path.write_text(content, encoding="utf-8")
           PY
-          fi
+            fi
 
-          git -C pages add -A
-          if git -C pages diff --cached --quiet; then
-            echo "GitHub Pages already contains this version."
-          else
+            git -C pages add -A
+            if git -C pages diff --cached --quiet; then
+              echo "GitHub Pages already contains this version."
+              exit 0
+            fi
+
             git -C pages commit -m "Deploy ${GITHUB_REF_NAME} from ${GITHUB_SHA::7}"
-            git -C pages push origin gh-pages
-          fi
+            if git -C pages push origin gh-pages; then
+              echo "GitHub Pages deployment completed."
+              exit 0
+            fi
+
+            echo "Push attempt $attempt failed; refreshing and retrying."
+            sleep 2
+          done
+          echo "::error::Could not publish to gh-pages after five attempts."
+          exit 1
 
       - name: Publish deployment URLs
         if: always()
