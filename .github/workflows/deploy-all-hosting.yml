@@ -50,13 +50,6 @@ jobs:
           expires: 30d
 
       - name: Prepare GitHub Pages branch
-        with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
-          channelId: ${{ steps.meta.outputs.channel }}
-          expires: 30d
-
-      - name: Prepare GitHub Pages branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -78,9 +71,10 @@ jobs:
         shell: bash
         run: |
           if [ "${{ steps.meta.outputs.production }}" = "true" ]; then
-            # Update the production root without deleting existing branch previews.
+            # Update the production root while preserving all branch previews.
             rsync -a --delete \
               --exclude='.git/' \
+              --exclude='_previews/' \
               --exclude='.github/' \
               --exclude='node_modules/' \
               --exclude='netlify/' \
@@ -88,7 +82,8 @@ jobs:
               --exclude='package.json' \
               --exclude='package-lock.json' \
               --exclude='netlify.toml' \
-              source/ pages/ 
+              --exclude='firebase.json' \
+              source/ pages/
           else
             DEST="pages/_previews/${{ steps.meta.outputs.slug }}"
             rm -rf "$DEST"
@@ -102,12 +97,13 @@ jobs:
               --exclude='package.json' \
               --exclude='package-lock.json' \
               --exclude='netlify.toml' \
+              --exclude='firebase.json' \
               source/ "$DEST/"
 
-            # Make relative links and assets resolve from this branch's preview root.
+            # Resolve relative assets and links from this preview's root.
             PREVIEW_BASE="/${GITHUB_REPOSITORY#*/}/_previews/${{ steps.meta.outputs.slug }}/"
             python3 - "$DEST" "$PREVIEW_BASE" <<'PY'
-          import pathlib, sys
+          import pathlib, re, sys
           root = pathlib.Path(sys.argv[1])
           base = sys.argv[2]
           for path in root.rglob("*.html"):
@@ -116,8 +112,7 @@ jobs:
               except UnicodeDecodeError:
                   continue
               if "<head" in content.lower() and "<base " not in content.lower():
-                  import re
-                  content = re.sub(r"(<head[^>]*>)", r'\1\n    <base href="' + base + r'">', content, count=1, flags=re.I)
+                  content = re.sub(r"(<head[^>]*>)", r'\\1\\n    <base href="' + base + r'">', content, count=1, flags=re.I)
                   path.write_text(content, encoding="utf-8")
           PY
           fi
