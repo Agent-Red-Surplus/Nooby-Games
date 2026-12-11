@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="/Nooby-Games/_previews/overhaul-afc827c8/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Room</title>
+  <link rel="shortcut icon" href="img/text.png" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome (use CDN instead of local file to avoid 404) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+  <div id="app">
+    <div id="auth-section">
+      <h1>Chat Room</h1>
+      <div class="container2">
+        <input type="text" id="username" placeholder="Enter your username">
+        <input type="text" id="room-code" placeholder="Enter room code"><br>
+      </div>
+      <div class="container">
+        <button id="create-room-btn" style="margin:5px;">Create Room</button>
+        <button id="join-room-btn" style="margin:5px;">Join Room</button>
+      </div><br><br>
+      <p class="general"><i><center>For general chat, enter code 'general'</center></i></p>
+    </div>
+
+    <div id="chat-section" style="display:none;">
+      <h2 id="room-title">Room: <span id="room-id"></span></h2>
+      <center><p class="clicktocopy" style="margin-top: -10px;"><i>Click the code to copy it!</i></p></center>
+      <div id="chat-box"></div>
+      <input type="text" id="message-input" placeholder="Type your message...">
+      <div class="container">
+        <button id="send-btn" style="margin:5px;">Send</button>
+        <button id="leave-room-btn" style="margin:5px;">Leave Room</button>
+      </div>
+    </div>
+  </div>
+  <!-- Toast Notifications -->
+  <div id="toast2" class="toast2"><i class="fa-regular fa-circle-check" style="scale: 175%; color: rgb(0, 179, 0);"></i>&nbsp;Room code copied to clipboard!</div>
+  <div id="toast" class="toast"><i class="fa-regular fa-circle-xmark" style="scale: 175%; color: red"></i>&nbsp;Your message contains profanity and was not sent.</div>
+
+  <!-- Firebase + Main Script -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>

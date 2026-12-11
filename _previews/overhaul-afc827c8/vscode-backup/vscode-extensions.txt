@@ -1,0 +1,5 @@
+Extensions installed on noobys-unblocked-games-n-yd0i4nrvj3.app.codeanywhere.com:
+codeanywhere.codeanywhere
+continue.continue
+daytonaio.daytona-dev-containers
+typefox.open-collaboration-tools
