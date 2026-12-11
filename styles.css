@@ -1067,3 +1067,36 @@ a:visited{
 @media (max-width: 440px) {
   .home-game-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Clear, student-friendly game buttons (the site title remains a heading). */
+.home-primary-link,
+.home-featured-button,
+.home-games-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 24px;
+  border: 2px solid #176baa;
+  border-radius: 10px;
+  background: #176baa;
+  color: #fff !important;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,.2);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.home-primary-link:hover,
+.home-featured-button:hover,
+.home-games-shortcut:hover {
+  background: #fff;
+  color: #176baa !important;
+  transform: translateY(-2px);
+  outline: none;
+}
+.home-featured-button { margin-top: 14px; }
+.home-games-shortcut { margin: 0 auto; }
