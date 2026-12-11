@@ -878,3 +878,52 @@ a:visited{
 @media(max-width:760px){.home-hero{grid-template-columns:1fr}.home-clock{min-height:130px}.home-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.home-game-card img{height:125px}.home-shortcuts{grid-template-columns:1fr}}
 @media(max-width:440px){.home-main{width:calc(100% - 18px)}.home-game-grid{grid-template-columns:1fr}.home-section-heading{align-items:start;flex-direction:column}#nav-container .navBar{font-size:.9rem;padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.home-game-card,.home-shortcut-card,.home-primary-link{transition:none}}
+
+/* Keep the welcome area in the original Nooby yellow box style. */
+.home-hero {
+  display: grid;
+  background: rgb(244, 204, 67);
+  border-radius: 10px;
+  box-shadow: 0 2px 3px rgba(0,0,0,.2), 0 6px 20px rgba(0,0,0,.19);
+  color: rgb(86,72,72);
+}
+.home-clock {
+  background: rgb(244,204,67);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px rgb(165,188,80);
+}
+.home-clock #time { display:block; font-size:48px; line-height:1.15; }
+.home-clock #day, .home-clock #date {
+  display:block; font-size:24px; font-weight:bold; line-height:1.35;
+}
+.home-clock #date { min-height:1.35em; }
+
+/* Announcements match the classic centered yellow panels. */
+.announcements-region {
+  display:block; width:min(calc(100% - 20px),1100px); margin:10px auto 16px;
+}
+.announcement-card {
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:18px 22px; color:rgb(86,72,72); background:rgb(244,204,67);
+  border:0; border-radius:10px;
+  box-shadow:0 2px 3px rgba(0,0,0,.2), 0 6px 20px rgba(0,0,0,.19);
+  text-align:center;
+}
+.announcement-header { justify-content:center; text-align:center; }
+.announcement-header h2 { color:rgb(86,72,72); font-size:1.5rem; }
+.announcement-date { display:none; }
+.announcement-card p { max-width:850px; color:rgb(86,72,72); text-align:center; }
+.announcement-card a { color:rgb(23,107,170); font-weight:bold; }
+.announcement-dismiss {
+  align-self:center; margin-top:4px; border:2px solid rgb(23,107,170);
+  border-radius:50px; padding:9px 22px; color:white; background:rgb(23,107,170);
+}
+.announcement-dismiss:hover, .announcement-dismiss:focus-visible {
+  color:rgb(86,72,72); background:white; border-color:black;
+}
+@media(max-width:600px) {
+  .home-clock #time { font-size:38px; }
+  .home-clock #day, .home-clock #date { font-size:19px; }
+  .announcement-card { padding:15px; }
+}
