@@ -8,8 +8,13 @@
  * interactions.
  */
 
-const SUPABASE_URL = 'https://qosdfujapnyjkomzzqby.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvc2RmdWphcG55amtvbXp6cWJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUxMzI0MDgsImV4cCI6MjA3MDcwODQwOH0.SMXIyCu9_pmUnHhbjFb4frh9jmn8_Ukp88Y9JsbMAGQ';
+const supabaseConfig = window.NOOBY_SUPABASE_CONFIG || {};
+const SUPABASE_URL = supabaseConfig.url;
+const SUPABASE_ANON_KEY = supabaseConfig.anonKey;
+
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !window.supabase?.createClient) {
+    throw new Error('Supabase configuration is missing. Check the site deployment secrets.');
+}
 
 // Initialize Supabase client
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
