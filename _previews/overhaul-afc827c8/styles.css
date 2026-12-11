@@ -927,3 +927,176 @@ a:visited{
   .home-clock #day, .home-clock #date { font-size:19px; }
   .announcement-card { padding:15px; }
 }
+
+
+/* Homepage layout: retain the classic Nooby yellow-panel design. */
+.home-main {
+  width: min(1200px, calc(100% - 10px));
+  margin: 10px auto 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home-main > .box {
+  width: 100%;
+  margin: 0;
+  padding: 20px;
+  background: rgb(244,204,67);
+  border-radius: 10px;
+  box-shadow: 0 2px 3px rgba(0,0,0,.2), 0 6px 20px rgba(0,0,0,.19);
+  color: rgb(86,72,72);
+  text-align: center;
+}
+.home-main > .box h2 {
+  margin: 5px 0 10px;
+  color: rgb(86,72,72);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.home-panel-heading {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+.home-date-panel #time {
+  display: block;
+  min-height: 1.2em;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.2;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.home-date-panel #date,
+.home-date-panel #day {
+  display: block;
+  min-height: 1.4em;
+  font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+  font-weight: bold;
+}
+.home-welcome-panel p,
+.home-panel-description {
+  margin: 8px auto 14px;
+  max-width: 760px;
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1.5;
+}
+.home-primary-link {
+  display: inline-flex;
+  margin: 8px auto 0;
+  padding: 11px 22px;
+  border-radius: 50px;
+  background: #176baa;
+  color: white !important;
+  font-weight: bold;
+  box-shadow: 0 2px 5px rgba(0,0,0,.2);
+}
+.home-primary-link:hover {
+  background: white;
+  color: rgb(86,72,72) !important;
+  outline: 3px solid #176baa;
+}
+.home-featured-panel > .home-game-grid,
+.home-search-panel > .home-game-grid {
+  width: 100%;
+}
+.home-featured-panel > .home-text-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #176baa !important;
+  font-weight: bold;
+}
+.home-search-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home-search-label {
+  width: min(760px, 100%);
+  margin: 8px 0;
+  text-align: left;
+  font-size: 1rem;
+}
+.home-search-input {
+  width: min(760px, 100%);
+  border-radius: 50px;
+}
+.home-search-results {
+  width: 100%;
+}
+.home-shortcuts-panel .home-shortcuts {
+  width: 100%;
+  margin-top: 12px;
+}
+.home-shortcut-card {
+  background: rgb(244,204,67);
+  border: 2px solid rgba(23,107,170,.2);
+  color: rgb(86,72,72) !important;
+}
+.home-shortcut-card:hover {
+  border-color: #176baa;
+}
+.announcements-region {
+  width: min(calc(100% - 10px), 1200px);
+  margin: 10px auto;
+}
+.announcement-card {
+  background: rgb(244,204,67);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 3px rgba(0,0,0,.2), 0 6px 20px rgba(0,0,0,.19);
+  color: rgb(86,72,72);
+  text-align: center;
+  padding: 18px 20px;
+}
+.announcement-header { justify-content: center; }
+.announcement-header h2 { color: rgb(86,72,72); }
+.announcement-card p { color: rgb(86,72,72); text-align: center; }
+.announcement-card a { color: #176baa; font-weight: bold; }
+.announcement-dismiss {
+  justify-self: center;
+  align-self: center;
+  border-radius: 50px;
+  background: #176baa;
+}
+@media (max-width: 760px) {
+  .home-main { width: calc(100% - 10px); }
+  .home-main > .box { padding: 15px 10px; }
+  .home-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-shortcuts { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  .home-game-grid { grid-template-columns: 1fr; }
+}
+
+
+/* Clear, student-friendly game buttons (the site title remains a heading). */
+.home-primary-link,
+.home-featured-button,
+.home-games-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 24px;
+  border: 2px solid #176baa;
+  border-radius: 10px;
+  background: #176baa;
+  color: #fff !important;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,.2);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.home-primary-link:hover,
+.home-featured-button:hover,
+.home-games-shortcut:hover {
+  background: #fff;
+  color: #176baa !important;
+  transform: translateY(-2px);
+  outline: none;
+}
+.home-featured-button { margin-top: 14px; }
+.home-games-shortcut { margin: 0 auto; }
